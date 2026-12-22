@@ -1,0 +1,53 @@
+# BookOrbit Edge
+
+This is a modified version of BookOrbit and is not an official BookOrbit release.
+
+The initial fork changes, recorded on 2026-12-22, add a **Prefer plain EPUBs** setting for single and bulk downloads in the KOReader plugin.
+
+## Install
+
+Copy `koreader-plugin/bookorbit.koplugin/` from this checkout into `koreader/plugins/` on your device and restart KOReader. Follow the manual setup instructions to connect to your server. The server’s preconfigured download and in-plugin updater install the server’s copy of the plugin and can replace this fork. [Plugin setup and usage](koreader-plugin/README.md)
+
+## Track upstream
+
+`origin` is the fork’s GitHub repository. `upstream/main` is the original BookOrbit repository’s main branch. `upstream-plugin` is a local branch generated from its `koreader-plugin/` directory with `git subtree split`. The split preserves plugin commit history, and `main` merges that history under the original directory path.
+
+Set up upstream once per clone. These commands require Git with `git subtree` installed.
+
+```sh
+git remote add -t main upstream https://github.com/bookorbit/bookorbit.git
+git config remote.upstream.tagOpt --no-tags
+```
+
+From a clean `main`, fetch and review incoming plugin commits before merging them.
+
+```sh
+git fetch upstream
+git subtree split --prefix=koreader-plugin --branch upstream-plugin upstream/main
+git log --oneline HEAD..upstream-plugin
+git subtree merge --prefix=koreader-plugin upstream-plugin
+```
+
+If the merge has conflicts, resolve them under `koreader-plugin/`, stage the resolutions, and run `git merge --continue`. Check for updates to the upstream license and attribution files when syncing.
+
+Use `git log --first-parent --oneline main` to see fork commits and upstream imports. To see the fork’s plugin changes since the last merged upstream snapshot, run `git diff "$(git merge-base main upstream-plugin)" main:koreader-plugin`.
+
+## Run the plugin checks
+
+From the repository root with LuaJIT and GNU gettext installed, run each spec in its own Lua process.
+
+```sh
+(
+  set -e
+  for spec in koreader-plugin/spec/*_test.lua; do
+    luajit "$spec"
+  done
+  luajit koreader-plugin/l10n/check.lua
+)
+```
+
+## Attribution
+
+[Powered by BookOrbit](https://github.com/bookorbit/bookorbit)
+
+Copyright (C) 2025-2026 neon. Additional copyright is held by the respective BookOrbit contributors. Licensed under the GNU Affero General Public License, version 3 only, with additional terms. This software is provided without warranty. You may redistribute and modify it under those terms. [License](LICENSE) · [Additional terms](ADDITIONAL_TERMS.md) · [Attribution notice](NOTICE)
