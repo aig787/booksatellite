@@ -134,5 +134,27 @@ stored.bookorbit = nil
 Import = restart()
 assert(not Import.hasSource() and Import.stage() == nil)
 
+local confirmation, notice, restart_code
+package.loaded["booksatellite.bookorbit_gettext"] = function(msg) return msg end
+package.loaded["booksatellite.bookorbit_dialog_ui"] = {
+    confirm = function(opts) confirmation = opts end,
+    notice = function(opts) notice = opts end,
+}
+package.loaded["ui/uimanager"] = { RETURN_CODE_REBOOT = 85, quit = function(_, code) restart_code = code end }
+
+Import.prompt()
+assert(notice and not confirmation and not restart_code, "missing BookOrbit settings are explained")
+stored.bookorbit, notice = official, nil
+Import.prompt()
+assert(confirmation and not stored[pending_key] and not restart_code, "replacing BookSatellite data waits for confirmation")
+confirmation.on_ok()
+assert(notice and not restart_code and not stored[pending_key], "a staging failure is shown without restarting")
+
+flush_failed, notice, confirmation = false, nil, nil
+Import.prompt()
+assert(confirmation.ok_label == "Import and restart" and not stored[pending_key])
+confirmation.on_ok()
+assert(stored[pending_key] and restart_code == 85 and not notice, "confirming queues the import and restarts")
+
 fs:cleanup()
 print("bookorbit_settings_import_test.lua: ok")

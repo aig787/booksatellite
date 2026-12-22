@@ -109,6 +109,32 @@ function ProgressSync:getDocumentDigest()
     return computed
 end
 
+-- Consume the downloaded position once, including offline and with auto-sync
+-- disabled. Only the live book can validate a pointer or resolve a percentage.
+function ProgressSync:restoreDownloadProgress()
+    local settings = self.ui.doc_settings
+    local place = settings:readSetting("booksatellite_download_progress")
+    if not place then return end
+    settings:delSetting("booksatellite_download_progress")
+    if type(place) ~= "table" or type(place.percentage) ~= "number"
+            or not (place.percentage > 0 and place.percentage <= 1)
+            or place.digest ~= self:getDocumentDigest() then return end
+    local doc = self.ui.document
+    local position = place.progress
+    if doc.info.has_pages then
+        local page = tonumber(position)
+        if not page or page < 1 or page % 1 ~= 0 or (doc.info.number_of_pages and page > doc.info.number_of_pages) then
+            position = nil
+        end
+    elseif type(position) == "string" and position ~= "" then
+        local ok, valid = pcall(doc.isXPointerInDocument, doc, position)
+        if not ok or not valid then position = nil end
+    else
+        position = nil
+    end
+    self:syncToProgress(position, place.percentage)
+end
+
 function ProgressSync:syncToProgress(progress, percentage_fallback)
     logger.dbg("BookSatellite: syncing to progress", progress, "percent", percentage_fallback)
     local has_position = progress ~= nil and progress ~= ""

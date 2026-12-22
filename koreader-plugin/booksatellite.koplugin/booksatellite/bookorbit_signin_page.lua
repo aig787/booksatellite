@@ -117,25 +117,29 @@ local function build(page, sw, sh)
             with_help and helpPart(iw) or false,
         })
     end
-    local function actions(card_w)
+    local function actions(card_w, compact)
         return {
             MenuUI.pill(_("Sign in"), { h = 50, s = 16, w = card_w, action = { kind = "sign-in" } }),
             space(nil, px(8)),
-            hstack({ w = card_w }, { flex(0), MenuUI.pill(_("Not now"), { kind = "ghost", h = 40, s = 14, action = { kind = "close" } }), flex(0) }),
+            MenuUI.pill(_("Import from BookOrbit"), { kind = "outline", icon = "download", h = 44, s = 15, w = card_w, action = { kind = "import" } }),
+            not compact and space(nil, px(8)) or false,
+            not compact and hstack({ w = card_w }, { flex(0), MenuUI.pill(_("Not now"), { kind = "ghost", h = 40, s = 14, action = { kind = "close" } }), flex(0) }) or false,
         }
     end
     -- One card: the server over the login, Sign in under it.
-    local function oneColumn(with_help)
+    local function oneColumn(with_help, compact)
         local card_w = math.min(w, px(560))
         local iw = card_w - 2 * pad
-        local card = MenuUI.card(card_w, { serverPart(iw, px(16)), BoardUI.rect(iw, MenuUI.hair(), INK.gb), loginPart(iw, px(16), with_help) }, { pad = 18, strong = true })
+        local gap = px(compact and 8 or 16)
+        local card = MenuUI.card(card_w, { serverPart(iw, gap), BoardUI.rect(iw, MenuUI.hair(), INK.gb), loginPart(iw, gap, with_help) }, { pad = 18, strong = true })
         local items = { card, space(nil, px(14)) }
-        for _i, item in ipairs(actions(card_w)) do table.insert(items, item) end
+        for _i, item in ipairs(actions(card_w, compact)) do table.insert(items, item) end
         return vstack({ w = card_w }, items)
     end
     -- A wide, short screen: the server (and the help) beside the login and
     -- Sign in.
-    local function twoColumns(with_help, gap)
+    local function twoColumns(with_help, compact)
+        local gap = px(compact and 8 or 16)
         local col_gap = px(24)
         local col_w = math.min(math.floor((w - col_gap) / 2), px(460))
         local iw = col_w - 2 * pad
@@ -146,7 +150,7 @@ local function build(page, sw, sh)
         end
         local left = MenuUI.card(col_w, left_items, { pad = 18, strong = true })
         local right_items = { MenuUI.card(col_w, { loginPart(iw, gap, false) }, { pad = 18, strong = true }), space(nil, px(14)) }
-        for _i, item in ipairs(actions(col_w)) do table.insert(right_items, item) end
+        for _i, item in ipairs(actions(col_w, compact)) do table.insert(right_items, item) end
         return hstack({ gap = col_gap, valign = "top" }, { left, vstack({ w = col_w }, right_items) })
     end
 
@@ -157,16 +161,19 @@ local function build(page, sw, sh)
     local footer = text(_("The BookSatellite icon stays in KOReader's menu bar, so you can sign in later."), { s = 13, col = INK.g4, w = w, lines = 2, align = "center" })
     -- On a short screen the note under the page goes first, then the help
     -- beside the QR code; a wide one then sets the login beside the server,
-    -- tightening its gaps last. The fields and Sign in always stay.
+    -- tightening its gaps last. Compact layouts keep both sign-in options
+    -- and use the header's close button in place of Not now.
     local room = sh - top - bottom - header:getSize().h - 2 * px(8)
     local variants = {
         function() return oneColumn(true) end,
         function() return oneColumn(false) end,
     }
-    if MenuUI.wide() then
-        table.insert(variants, function() return twoColumns(true, px(16)) end)
-        table.insert(variants, function() return twoColumns(false, px(16)) end)
-        table.insert(variants, function() return twoColumns(false, px(8)) end)
+    if MenuUI.wide() or sw > sh then
+        table.insert(variants, function() return twoColumns(true) end)
+        table.insert(variants, function() return twoColumns(false) end)
+        table.insert(variants, function() return twoColumns(false, true) end)
+    else
+        table.insert(variants, function() return oneColumn(false, true) end)
     end
     local pick, pick_h = #variants, nil
     for index, make in ipairs(variants) do
@@ -330,6 +337,8 @@ local function onAction(page, action)
         test(page)
     elseif kind == "sign-in" then
         signIn(page)
+    elseif kind == "import" then
+        require("booksatellite.bookorbit_settings_import").prompt()
     end
     return true
 end

@@ -47,7 +47,7 @@ local PAGE_SIZE = 100
 local ID_CHUNK_SIZE = 500
 -- Every state flush rewrites the whole sync-state file, so links are applied in
 -- batches rather than once per downloaded file.
-local LINK_BATCH_SIZE = 25
+local LINK_BATCH_SIZE = 20 -- maximum books in one highlight or bookmark exchange
 local CHECKPOINT_EVERY = 5
 -- Explicit ceiling: enumeration follows cursors to completion, and a run that
 -- reaches this bound reports it instead of silently looking complete.
@@ -551,26 +551,8 @@ function CatalogBulkDownload.install(Catalog)
         return prefix .. "filter|" .. sortedParamKey(source.params or {})
     end
 
-    function Catalog:startBulkSource(source)
-        if self.bulk_running then
-            Toast.show(_("A bulk download is already running."), { icon = "hourglass" })
-            return
-        end
-
-        source.account_key = Delivery.key(self.client)
-        source.format_preset = self:bulkFormatPreset()
-        local checkpoint = self:bulkOpenCheckpoint():load()
-        local pinned_variant
-        if checkpoint then
-            for _, candidate in ipairs({ "original", "audioless_epub" }) do
-                source.variant = candidate
-                if checkpoint.source_key == self:bulkSourceKey(source) then pinned_variant = candidate; break end
-            end
-        end
-        local variant, variant_err = self:fetchDeliveryPreference(pinned_variant)
-        if variant_err then Toast.error(variant_err); return end
-        source.variant = variant
-        local ctx = {
+    function Catalog:bulkContext(source)
+        return {
             source = source,
             source_key = self:bulkSourceKey(source),
             label = source.label or _("Books"),
@@ -610,6 +592,28 @@ function CatalogBulkDownload.install(Catalog)
             progress_book = nil,
             progress_shown_at = 0,
         }
+    end
+
+    function Catalog:startBulkSource(source)
+        if self.bulk_running then
+            Toast.show(_("A bulk download is already running."), { icon = "hourglass" })
+            return
+        end
+
+        source.account_key = Delivery.key(self.client)
+        source.format_preset = self:bulkFormatPreset()
+        local checkpoint = self:bulkOpenCheckpoint():load()
+        local pinned_variant
+        if checkpoint then
+            for _, candidate in ipairs({ "original", "audioless_epub" }) do
+                source.variant = candidate
+                if checkpoint.source_key == self:bulkSourceKey(source) then pinned_variant = candidate; break end
+            end
+        end
+        local variant, variant_err = self:fetchDeliveryPreference(pinned_variant)
+        if variant_err then Toast.error(variant_err); return end
+        source.variant = variant
+        local ctx = self:bulkContext(source)
         self.bulk_running = true
         self.bulk_ctx = ctx
         UIManager:preventStandby()
@@ -1034,7 +1038,16 @@ function CatalogBulkDownload.install(Catalog)
             end
         end
 
-        local file = self:bulkChooseFile(detail, ctx.resumed, preset)
+        -- A recurring sync must not walk through every alternate edition on
+        -- successive runs. Resolve the preferred file first, including local files.
+        local file = self:bulkChooseFile(detail, ctx.resumed or ctx.recurring, preset)
+        if ctx.recurring and file then
+            local present = self:onDeviceFilePath(file)
+            if present then
+                ctx.completed[tostring(detail.id)] = present
+                return
+            end
+        end
         if not file and #self:supportedFiles(detail) > 0 then
             ctx.counts.skipped_on_device = ctx.counts.skipped_on_device + 1
             self:bulkShowStatus(ctx, _("Already on device - skipping"), detail, true)
@@ -1063,6 +1076,13 @@ function CatalogBulkDownload.install(Catalog)
             end
         end
 
+        -- A previous background run may have published the file just before
+        -- interruption, without reaching its next batched state flush.
+        if ctx.recurring and self:bulkValidatePublished(ctx, local_path, file, book_id) then
+            ctx.completed[tostring(book_id)] = local_path
+            ctx.destination_paths[pathKey(local_path)] = { book_id = book_id, file_id = file.id }
+            return
+        end
         if lfs.attributes(local_path) and self:bulkExistingPolicy().id == "skip" then
             ctx.counts.skipped_existing = ctx.counts.skipped_existing + 1
             table.insert(ctx.existing_files, { book_id = book_id, title = bookTitle(detail), path = local_path })
@@ -1158,7 +1178,7 @@ function CatalogBulkDownload.install(Catalog)
             hash = "partial_md5",
             on_progress = onProgress,
             is_current = function()
-                return ctx == self.bulk_ctx
+                return ctx == self.bulk_ctx and (not ctx.is_current or ctx.is_current())
             end,
             perform = function(download_opts)
                 download_opts.variant = file.selection and (file.requestedVariant or file.downloadVariant) or nil
@@ -1186,11 +1206,12 @@ function CatalogBulkDownload.install(Catalog)
                 bookId = book_id,
                 bookFileId = file.id,
                 file = local_path,
+                detail = detail,
             })
             return true
         end
 
-        self:bulkQueueMatch(ctx, { digest = digest, file = local_path, bookFileId = file.id })
+        self:bulkQueueMatch(ctx, { digest = digest, file = local_path, bookFileId = file.id, detail = detail })
         return true
     end
 
@@ -1208,11 +1229,8 @@ function CatalogBulkDownload.install(Catalog)
             logger.warn("BookSatellite: downloaded file partial MD5 failed", entry.file)
             return
         end
-        table.insert(ctx.pending_matches, {
-            digest = digest,
-            file = entry.file,
-            bookFileId = entry.bookFileId,
-        })
+        entry.digest = digest
+        table.insert(ctx.pending_matches, entry)
     end
 
     -- Applies queued links in one state flush and resolves the remainder with a
@@ -1241,6 +1259,7 @@ function CatalogBulkDownload.install(Catalog)
                 }
             end
             local body, err = self.client:matchCheck(hashes, candidates)
+            if ctx.account_current and not ctx.account_current() then return end
             if not body then
                 logger.warn("BookSatellite: bulk match check failed", err)
             else
@@ -1259,6 +1278,8 @@ function CatalogBulkDownload.install(Catalog)
                         bookId = match.bookId,
                         bookFileId = match.bookFileId,
                         file = entry.file,
+                        positionCompatible = match.positionCompatible,
+                        detail = entry.detail and entry.detail.id == match.bookId and entry.detail or nil,
                     })
                 elseif body then
                     table.insert(unmatched_digests, entry.digest)
@@ -1280,7 +1301,10 @@ function CatalogBulkDownload.install(Catalog)
         end
 
         if #links > 0 then
-            BookOrbitStateManager.linkFiles(links)
+            self:bulkSetProgress(ctx, _("Syncing reading data…"), true)
+            local linked, complete = self:linkDownloads(links)
+            if not complete then ctx.sync_incomplete = true end
+            if not linked then return end
             ctx.linked_paths = ctx.linked_paths or {}
             for _, link in ipairs(links) do
                 if not ctx.linked_paths[link.file] then
@@ -1375,6 +1399,9 @@ function CatalogBulkDownload.install(Catalog)
         add(_("Saved under a new name"), counts.path_conflicts)
         add(_("No format this reader opens"), counts.skipped_unsupported)
         add(_("Failed"), counts.failed)
+        if ctx.sync_incomplete then
+            table.insert(summary.notes, _("Some reading data could not be downloaded. Open the book and use Sync now to retry."))
+        end
         if ctx.limit_reached then
             table.insert(summary.notes, T(_("Stopped at the %1 page enumeration limit. Run it again to continue."), MAX_ENUMERATION_PAGES))
         end

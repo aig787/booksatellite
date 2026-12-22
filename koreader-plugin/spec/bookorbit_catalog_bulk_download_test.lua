@@ -71,6 +71,7 @@ package.loaded["libs/libkoreader-lfs"] = {
     end,
 }
 package.loaded["logger"] = {
+    err = function(...) print(...) end,
     dbg = function() end,
     warn = function() end,
 }
@@ -947,3 +948,140 @@ Catalog.onDeviceFilePath = function(_, file)
 end
 assertEqual(Catalog:bulkChooseFile(mixed), nil, "an on-device plain EPUB does not trigger a read-aloud download")
 print("bulk plain EPUB preference: ok")
+
+-- One end-to-end collection scenario, sharing the real bulk engine and its
+-- filesystem/transport fixture. Only KOReader's native storage is simulated.
+resetRun()
+Catalog.onDeviceFilePath = function(self, file) return self.on_device_files[file.id] end
+local Collections = require("booksatellite.bookorbit_collections")
+local state = package.loaded["booksatellite.bookorbit_state_manager"]
+local native = { coll = { Trips = {}, favorites = {} }, coll_settings = { Trips = {}, favorites = {} } }
+package.loaded.readcollection = native
+function native:addCollection(name) assert(not self.coll[name]); self.coll[name], self.coll_settings[name] = {}, {} end
+function native:removeCollection(name) self.coll[name], self.coll_settings[name] = nil, nil end
+function native:renameCollection(name, new)
+    assert(not self.coll[new])
+    self.coll[new], self.coll_settings[new] = self.coll[name], self.coll_settings[name]
+    self:removeCollection(name)
+end
+function native:addItem(path, name) assert(files[path]); self.coll[name][path] = true end
+function native:removeItem(path, name) self.coll[name][path] = nil end
+function native:getCollectionsWithFile(path)
+    local names = {}
+    for name, members in pairs(self.coll) do if members[path] then names[name] = true end end
+    return names
+end
+function native:write() end
+package.loaded["ffi/util"].realpath = function(path) return path end
+local pending = {}
+-- Replace the earlier batch counters with the real state manager, keeping
+-- the same module table so the bulk engine and the mirror see the same links.
+local disk = {}
+package.loaded.luasettings = { open = function()
+    return {
+        readSetting = function(_, key, default) disk[key] = disk[key] or default; return disk[key] end,
+        atomicFlush = function() return true end,
+    }
+end }
+for key, method in pairs(dofile("koreader-plugin/booksatellite.koplugin/booksatellite/bookorbit_state_manager.lua")) do
+    state[key] = method
+end
+transfer_result_hash = function(opts) return opts.expected_hash end
+local interrupt
+local trips, unread, name, broken = { 1, 2 }, { 2, 3 }, "Trips", false
+local client = makeClient{
+    capabilities = { "catalogBulkManifest" },
+    manifest = function(params)
+        if broken and params.smartScopeId then return nil, 503 end
+        if interrupt then interrupt(); interrupt = nil end
+        local ids = params.collectionId == 7 and trips or params.smartScopeId == 7 and unread
+        local items = {}
+        if #ids > 1 and not params.cursor then
+            return { items = { manifestBook(ids[1], "digest" .. ids[1]) }, hasNext = true, nextCursor = "next", manifestVersion = "v1" }
+        end
+        for i = params.cursor and 2 or 1, #ids do table.insert(items, manifestBook(ids[i], "digest" .. ids[i])) end
+        return { items = items, hasNext = false, manifestVersion = "v1" }
+    end,
+}
+function client:catalogSection(section)
+    return { items = { { id = "7", title = section == "collections" and name or "Unread" } } }
+end
+local plugin = {
+    settings = { server_url = client.server_url, username = client.username, userkey = "key" },
+    newClient = function() return client end,
+    getLifecycleOutbox = function() return { invalidateScan = function() end, listMetadata = function() return pending end } end,
+}
+G_reader_settings.flush = function() end
+function plugin:recordSyncError(event, code, message)
+    self.settings.last_error = { event = event, code = code, message = message }
+end
+local function sync() return Collections.run(plugin, Catalog) end
+package.loaded["booksatellite.bookorbit_bulk_sheet"].openProgress = function()
+    error("a collection sync must not open a bulk sheet")
+end
+local original_remove = os.remove
+os.remove = function(path) assert(files[path]); files[path] = nil; return true end
+local a, b, c = "/downloads/Books/Book1.epub", "/downloads/Books/Book2.epub", "/downloads/Books/Book3.epub"
+Collections.select(plugin, "collections:7", name)
+Collections.select(plugin, "smart-scopes:7", "Unread")
+local changes = {}
+local observer = { plugin = plugin }
+Collections.observe(observer, function(page)
+    table.insert(changes, Collections.progress(page.plugin) or "done")
+end)
+local success, summary = sync()
+assert(success and summary:find("3 on device · 3 downloaded · 0 removed", 1, true))
+assert(changes[1] == "Syncing collections…" and changes[#changes] == "done")
+assert(table.concat(changes):find("Checking 1/2 · Trips", 1, true))
+assert(table.concat(changes):find("1/3 · ", 1, true))
+local config = Collections.config(plugin)
+assert(config.status["collections:7"].on_device == 2 and config.status["smart-scopes:7"].total == 2)
+assert(plugin.settings.activity_log[1].kind == "collections")
+assert(#transfers == 3 and native.coll["Trips (BookOrbit)"][b] and native.coll.Unread[b])
+assert(not next(native.coll.Trips))
+native.coll.favorites[a] = true
+trips, unread, name, broken = {}, { 2 }, "Travel", true
+assert(not sync())
+assert(config.sync_error.key == "smart-scopes:7" and config.sync_error.code == 503)
+assert(config.status["collections:7"].total == 2 and config.status["smart-scopes:7"].total == 2)
+assert(native.coll["Trips (BookOrbit)"][a] and files[c], "partial enumeration never removes anything")
+broken, pending = false, { { digest = "digest3" } }
+interrupt = function() Collections.select(plugin, "collections:7", nil, "remove") end
+assert(not sync() and files[c] and native.coll["Trips (BookOrbit)"][b], "a stale selection cannot publish")
+Collections.select(plugin, "collections:7", name)
+success, summary = sync()
+assert(success and summary:find("1 pending removal", 1, true))
+assert(not config.sync_error and not plugin.settings.last_error and config.status["collections:7"].total == 0)
+assert(not next(native.coll.Travel) and native.coll.Unread[b] and files[a] and files[b] and files[c])
+pending = {}
+plugin.ui = { document = { file = c } }
+assert(sync() and files[c], "the open document cannot be removed")
+plugin.ui = nil
+files[b] = nil
+success, summary = sync()
+assert(success and summary:find("1 downloaded · 1 removed", 1, true))
+assert(not files[c] and files[b] and #transfers == 4, "retry removal and repair a missing book")
+Collections.select(plugin, "smart-scopes:7", nil, "keep")
+trips = { 4 }
+assert(sync())
+assert(native.coll.Unread[b] and files[b] and files["/downloads/Books/Book4.epub"])
+-- Stop while the transfer is in flight. Keep the previous successful
+-- counts and membership until the next complete sync.
+local stopped = false
+trips = { 5 }
+local saved_transfer = transfer.run
+transfer.run = function(opts)
+    assert(opts.is_current())
+    stopped = true
+    assert(not opts.is_current())
+    return nil, "cancelled"
+end
+local synced, reason = Collections.run(plugin, Catalog, nil, function() return stopped end)
+transfer.run = saved_transfer
+assert(stopped and not synced and reason == "cancelled" and not config.sync_error)
+assert(not Collections.progress(plugin) and native.coll.Travel["/downloads/Books/Book4.epub"])
+Collections.select(plugin, "collections:7", nil, "remove")
+assert(sync())
+assert(not native.coll.Travel and not files["/downloads/Books/Book4.epub"] and files[a] and files[b])
+os.remove = original_remove
+print("synced collections: ok")

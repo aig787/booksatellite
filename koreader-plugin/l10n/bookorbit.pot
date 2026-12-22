@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: booksatellite.koplugin\n"
 "Report-Msgid-Bugs-To: https://github.com/aig787/booksatellite/issues\n"
-"POT-Creation-Date: 2026-12-22 19:31+0000\n"
+"POT-Creation-Date: 2026-12-22 21:19+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -20,6 +20,12 @@ msgstr ""
 
 #: _meta.lua
 msgid "Browse and download your BookOrbit library from KOReader, then synchronize reading progress, book status, ratings, reading statistics and highlights to BookOrbit. Highlights sync two ways: notes, edits and deletions made in the BookOrbit web reader appear on this device and vice versa."
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+#: booksatellite/bookorbit_settings_page.lua
+#: booksatellite/bookorbit_status_page.lua main.lua
+msgid "Synced collections"
 msgstr ""
 
 #: booksatellite/bookorbit_activity.lua
@@ -44,6 +50,10 @@ msgstr ""
 
 #: booksatellite/bookorbit_activity.lua
 msgid "Skipped a book not in BookOrbit"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua booksatellite/bookorbit_status_page.lua
+msgid "Collection sync failed"
 msgstr ""
 
 #: booksatellite/bookorbit_activity.lua
@@ -80,6 +90,29 @@ msgstr ""
 
 #: booksatellite/bookorbit_activity.lua
 msgid "Highlight sync needs attention"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua booksatellite/bookorbit_collections.lua
+#: booksatellite/bookorbit_settings_page.lua
+#: booksatellite/bookorbit_status_page.lua booksatellite/bookorbit_sweep.lua
+#: main.lua
+msgid "Could not sync collections"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "The collection listing was incomplete. Sync again."
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "Could not load the collection list"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "A selected collection is unavailable"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "Some books could not be downloaded"
 msgstr ""
 
 #: booksatellite/bookorbit_activity.lua
@@ -124,6 +157,22 @@ msgstr ""
 
 #: booksatellite/bookorbit_activity.lua booksatellite/bookorbit_status_page.lua
 msgid "unknown error"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "%1 on device · %2 downloaded · %3 removed"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "%1 pending removal"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua booksatellite/bookorbit_status_page.lua
+msgid "%1 unavailable"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "Reading data incomplete"
 msgstr ""
 
 #: booksatellite/bookorbit_activity.lua
@@ -963,6 +1012,7 @@ msgstr ""
 #: booksatellite/bookorbit_detail_data.lua
 #: booksatellite/bookorbit_list_pages.lua
 #: booksatellite/bookorbit_menu_sheet.lua
+#: booksatellite/bookorbit_settings_page.lua
 msgid "Collections"
 msgstr ""
 
@@ -974,6 +1024,7 @@ msgstr ""
 #: booksatellite/bookorbit_board_widgets.lua
 #: booksatellite/bookorbit_catalog.lua booksatellite/bookorbit_list_pages.lua
 #: booksatellite/bookorbit_menu_sheet.lua
+#: booksatellite/bookorbit_settings_page.lua
 msgid "SmartScopes"
 msgstr ""
 
@@ -1949,6 +2000,8 @@ msgstr ""
 
 #: booksatellite/bookorbit_book_sheet.lua
 #: booksatellite/bookorbit_menu_sheet.lua
+#: booksatellite/bookorbit_settings_page.lua
+#: booksatellite/bookorbit_status_page.lua
 msgid "Synced %1"
 msgstr ""
 
@@ -2682,6 +2735,7 @@ msgid "Path conflict - using unique filename"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua
+#: booksatellite/bookorbit_collections.lua
 msgid "Checking book..."
 msgstr ""
 
@@ -2726,6 +2780,12 @@ msgid "Downloading..."
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua
+#: booksatellite/bookorbit_catalog_detail.lua
+#: booksatellite/bookorbit_download_sheet.lua
+msgid "Syncing reading data…"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_bulk_download.lua
 msgid "Bulk download complete"
 msgstr ""
 
@@ -2756,6 +2816,11 @@ msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua
 msgid "No format this reader opens"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_bulk_download.lua
+#: booksatellite/bookorbit_download_sheet.lua
+msgid "Some reading data could not be downloaded. Open the book and use Sync now to retry."
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua
@@ -2946,6 +3011,11 @@ msgid ""
 "%1\n"
 "\n"
 "%2"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_download.lua
+#: booksatellite/bookorbit_download_sheet.lua
+msgid "Downloaded, but some reading data could not sync."
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_download.lua
@@ -3405,6 +3475,23 @@ msgstr ""
 msgid "Cover unavailable"
 msgstr ""
 
+#: booksatellite/bookorbit_collections.lua
+msgid "Checking %1/%2 · %3"
+msgstr ""
+
+#: booksatellite/bookorbit_collections.lua
+msgid "%1/%2 · %3"
+msgstr ""
+
+#: booksatellite/bookorbit_collections.lua
+#: booksatellite/bookorbit_status_page.lua
+msgid "Syncing collections…"
+msgstr ""
+
+#: booksatellite/bookorbit_collections.lua
+msgid "Updating KOReader collections…"
+msgstr ""
+
 #: booksatellite/bookorbit_dates.lua
 msgctxt "Month in a date"
 msgid "February"
@@ -3725,6 +3812,7 @@ msgid "No file KOReader can open"
 msgstr ""
 
 #: booksatellite/bookorbit_detail_data.lua
+#: booksatellite/bookorbit_settings_page.lua
 msgid "Unavailable"
 msgstr ""
 
@@ -4023,6 +4111,7 @@ msgstr ""
 #: booksatellite/bookorbit_dialog_ui.lua
 #: booksatellite/bookorbit_download_sheet.lua
 #: booksatellite/bookorbit_main_menu.lua
+#: booksatellite/bookorbit_settings_page.lua
 #: booksatellite/bookorbit_signin_page.lua
 msgid "Cancel"
 msgstr ""
@@ -4634,6 +4723,7 @@ msgid "Could not read this book"
 msgstr ""
 
 #: booksatellite/bookorbit_main_menu.lua
+#: booksatellite/bookorbit_settings_page.lua
 msgid "Stop syncing?"
 msgstr ""
 
@@ -4876,6 +4966,36 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
+#: booksatellite/bookorbit_settings_import.lua
+msgid "No BookOrbit settings were found on this reader."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_import.lua
+#: booksatellite/bookorbit_settings_page.lua
+#: booksatellite/bookorbit_signin_page.lua
+msgid "Import from BookOrbit"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_import.lua
+msgid "Import from BookOrbit?"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_import.lua
+msgid "Copy preferences, any saved sign-in, and sync state for that account into BookSatellite. This replaces the corresponding BookSatellite data."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_import.lua
+msgid "Import and restart"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_import.lua
+msgid "Could not start the BookOrbit import"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_import.lua
+msgid "KOReader could not save the import. Try again."
+msgstr ""
+
 #: booksatellite/bookorbit_settings_page.lua
 msgid "no shortcut"
 msgstr ""
@@ -5009,6 +5129,22 @@ msgstr ""
 #: booksatellite/bookorbit_settings_page.lua
 msgid "KOReader menu bar"
 msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Choose collections and SmartScopes"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "1 collection"
+msgid_plural "%1 collections"
+msgstr[0] ""
+msgstr[1] ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "1 SmartScope"
+msgid_plural "%1 SmartScopes"
+msgstr[0] ""
+msgstr[1] ""
 
 #: booksatellite/bookorbit_settings_page.lua
 msgid "Pull when a book opens, push when it closes and on sleep"
@@ -5179,10 +5315,6 @@ msgid "Copy settings and sync state from this reader"
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
-msgid "Import from BookOrbit"
-msgstr ""
-
-#: booksatellite/bookorbit_settings_page.lua
 msgid "Sign out"
 msgstr ""
 
@@ -5258,35 +5390,54 @@ msgid "Top-left hold and top-right tap work in books only. Other choices also wo
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
+msgid "1 book on device"
+msgid_plural "%1 books on device"
+msgstr[0] ""
+msgstr[1] ""
+
+#: booksatellite/bookorbit_settings_page.lua
+#: booksatellite/bookorbit_status_page.lua main.lua
+msgid "Saved for the next sync"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "BookOrbit updates these KOReader collections. Books that leave them are removed, even manual downloads. Add a book to Favorites to keep it."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Loading collections…"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Could not load collections. Tap refresh to try again."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "No collections or SmartScopes yet."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Keep collection and books"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Manage them in KOReader"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Books in other collections stay"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Remove collection and books"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
 msgid "Choose where to open BookSatellite"
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
 msgid "BookSatellite for KOReader %1"
-msgstr ""
-
-#: booksatellite/bookorbit_settings_page.lua
-msgid "No BookOrbit settings were found on this reader."
-msgstr ""
-
-#: booksatellite/bookorbit_settings_page.lua
-msgid "Import from BookOrbit?"
-msgstr ""
-
-#: booksatellite/bookorbit_settings_page.lua
-msgid "Copy preferences, any saved sign-in, and sync state for that account into BookSatellite. This replaces the corresponding BookSatellite data."
-msgstr ""
-
-#: booksatellite/bookorbit_settings_page.lua
-msgid "Import and restart"
-msgstr ""
-
-#: booksatellite/bookorbit_settings_page.lua
-msgid "Could not start the BookOrbit import"
-msgstr ""
-
-#: booksatellite/bookorbit_settings_page.lua
-msgid "KOReader could not save the import. Try again."
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
@@ -5450,6 +5601,30 @@ msgid "That username and password were not accepted. Check your KOReader login i
 msgstr ""
 
 #: booksatellite/bookorbit_status_page.lua
+msgid "Waiting for sync"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "Some books unavailable"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "%1/%2 on device"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "Last sync · %1"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "Waiting to keep locally"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "Waiting to remove"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
 msgid "Rechecking books…"
 msgstr ""
 
@@ -5461,6 +5636,14 @@ msgstr[1] ""
 
 #: booksatellite/bookorbit_status_page.lua
 msgid "Kept on this device and sent when Wi-Fi is back"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "Collections waiting for sync"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "Some books could not be removed yet."
 msgstr ""
 
 #: booksatellite/bookorbit_status_page.lua
@@ -5500,6 +5683,22 @@ msgid "Sync events will show here."
 msgstr ""
 
 #: booksatellite/bookorbit_status_page.lua
+msgid "Recent activity"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "Collections %1/%2"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "Collections (%1)"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
+msgid "SmartScope · %1"
+msgstr ""
+
+#: booksatellite/bookorbit_status_page.lua
 #: booksatellite/bookorbit_sync_sheet.lua
 msgid "Stop syncing"
 msgstr ""
@@ -5514,10 +5713,6 @@ msgstr ""
 
 #: booksatellite/bookorbit_status_page.lua
 msgid "%1 on %2"
-msgstr ""
-
-#: booksatellite/bookorbit_status_page.lua
-msgid "Recent activity"
 msgstr ""
 
 #: booksatellite/bookorbit_status_page.lua
@@ -5562,6 +5757,10 @@ msgstr ""
 
 #: booksatellite/bookorbit_sweep.lua
 msgid "Try again in a moment."
+msgstr ""
+
+#: booksatellite/bookorbit_sweep.lua
+msgid "Collections · %1"
 msgstr ""
 
 #: booksatellite/bookorbit_sweep.lua

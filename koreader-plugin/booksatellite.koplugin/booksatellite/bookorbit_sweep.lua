@@ -174,10 +174,13 @@ end
 local function finish(ctx, err)
     if ctx.finished then return end
     ctx.finished = true
-    BookOrbitSweep.running = false
-    if active_ctx == ctx then active_ctx = nil end
+    local function release()
+        BookOrbitSweep.running = false
+        if active_ctx == ctx then active_ctx = nil end
+        closeProgress(ctx)
+    end
+    if err or not ctx.sync_collections then release() end
     closeStatsSession(ctx)
-    closeProgress(ctx)
 
     -- A failing flush must not re-enter finish through the caller's error
     -- handler; the counts below still describe what the server accepted.
@@ -257,8 +260,28 @@ local function finish(ctx, err)
         return
     end
 
+    -- The collection pass uses the newly flushed matches. Keep the same
+    -- progress surface and Stop action until it has finished as well.
+    local collection_summary
+    if not err and ctx.sync_collections then
+        ctx.collecting = true
+        local called, failure, summary = pcall(ctx.sync_collections, function(message, done, total)
+            setProgress(ctx, message, true, message, done, total)
+        end, function() return ctx.cancelled end)
+        ctx.collecting = false
+        release()
+        if not called then
+            logger.err("BookSatellite: collection sync failed", failure)
+            failure = "collection_sync"
+        end
+        err, collection_summary = failure, summary
+    end
+
     if ctx.interactive and not ctx.quiet then
         local notes = {}
+        if collection_summary and not err then
+            table.insert(notes, T(_("Collections · %1"), collection_summary))
+        end
         if ctx.highlight_summary and BookOrbitHighlightSummary.hasRemoteChanges(ctx.highlight_summary) then
             table.insert(notes, T(_("Highlights updated: %1 applied, %2 deleted, %3 closed book(s)."),
                 ctx.highlight_summary.applied, ctx.highlight_summary.deleted, ctx.highlight_summary.touched_books))
@@ -277,7 +300,10 @@ local function finish(ctx, err)
                 ctx.counts.stats_ambiguous))
         end
         report(ctx, {
-            title = ctx.full_recheck and _("Books rechecked") or _("Library synced"),
+            title = err and (err == "cancelled" and _("Sync stopped") or _("Could not sync collections"))
+                or (ctx.full_recheck and _("Books rechecked") or _("Library synced")),
+            error = err ~= nil,
+            sub = err and (collection_summary or ctx.plugin:syncErrorLabel(err)) or nil,
             stats = {
                 { value = ctx.counts.books_matched, label = _("books matched") },
                 { value = ctx.counts.page_stats, label = _("reading events") },
@@ -292,7 +318,7 @@ local function finish(ctx, err)
         ctx.counts.ann_applied or 0, ctx.counts.ann_deleted or 0, chunkSummary(ctx),
         tostring(ctx.had_errors)))
     if ctx.on_finish then
-        pcall(ctx.on_finish, err)
+        pcall(ctx.on_finish, err, collection_summary)
     end
 end
 
@@ -302,6 +328,10 @@ end
 -- itself as cancelled rather than failed.
 function BookOrbitSweep.cancel(reason)
     local ctx = active_ctx
+    if ctx and ctx.collecting then
+        ctx.cancelled = true
+        return true
+    end
     if not ctx or ctx.finished then return false end
     ctx.cancelled = true
     ctx.cancel_reason = reason or "user"
@@ -1373,6 +1403,7 @@ function BookOrbitSweep.run(opts)
         -- is incremental, and the full rematch is its own explicit action.
         full_recheck = opts.full_recheck == true or state.global.needsFullRecheck or false,
         on_finish = opts.on_finish,
+        sync_collections = opts.sync_collections,
         counts = { books_matched = 0, page_stats = 0, annotations = 0, ann_applied = 0, ann_deleted = 0 },
         timing = {
             enumerate_ms = 0,

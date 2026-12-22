@@ -39,6 +39,7 @@ package.loaded["booksatellite.bookorbit_annotations"] = {}
 package.loaded["booksatellite.bookorbit_bookmarks"] = {}
 G_reader_settings = { flush = function() end }
 
+package.loaded["booksatellite.bookorbit_sync_coordinator"].PRIORITY = { auto = 100, manual = 200 }
 local Plugin = dofile("koreader-plugin/booksatellite.koplugin/main.lua")
 
 local function assertEqual(actual, expected, label)
@@ -65,5 +66,48 @@ local reader = instance(true, true)
 reader:registerEvents()
 assertEqual(reader.onNetworkConnected, Plugin._onNetworkConnected, "the reader still drains on reconnect")
 assertEqual(reader.onCloseDocument, Plugin._onCloseDocument, "and keeps its reader events")
+
+-- Exercise the real reconnect and manual sweep paths with the transport
+-- boundary stubbed. A reconnect right after a sync should not run it twice.
+local config, runs = { selected = { ["collections:7"] = "Trips" }, stop = {} }, 0
+package.loaded["booksatellite.bookorbit_collections"] = {
+    config = function() return config end,
+    run = function(_, _, progress)
+        runs = runs + 1
+        if progress then progress("1/3 · Trips") end
+        config.last_sync = os.time()
+        return true, "3 on device"
+    end,
+}
+package.loaded["ui/uimanager"].scheduleIn = function(_, _, fn) fn() end
+package.loaded["ui/network/manager"].isConnected = function() return true end
+package.loaded["ui/network/manager"].willRerunWhenConnected = function() return false end
+package.loaded["booksatellite.bookorbit_sweep"].run = function(opts)
+    opts.on_finish(opts.sync_collections(opts.on_progress))
+end
+browser.settings.server_url, browser.settings.username, browser.settings.userkey = "server", "user", "key"
+browser.settings.synced_collections = { config }
+browser.requestLifecycleOutboxDrain = function() end
+browser.requestProgressPull = function() end
+browser.requestUpdateCheck = function() end
+browser.apiOpts = function() return {} end
+browser.runInSyncCoroutine = function(_, fn) fn() end
+browser.submitSyncJob = function(_, job) job.run(function() end) end
+browser:onNetworkConnected()
+browser:onNetworkConnected()
+assertEqual(runs, 1, "duplicate reconnects share a collection refresh")
+browser.settings.auto_sync = false
+config.last_sync = nil
+browser:requestCollectionSync("startup")
+assertEqual(runs, 1, "auto-sync off leaves subscriptions alone")
+local finished_at, progress, summary
+browser:startSweep({
+    on_progress = function(message) progress = message end,
+    on_done = function(err, result) assert(not err); finished_at, summary = runs, result end,
+})
+assertEqual(progress, "1/3 · Trips", "a manual sync reports collection progress")
+assertEqual(summary, "3 on device", "the calling page gets collection results")
+assertEqual(finished_at, 2, "manual sync waits for collections")
+assertEqual(runs, 2, "manual library sync still includes collections")
 
 print("bookorbit_browser_network_drain_test: ok")
