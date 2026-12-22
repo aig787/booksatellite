@@ -4,6 +4,14 @@ BookSatellite is an unofficial fork of the BookOrbit plugin for KOReader. It dow
 
 This is a modified version of BookOrbit and is not an official BookOrbit release.
 
+## Changes from the official plugin
+
+- **Plain EPUBs.** Turn on **Prefer plain EPUBs** to choose a plain edition over a read-aloud edition when both are available.
+  This device setting is off by default and is available in **Settings → Downloads**, the single-book download dialog, and under **EPUB first** in the bulk format picker.
+  For bulk downloads, **EPUB first** gives EPUBs priority and prefers the plain edition only when the toggle is on.
+  A read-aloud EPUB is still eligible when it’s the only EPUB edition, and you can choose a different edition for an individual download.
+  With the preference enabled, bulk downloads can fetch a plain EPUB even if a read-aloud copy is already on the device.
+
 ## Installation
 
 ### AppStore
@@ -34,13 +42,6 @@ Open **Tools → BookSatellite** and enter your BookOrbit server address and KOR
 You can enable BookSatellite and the official plugin together. Each keeps its own login, preferences, sync state, and queued work.
 
 Update BookSatellite through the store that installed it or replace its plugin folder with a newer release. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
-
-## Changes from the official plugin
-
-- **Device preference.** Turn on **Prefer plain EPUBs** in **Settings → Downloads**, in the single-book download dialog, or under **EPUB first** in the bulk download format picker. The setting is off by default and is saved on the device.
-- **Single downloads.** When the default download is an EPUB, the book’s Download button and download dialog prefer the plain edition when one is available. You can still pick a different edition for that download.
-- **Bulk downloads.** With **EPUB first** selected, the plugin picks a plain EPUB when available. It can still download a read-aloud EPUB or another supported format when there’s no plain EPUB. A running batch keeps the preference it started with.
-- **Books already on the device.** Bulk downloads can fetch a plain EPUB even when a read-aloud copy is already on the device. If the plain edition is already present, the plugin skips that file.
 
 ## Development
 
