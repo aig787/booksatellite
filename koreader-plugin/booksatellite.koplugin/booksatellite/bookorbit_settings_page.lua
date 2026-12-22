@@ -147,7 +147,7 @@ local function settingsList(page, w, compact)
     else
         status_summary = _("All synced")
     end
-    local update = page.plugin.hasKnownUpdate and page.plugin:hasKnownUpdate() and settings.update_latest_version
+    local update = page.plugin:availableUpdate()
     return {
         MenuUI.group(w, categoryRows(page, iw, compact)),
         space(nil, px(16)),
@@ -462,14 +462,10 @@ local function aboutBody(page, w, embedded)
     local iw = MenuUI.rowsIn(w)
     local attribution = _("Powered by BookOrbit")
     local source = _("Corresponding source")
-    local update = plugin.hasKnownUpdate and plugin:hasKnownUpdate() and plugin.settings.update_latest_version
-    local pill
-    local mid_w = iw
-    if plugin.SERVER_PLUGIN_UPDATES ~= false then
-        pill = update and MenuUI.pill(T(_("Update to %1"), update), { h = 36, s = 14, pad_x = 14, action = { kind = "update" } })
-            or MenuUI.pill(_("Check for update"), { kind = "outline", h = 36, s = 14, pad_x = 14, action = { kind = "check-update" } })
-        mid_w = iw - pill:getSize().w - px(12)
-    end
+    local update = plugin:availableUpdate()
+    local pill = update and MenuUI.pill(T(_("Update to %1"), update), { h = 36, s = 14, pad_x = 14, action = { kind = "update", version = update } })
+        or MenuUI.pill(_("Check for update"), { kind = "outline", h = 36, s = 14, pad_x = 14, action = { kind = "check-update" } })
+    local mid_w = iw - pill:getSize().w - px(12)
     return {
         embedded and text(_("About & updates"), { s = 18, b = true, w = w }) or false,
         embedded and space(nil, px(12)) or false,
@@ -478,13 +474,14 @@ local function aboutBody(page, w, embedded)
                 vstack({ w = mid_w }, {
                     text(_("BookSatellite for KOReader"), { s = 16, b = true, w = mid_w }),
                     text(update and T(_("Version %1 is ready, you have %2"), update, plugin.PLUGIN_VERSION) or T(_("Version %1"), plugin.PLUGIN_VERSION), { s = 13, col = INK.g4, w = mid_w }),
-                    plugin.SERVER_PLUGIN_UPDATES == false and text(_("Update BookSatellite through its install source."), { s = 13, col = INK.g4, w = mid_w }) or false,
                 }),
-                pill or false,
+                pill,
             }),
         }),
         space(nil, px(16)),
         MenuUI.group(w, {
+            MenuUI.row(iw, { label = _("Check for updates automatically"), sub = _("Check GitHub daily when connected. You choose when to install."), sublines = 2,
+                toggle = plugin.settings.auto_update_check ~= false, action = { kind = "flag", key = "auto_update_check", default_on = true } }),
             MenuUI.row(iw, { icon = "globe", label = attribution, chevron = true, action = { kind = "project-link", url = UPSTREAM_URL, title = attribution } }),
             MenuUI.row(iw, { icon = "file-text", label = source, chevron = true, action = { kind = "project-link", url = source_url, title = source } }),
         }),
@@ -951,7 +948,7 @@ local function onAction(page, action)
         plugin:checkForUpdate()
     elseif kind == "update" then
         page:close()
-        plugin:applyUpdate(settings.update_latest_version)
+        plugin:applyUpdate(action.version)
     elseif kind == "recheck" then
         plugin:startPageSync(page, function() page:refresh() end, { full_recheck = true })
     elseif kind == "project-link" then

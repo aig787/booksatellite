@@ -80,12 +80,9 @@ local BookOrbit = WidgetContainer:extend{
     settings = nil,
 }
 
--- The version literal is parsed out of main.lua by the BookOrbit server's
--- plugin package endpoint; the mixin modules read it via the class field.
+-- The release packager checks this version against _meta.lua and the Git tag.
 BookOrbit.PLUGIN_VERSION = PLUGIN_VERSION
 BookOrbit.SYNC_STRATEGY = SYNC_STRATEGY
--- The BookOrbit server distributes upstream builds. BookSatellite has its own package.
-BookOrbit.SERVER_PLUGIN_UPDATES = false
 
 BookOrbitMainMenu.install(BookOrbit)
 BookOrbitProgressSync.install(BookOrbit)
@@ -114,6 +111,7 @@ BookOrbit.default_settings = {
     ui_scale = 1.05,
     catalog_dashboard_cache = nil,
     catalog_detail_cache = nil,
+    auto_update_check = true,
     update_check_last_at = 0,
 }
 
@@ -664,22 +662,16 @@ function BookOrbit:submitSyncJob(job)
 end
 
 function BookOrbit:requestUpdateCheck(interactive, source)
-    if self.SERVER_PLUGIN_UPDATES == false then return end
-    if interactive and not self:isLoggedIn() then
-        self:promptLogin()
-        return
-    end
-
     if interactive then
         NetworkMgr:runWhenConnected(function()
             self:runInSyncCoroutine(function()
-                self:doCheckForUpdate()
+                self:doCheckForUpdate(true)
             end)
         end)
         return
     end
 
-    if not NetworkMgr:isConnected() then return end
+    if self.settings.auto_update_check == false or not NetworkMgr:isConnected() then return end
     if self.automatic_update_check_scheduled or self._checking_update then return end
 
     self.automatic_update_check_scheduled = true

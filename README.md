@@ -41,7 +41,11 @@ Open **Tools → BookSatellite** and enter your BookOrbit server address and KOR
 
 You can enable BookSatellite and the official plugin together. Each keeps its own login, preferences, sync state, and queued work.
 
-Update BookSatellite through the store that installed it or replace its plugin folder with a newer release. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
+BookSatellite checks [GitHub Releases](https://github.com/aig787/booksatellite/releases) once a day when connected. It asks before downloading and installing an update. Restart KOReader to use the new version.
+
+Open **Settings → About & updates** to check manually or turn off **Check for updates automatically** if you prefer to update through a plugin store. Update checks work without a BookOrbit login and send no BookOrbit credentials or device ID to GitHub.
+
+You can also replace the plugin folder with a newer release. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
 
 ## Development
 

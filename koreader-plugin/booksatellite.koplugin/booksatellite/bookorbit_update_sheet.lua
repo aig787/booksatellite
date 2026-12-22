@@ -39,7 +39,6 @@ local function versions(page, w)
         row(_("On this device"), v(page.current)),
         row(_("New version"), v(page.latest), true),
     }
-    if page.server then table.insert(rows, row(_("BookOrbit server"), v(page.server))) end
     return MenuUI.group(w, rows, { inset = 0 })
 end
 
@@ -49,7 +48,7 @@ local function body(page, w)
         return {
             DialogUI.titleRow(w, T(_("BookSatellite %1 is ready"), v(page.latest)), _("An update for this plugin")),
             versions(page, w),
-            DialogUI.note(w, "info", _("It downloads from your BookOrbit server. KOReader then restarts to use it."), { col = INK.g3 }),
+            DialogUI.note(w, "info", _("Download from GitHub, then restart KOReader to use the new version."), { col = INK.g3 }),
             DialogUI.pillRow(w, {
                 { label = _("Later"), kind = "outline", action = { kind = "close" } },
                 { label = _("Update now"), icon = "download", action = { kind = "update" } },
@@ -120,7 +119,7 @@ local function onAction(page, action)
     return true
 end
 
--- o: current, latest, server, state ("available" or "downloading").
+-- o: current, latest, state ("available" or "downloading").
 function UpdateSheet.open(plugin, o)
     local page = DialogUI.open{
         name = "booksatellite_update_sheet",
@@ -129,7 +128,6 @@ function UpdateSheet.open(plugin, o)
         plugin = plugin,
         current = o.current,
         latest = o.latest,
-        server = o.server,
         state = o.state or "available",
         dismiss_outside = (o.state or "available") ~= "downloading",
     }

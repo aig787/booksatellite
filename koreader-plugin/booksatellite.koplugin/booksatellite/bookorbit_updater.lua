@@ -1,8 +1,8 @@
 --[[--
-Self-update support for the BookOrbit KOReader plugin.
+Self-update support for the BookSatellite KOReader plugin.
 
 Compares semver strings and, when an update is confirmed by the user, downloads
-the plugin zip from the BookOrbit server and atomically replaces the current
+the plugin zip from GitHub Releases and atomically replaces the current
 plugin directory. KOReader must be restarted for the new files to load.
 ]]
 
@@ -16,7 +16,7 @@ local T = require("ffi/util").template
 local _ = require("booksatellite.bookorbit_gettext")
 
 local BookOrbitBookSync = require("booksatellite.bookorbit_book_sync")
-local BookOrbitApi = require("booksatellite.bookorbit_api")
+local Releases = require("booksatellite.releases")
 local BookOrbitSweep = require("booksatellite.bookorbit_sweep")
 local Transfer = require("booksatellite.bookorbit_download_transfer")
 -- Loaded on first use: specs load this module without KOReader's widgets.
@@ -28,7 +28,7 @@ local BookOrbitUpdater = {}
 function BookOrbitUpdater.isNewer(candidate, current)
     local function parse(v)
         if type(v) ~= "string" then return nil end
-        local a, b, c = v:match("^v?(%d+)%.(%d+)%.(%d+)")
+        local a, b, c = v:match("^v?(%d+)%.(%d+)%.(%d+)$")
         if not a then return nil end
         return { tonumber(a), tonumber(b), tonumber(c) }
     end
@@ -45,19 +45,6 @@ local function sq(path)
     return "'" .. path:gsub("'", "'\\''") .. "'"
 end
 
--- Names of the entries directly under `dir`, excluding "." and "..".
-local function childNames(dir)
-    local names = {}
-    local ok, iterator, dir_obj = pcall(lfs.dir, dir)
-    if not ok or not iterator then return names end
-    for name in iterator, dir_obj do
-        if name ~= "." and name ~= ".." then
-            names[#names + 1] = name
-        end
-    end
-    return names
-end
-
 -- Extracts every entry of `zip_path` below `raw_dir` with KOReader's Archiver.
 -- Returns true, or nil + error string.
 local function extractWithArchiver(Archiver, zip_path, raw_dir)
@@ -68,31 +55,22 @@ local function extractWithArchiver(Archiver, zip_path, raw_dir)
         return nil, tostring(open_err or "could not open update archive")
     end
     for entry in arc:iterate() do
-        if not arc:extractToPath(entry.path, raw_dir .. "/" .. entry.path) then
-            break
+        if not entry.path:match("^booksatellite%.koplugin/") or entry.path:find("\\", 1, true)
+                or (entry.path .. "/"):find("/../", 1, true)
+                or (entry.mode ~= "file" and entry.mode ~= "directory") then
+            arc:close()
+            return nil, "unexpected update archive entry"
+        end
+        local ok, err = arc:extractToPath(entry.path, raw_dir .. "/" .. entry.path)
+        if not ok then
+            local reason = arc.err or err or "archive extraction failed"
+            arc:close()
+            return nil, tostring(reason)
         end
     end
     local err = arc.err
     arc:close()
     if err then return nil, tostring(err) end
-    return true
-end
-
--- Renames the extracted tree to `staging`, dropping the archive's single
--- top-level directory when it has one. Returns true, or nil + error string.
-local function stripRootInto(raw_dir, staging)
-    local names = childNames(raw_dir)
-    local root = names[1]
-    if #names == 1 and lfs.attributes(raw_dir .. "/" .. root, "mode") == "directory" then
-        if not os.rename(raw_dir .. "/" .. root, staging) then
-            return nil, "could not move extracted plugin into place"
-        end
-        os.execute("rm -rf " .. sq(raw_dir))
-        return true
-    end
-    if not os.rename(raw_dir, staging) then
-        return nil, "could not move extracted plugin into place"
-    end
     return true
 end
 
@@ -111,13 +89,10 @@ local function unpackUpdate(zip_path, staging, raw_dir)
         end
         local ok, err = extractWithArchiver(Archiver, zip_path, raw_dir)
         if ok then
-            ok, err = stripRootInto(raw_dir, staging)
+            ok, err = os.rename(raw_dir .. "/booksatellite.koplugin", staging)
         end
-        if not ok then
-            os.execute("rm -rf " .. sq(raw_dir))
-            return nil, err
-        end
-        return true
+        os.execute("rm -rf " .. sq(raw_dir))
+        return ok, err
     end
 
     if type(Device.unpackArchive) ~= "function" then
@@ -133,20 +108,21 @@ local function unpackUpdate(zip_path, staging, raw_dir)
     return true
 end
 
--- Downloads the plugin zip from the server and atomically replaces `plugin_dir`.
+-- Downloads the selected GitHub release and atomically replaces `plugin_dir`.
 --
 -- Strategy: extract into a staging directory, backup the current plugin dir,
 -- rename the new one into place, then clean up. On any failure after the backup
 -- the original is restored so the user always has a working plugin.
 --
--- `api`         BookOrbitApi instance (must be logged in)
+-- release       Validated GitHub release selected by the user
 -- `plugin_dir`  Absolute path of the running plugin directory
 -- `opts`        Optional { on_progress = function(received, total) }. The
 --               transfer runs in a subprocess when a Trapper coroutine is
 --               driving, so progress arrives through polled snapshots.
 --
 -- Returns true on success, or nil + error string on failure.
-function BookOrbitUpdater.apply(api, plugin_dir, opts)
+function BookOrbitUpdater.apply(release, plugin_dir, opts)
+    if not Releases.valid(release) then return nil, "invalid_release" end
     opts = opts or {}
     local dir = plugin_dir:gsub("/+$", "")
     local parent_dir = dir:match("^(.*)/[^/]+$")
@@ -168,15 +144,21 @@ function BookOrbitUpdater.apply(api, plugin_dir, opts)
     local ok, err = Transfer.run{
         root = parent_dir,
         destination = tmp_zip,
+        expected_bytes = release.size,
         generation = opts.generation or 1,
         on_progress = opts.on_progress,
         is_current = opts.is_current,
         perform = function(download_opts)
-            return api:downloadPluginUpdate(tmp_zip, download_opts)
+            local completed, result = Trapper:dismissableRunInSubprocess(function()
+                local file, reason = Releases.download(release, download_opts)
+                return { file = file, err = reason }
+            end, {})
+            if not completed or not result then return nil, "download interrupted" end
+            return result.file, result.err
         end,
     }
     if not ok then
-        return nil, tostring(err or "download failed")
+        return nil, err or "download failed"
     end
 
     -- Extract into a staging directory so a partial unpack never touches the
@@ -190,10 +172,13 @@ function BookOrbitUpdater.apply(api, plugin_dir, opts)
         return nil, tostring(unpack_err or "archive extraction failed")
     end
 
-    -- The zip must contain the plugin folder as its top-level entry. We strip
-    -- that root during extraction, so the staging directory should now look
-    -- like the plugin directory itself.
-    if lfs.attributes(staging .. "/main.lua", "mode") ~= "file" then
+    -- Check the staged files without executing code from the archive.
+    local main = io.open(staging .. "/main.lua", "rb")
+    local source = main and main:read("*a")
+    if main then main:close() end
+    if not source or source:match('local PLUGIN_VERSION = "(%d+%.%d+%.%d+)"') ~= release.version
+            or lfs.attributes(staging .. "/booksatellite", "mode") ~= "directory"
+            or lfs.attributes(staging .. "/_meta.lua", "mode") ~= "file" then
         os.execute("rm -rf " .. sq(staging))
         return nil, "update zip does not contain expected plugin files: " .. plugin_name
     end
@@ -218,149 +203,89 @@ function BookOrbitUpdater.apply(api, plugin_dir, opts)
     return true
 end
 
--- Update-check mixin: the menu-facing status line, the throttled automatic
--- check, the interactive check and the download-and-restart flow. Installed
--- onto the plugin controller as regular methods.
-
 local UPDATE_CHECK_INTERVAL = 24 * 60 * 60
-
--- Assigned from the plugin class on install (the version literal lives in
--- main.lua, where the server's package endpoint parses it from).
-local PLUGIN_VERSION
-
 local UpdateCheck = {}
 
-function UpdateCheck:hasKnownUpdate()
-    return self.SERVER_PLUGIN_UPDATES ~= false
-        and BookOrbitUpdater.isNewer(self.settings.update_latest_version, PLUGIN_VERSION) == true
-end
-
-function UpdateCheck:updateCheckMenuText()
-    if self:hasKnownUpdate() then
-        return T(_("Plugin update available: v%1 -> v%2"), PLUGIN_VERSION, self.settings.update_latest_version)
+function UpdateCheck:availableUpdate()
+    local release = self.settings.github_release
+    if Releases.valid(release) and BookOrbitUpdater.isNewer(release.version, self._installed_update or self.PLUGIN_VERSION) then
+        return release.version
     end
-    if self:isLoggedIn() then
-        return T(_("Installed plugin: v%1 (Check for update)"), PLUGIN_VERSION)
-    end
-    return T(_("Installed plugin: v%1 (Login required)"), PLUGIN_VERSION)
 end
 
 function UpdateCheck:checkForUpdate()
-    if self.requestUpdateCheck then
-        self:requestUpdateCheck(true, "manual")
-        return
-    end
-    if not self:isLoggedIn() then
-        self:promptLogin()
-        return
-    end
-    NetworkMgr:runWhenConnected(function()
-        self:runInSyncCoroutine(function()
-            self:doCheckForUpdate()
-        end)
-    end)
+    self:requestUpdateCheck(true, "manual")
 end
 
-function UpdateCheck:maybeCheckForUpdate(interactive)
-    if not self:isLoggedIn() or self._checking_update or self._updating then return end
-    if not interactive and not NetworkMgr:isConnected() then return end
+function UpdateCheck:maybeCheckForUpdate()
+    if self.settings.auto_update_check == false or not NetworkMgr:isConnected() then return end
     if BookOrbitSweep.isRunning() or BookOrbitBookSync.isRunning() then return end
-
-    local now = os.time()
-    if not interactive and now - (self.settings.update_check_last_at or 0) < UPDATE_CHECK_INTERVAL then
-        return
-    end
-
-    self._checking_update = true
-    local body, err = self:newClient():getPluginVersion()
-    self._checking_update = false
-
-    if not body then
-        if self.recordSyncError then
-            self:recordSyncError("update_check", err)
-        end
-        if interactive then
-            Toast.error(T(_("Could not check for update: %1"), tostring(err or "network error")))
-        else
-            logger.dbg("BookSatellite: plugin update check failed:", err)
-        end
-        return
-    end
-
-    self:handleUpdateVersionResponse(body, interactive, interactive or self.catalog_browser == nil)
+    if os.time() - (self.settings.update_check_last_at or 0) < UPDATE_CHECK_INTERVAL then return end
+    self:doCheckForUpdate(false)
 end
 
-function UpdateCheck:doCheckForUpdate()
+function UpdateCheck:doCheckForUpdate(interactive)
     if self._checking_update or self._updating then return end
     self._checking_update = true
-    local api_opts = self:apiOpts(false)
-    local checking = Toast.loading(_("Checking for an update…"))
+    local checking = interactive and Toast.loading(_("Checking for an update…"))
+    -- An unmounted widget keeps automatic checks from trapping reader input.
     local completed, result = Trapper:dismissableRunInSubprocess(function()
-        local body, err = BookOrbitApi.new(api_opts):getPluginVersion()
-        return { body = body, err = err }
-    end, checking)
-    checking:close()
+        local release, err = Releases.latest()
+        return { release = release, err = err }
+    end, checking or {})
+    if checking then checking:close() end
     self._checking_update = false
     if not completed then return end
-    result = result or {}
-    local body, err = result.body, result.err
 
-    if not body then
-        if self.recordSyncError then
-            self:recordSyncError("update_check", err)
-        end
-        Toast.error(T(_("Could not check for update: %1"), tostring(err or "network error")))
-        return
-    end
-
-    self:handleUpdateVersionResponse(body, true, true)
-end
-
-function UpdateCheck:handleUpdateVersionResponse(body, interactive, prompt_allowed)
-    local server_ver = tostring(body.serverVersion or "unknown"):gsub("^v", "")
-    local plugin_latest = body.pluginVersion
+    -- Throttle failed checks too. A busy reader can trigger many sync events
+    -- while GitHub is unavailable or while the first release is pending.
     self.settings.update_check_last_at = os.time()
-
-    if type(plugin_latest) ~= "string" or plugin_latest == "unknown" then
-        G_reader_settings:flush()
-        if self.recordSyncError then
-            self:recordSyncError("update_check", "unsupported_server", _("latest plugin version unavailable"))
-        end
-        if interactive then
-            Toast.error(_("Could not determine the latest plugin version from the server."))
-        end
-        return
+    local release, err = result and result.release, result and result.err
+    if release or err == "no_release" or err == "no_package" then
+        self.settings.github_release = release
     end
-
-    self.settings.update_latest_version = plugin_latest
     G_reader_settings:flush()
-
-    if BookOrbitUpdater.isNewer(plugin_latest, PLUGIN_VERSION) ~= true then
-        if interactive then
-            Toast.show(T(_("BookSatellite is up to date, v%1"), tostring(PLUGIN_VERSION):gsub("^v", "")))
+    if not release then
+        if not interactive then
+            logger.dbg("BookSatellite: GitHub update check:", err)
+        elseif err == "no_release" then
+            Toast.show(_("No stable BookSatellite release is available on GitHub yet."))
+        elseif err == "no_package" then
+            Toast.error(_("The latest GitHub release has no BookSatellite ZIP."))
+        else
+            Toast.error(T(_("Could not check for update: %1"), tostring(err or "network error")))
         end
         return
     end
 
-    if not prompt_allowed then
-        return
-    end
-
-    if not interactive and self.settings.update_dismissed_version == plugin_latest then
+    local latest = self:availableUpdate()
+    if not latest then
+        if interactive then Toast.show(T(_("BookSatellite is up to date, v%1"), self._installed_update or self.PLUGIN_VERSION)) end
         return
     end
     if not interactive then
-        self.settings.update_dismissed_version = plugin_latest
+        if self.catalog_browser or self.settings.auto_update_check == false
+                or self.settings.update_dismissed_version == latest then return end
+        self.settings.update_dismissed_version = latest
         G_reader_settings:flush()
     end
-
-    require("booksatellite.bookorbit_update_sheet").open(self, { current = PLUGIN_VERSION, latest = plugin_latest, server = server_ver })
+    require("booksatellite.bookorbit_update_sheet").open(self, { current = self.PLUGIN_VERSION, latest = latest })
 end
 
 -- sheet: the update sheet that asked for it; without one (Update from the
 -- menu or Settings) a sheet opens to show the download.
 function UpdateCheck:applyUpdate(new_version, sheet)
-    if self.SERVER_PLUGIN_UPDATES == false then return end
+    if not new_version or self:availableUpdate() ~= new_version then
+        Toast.error(_("This update is no longer available. Check for updates again."))
+        return
+    end
+    if not NetworkMgr:isConnected() then
+        NetworkMgr:runWhenConnected(function()
+            if not sheet or not sheet.closed then self:applyUpdate(new_version, sheet) end
+        end)
+        return
+    end
+    local release = self.settings.github_release
     if self._updating then
         Toast.show(_("An update is already in progress."), { icon = "hourglass" })
         return
@@ -369,30 +294,30 @@ function UpdateCheck:applyUpdate(new_version, sheet)
     if sheet then
         sheet:downloading()
     else
-        sheet = require("booksatellite.bookorbit_update_sheet").open(self, { current = PLUGIN_VERSION, latest = new_version, state = "downloading" })
+        sheet = require("booksatellite.bookorbit_update_sheet").open(self, { current = self.PLUGIN_VERSION, latest = new_version, state = "downloading" })
     end
     -- The transfer owns a background subprocess, so the whole flow needs a
     -- Trapper coroutine; the busy flag clears inside it, not when wrap returns.
     Trapper:wrap(function()
         local ok, err = pcall(function()
-            self:_doApplyUpdate(new_version, sheet)
+            self:_doApplyUpdate(release, sheet)
         end)
         self._updating = false
         if not ok then
-            sheet:failed(tostring(err))
-            error(err, 0)
+            logger.warn("BookSatellite: update failed:", err)
+            sheet:failed(T(_("Update failed: %1"), tostring(err)))
         end
     end)
 end
 
-function UpdateCheck:_doApplyUpdate(new_version, sheet)
+function UpdateCheck:_doApplyUpdate(release, sheet)
     if not self.path then
         sheet:failed(_("Cannot find where the plugin is installed."))
         return
     end
 
     local last_bucket = -1
-    local ok, err = BookOrbitUpdater.apply(self:newClient(), self.path, {
+    local ok, err = BookOrbitUpdater.apply(release, self.path, {
         on_progress = function(received, total)
             local bucket
             if total and total > 0 then
@@ -408,18 +333,23 @@ function UpdateCheck:_doApplyUpdate(new_version, sheet)
     })
 
     if not ok then
-        if type(err) == "number" and err == 503 then
-            sheet:failed(_("The server does not have the plugin package available."))
+        if err == 404 then
+            self.settings.github_release = nil
+            G_reader_settings:flush()
+            sheet:failed(_("The BookSatellite ZIP is no longer available on GitHub."))
+        elseif err == "hash_mismatch" or err == "size_mismatch" then
+            sheet:failed(_("The download did not match the GitHub release."))
         else
             sheet:failed(T(_("Update failed: %1"), tostring(err or "unknown error")))
         end
         return
     end
+    -- "Later" postpones the restart. Do not offer the same ZIP again.
+    self._installed_update = release.version
     sheet:installed()
 end
 
 function BookOrbitUpdater.install(BookOrbit)
-    PLUGIN_VERSION = BookOrbit.PLUGIN_VERSION
     for name, fn in pairs(UpdateCheck) do
         BookOrbit[name] = fn
     end

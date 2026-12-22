@@ -129,6 +129,7 @@ assertEqual(d.sections[1].rows[1][2], "Kobo Libra Colour (Kobo_monza)", "the dev
 plugin = newPlugin(false)
 d = plugin:diagnosticsSections()
 assertEqual(#d.sections, 2, "signed out, only the device and the account")
-assertEqual(#d.actions, 0, "and nothing to run without credentials")
+assertEqual(#d.actions, 1, "only GitHub updates work without credentials")
+assertEqual(d.actions[1].kind, "check-update", "signed-out update check")
 
 print("bookorbit_diagnostics_rows_test.lua: ok")
