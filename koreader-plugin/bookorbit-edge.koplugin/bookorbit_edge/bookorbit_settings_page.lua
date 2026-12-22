@@ -23,6 +23,12 @@ local MenuPage = require("bookorbit_edge.bookorbit_menu_page")
 local MenuUI = require("bookorbit_edge.bookorbit_menu_ui")
 local Shortcut = require("bookorbit_edge.bookorbit_shortcut")
 
+local UPSTREAM_URL = "https://github.com/bookorbit/bookorbit"
+local SOURCE_URL = "https://github.com/aig787/bookorbit-edge"
+local has_build_info, build_info = pcall(require, "bookorbit_edge.build_info")
+local source_url = has_build_info and (SOURCE_URL .. "/tree/" .. build_info.revision) or SOURCE_URL
+local modified_date = has_build_info and build_info.modified_date or "2026-12-22"
+
 local INK = BoardMetrics.INK
 local px = BoardMetrics.px
 local text, vstack, hstack, flex, space, icon = BoardUI.text, BoardUI.vstack, BoardUI.hstack, BoardUI.flex, BoardUI.space, BoardUI.icon
@@ -454,6 +460,8 @@ end
 local function aboutBody(page, w, embedded)
     local plugin = page.plugin
     local iw = MenuUI.rowsIn(w)
+    local attribution = _("Powered by BookOrbit")
+    local source = _("Corresponding source")
     local update = plugin.hasKnownUpdate and plugin:hasKnownUpdate() and plugin.settings.update_latest_version
     local pill
     local mid_w = iw
@@ -475,6 +483,17 @@ local function aboutBody(page, w, embedded)
                 pill or false,
             }),
         }),
+        space(nil, px(16)),
+        MenuUI.group(w, {
+            MenuUI.row(iw, { icon = "globe", label = attribution, chevron = true, action = { kind = "project-link", url = UPSTREAM_URL, title = attribution } }),
+            MenuUI.row(iw, { icon = "file-text", label = source, chevron = true, action = { kind = "project-link", url = source_url, title = source } }),
+        }),
+        space(nil, px(12)),
+        text(_("This is a modified version of BookOrbit and is not an official BookOrbit release."), { s = 14, b = true, w = w, lines = 5 }),
+        text(T(_("Modified %1"), modified_date), { s = 13, w = w }),
+        space(nil, px(8)),
+        text(_("Copyright (C) 2025-2026 neon. Additional copyright is held by the respective BookOrbit contributors."), { s = 13, w = w, lines = 6 }),
+        text(_("Licensed under the GNU Affero General Public License, version 3 only, with additional terms. This software is provided without warranty. You may redistribute and modify it under those terms."), { s = 13, w = w, lines = 9 }),
         space(nil, px(16)),
         MenuUI.group(w, {
             MenuUI.row(iw, recheckRow(page)),
@@ -935,6 +954,12 @@ local function onAction(page, action)
         plugin:applyUpdate(settings.update_latest_version)
     elseif kind == "recheck" then
         plugin:startPageSync(page, function() page:refresh() end, { full_recheck = true })
+    elseif kind == "project-link" then
+        if Device.canOpenLink and Device:canOpenLink() then
+            Device:openLink(action.url)
+        else
+            UIManager:show(require("ui/widget/qrmessage"):new{ title = action.title, text = action.url })
+        end
     elseif kind == "diagnostics" then
         plugin:showDiagnostics()
     elseif kind == "shortcut" then

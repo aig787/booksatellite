@@ -1,0 +1,80 @@
+# Adapted from BookOrbit's KOReader Plugin job at d977950a.
+name: KOReader CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "26"
+
+jobs:
+  koreader-plugin:
+    name: KOReader plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install LuaJIT and gettext
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --no-install-recommends luajit gettext
+      - name: Run plugin specs
+        shell: bash
+        run: |
+          failed=0
+          for spec in koreader-plugin/spec/*_test.lua; do
+            if ! output=$(luajit "$spec" 2>&1); then
+              echo "::error file=${spec}::${spec} failed"
+              printf '%s\n' "$output"
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - name: Check translations
+        shell: bash
+        run: |
+          echo "## KOReader plugin translations" >> "$GITHUB_STEP_SUMMARY"
+          luajit koreader-plugin/l10n/check.lua | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Test the release-version guard
+        run: node --test scripts/koreader/*.test.mjs
+
+  package:
+    name: Package tagged plugin
+    if: github.ref_type == 'tag'
+    needs: koreader-plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Check the tagged plugin version
+        run: node scripts/koreader/check-plugin-version.mjs --release-tag "$GITHUB_REF_NAME"
+      - name: Build the plugin ZIP
+        run: python3 koreader-plugin/tools/package_plugin.py "$GITHUB_REF"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: koreader-plugin
+          path: dist/bookorbit-edge.koplugin.zip
+          if-no-files-found: error

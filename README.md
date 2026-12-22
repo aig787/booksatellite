@@ -2,24 +2,87 @@
 
 This is a modified version of BookOrbit and is not an official BookOrbit release.
 
-## Changes from Official Plugin
+## Installation
+
+### AppStore
+
+Once a release is published, open **Tools → App Store → Plugins** and search for `bookorbit-edge`. Select the entry from `aig787`, choose `bookorbit-edge.koplugin.zip` from the install options, and restart KOReader. [AppStore installation and usage](https://github.com/omer-faruq/appstore.koplugin#installation)
+
+You can also use **Settings → Install plugin from URL** in AppStore. Enter `aig787` as the repository owner and `bookorbit-edge` as the repository name, then choose the release ZIP. Use **Check plugin updates** in AppStore for later releases. [AppStore plugin browser](https://github.com/omer-faruq/appstore.koplugin#navigating-the-four-appstore-sections)
+
+### Storefront
+
+Once Edge appears in Storefront’s catalog, open **Tools → Storefront → Plugins** and search for `bookorbit-edge`. Select the entry from `aig787`, tap **Install**, and restart KOReader. Use the **Updates** tab for later releases. [Storefront installation](https://github.com/ultimatejimmy/storefront.koplugin/wiki/1.-Installation) · [Storefront usage](https://github.com/ultimatejimmy/storefront.koplugin/wiki/2.-Usage)
+
+If a recent release has yet to appear, use **Settings → Refresh catalog** in Storefront and search again. [Storefront catalog refresh](https://github.com/ultimatejimmy/storefront.koplugin/wiki/6.-Settings#top-level-action-refresh-catalog)
+
+### ZenPM custom source
+
+Once the source is deployed, open **ZenPM → Sources → Add Source** and enter `https://aig787.github.io/bookorbit-edge/`. Find **BookOrbit Edge** in that source, install it, and restart KOReader.
+
+### Manual installation
+
+1. Extract `bookorbit-edge.koplugin/` from the release ZIP, or copy it from `koreader-plugin/` in this repository.
+2. Place the folder in `koreader/plugins/` on your device and restart KOReader.
+
+### Set up and update
+
+Open **Tools → BookOrbit Edge** and enter your BookOrbit server address and KOReader credentials. To copy an existing BookOrbit setup, open **Settings → Account → Import from BookOrbit** in Edge. This also works for earlier Edge builds that stored their data under `bookorbit`. [Plugin setup and usage](koreader-plugin/README.md#install) · [Import details](koreader-plugin/README.md#import-an-existing-bookorbit-setup)
+
+You can enable Edge and the official plugin together. Each keeps its own login, preferences, sync state, and queued work.
+
+Update Edge through the store that installed it or replace the Edge plugin folder with a newer release. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
+
+## Changes from the official plugin
 
 - **Device preference.** Turn on **Prefer plain EPUBs** in **Settings → Downloads**, in the single-book download dialog, or under **EPUB first** in the bulk download format picker. The setting is off by default and is saved on the device.
 - **Single downloads.** When the default download is an EPUB, the book’s Download button and download dialog prefer the plain edition when one is available. You can still pick a different edition for that download.
 - **Bulk downloads.** With **EPUB first** selected, the plugin picks a plain EPUB when available. It can still download a read-aloud EPUB or another supported format when there’s no plain EPUB. A running batch keeps the preference it started with.
 - **Books already on the device.** Bulk downloads can fetch a plain EPUB even when a read-aloud copy is already on the device. If the plain edition is already present, the plugin skips that file.
 
-## Install
+## Development
 
-Copy `koreader-plugin/bookorbit-edge.koplugin/` from this checkout into `koreader/plugins/` on your device and restart KOReader. You can enable both the official plugin and Edge. Open Edge from **Tools → BookOrbit Edge**. Each build keeps its own login, preferences, sync state, and queued work. [Plugin setup and usage](koreader-plugin/README.md#install)
+### Run the plugin checks
 
-To copy an existing BookOrbit setup, including an earlier Edge build that stored its data under `bookorbit`, open **Settings → Account → Import from BookOrbit** in Edge. [Import details](koreader-plugin/README.md#import-an-existing-bookorbit-setup)
+From the repository root with LuaJIT, GNU gettext, and Node.js installed, run the same checks as **KOReader CI**.
 
-Update Edge by reinstalling from this repository or through the plugin store that installed it. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
+```sh
+(
+  set -e
+  for spec in koreader-plugin/spec/*_test.lua; do
+    luajit "$spec"
+  done
+  luajit koreader-plugin/l10n/check.lua
+  node --test scripts/koreader/*.test.mjs
+)
+```
 
-For a store release, name the ZIP `bookorbit-edge.koplugin.zip` and put `bookorbit-edge.koplugin/` at its root, with `main.lua` and `_meta.lua` directly inside the plugin folder.
+For contribution and on-device testing guidance, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Track upstream
+### Build the store package
+
+```sh
+python3 koreader-plugin/tools/package_plugin.py HEAD
+```
+
+The builder reads committed files and writes `dist/bookorbit-edge.koplugin.zip`. The archive contains a single `bookorbit-edge.koplugin/` folder with the plugin and its notices. **About & updates** links to the exact Git revision used for the build.
+
+### Publish a release
+
+1. Set the release version in `main.lua` and `_meta.lua`, then push a matching `vX.Y.Z` tag. **KOReader CI** runs the checks and verifies that plugin changes since the previous stable tag have a higher version.
+2. Download the CI run’s `koreader-plugin` artifact and attach the `bookorbit-edge.koplugin.zip` inside it to the GitHub release. To build the same ZIP locally, pass the tag to `package_plugin.py` in place of `HEAD`.
+
+The upstream terms cover the public name, branding, and attribution. [Additional terms](ADDITIONAL_TERMS.md)
+
+### List the release in AppStore and Storefront
+
+Add the `koreader-plugin` topic to the public GitHub repository and publish the release with `bookorbit-edge.koplugin.zip` attached. AppStore discovers the repository through GitHub search, and Storefront picks it up when its hosted catalog refreshes. ZenPM uses the same ZIP through the custom source. [AppStore discovery](https://github.com/omer-faruq/appstore.koplugin) · [Storefront catalog builder](https://github.com/ultimatejimmy/storefront.koplugin/blob/main/tools/build_catalog.py)
+
+### Deploy the ZenPM source
+
+Select **GitHub Actions** under the repository’s **Settings → Pages → Build and deployment → Source**. The **Publish ZenPM source** workflow indexes published stable `vX.Y.Z` releases that include `bookorbit-edge.koplugin.zip`. Attach the ZIP before publishing the release. Run the workflow manually after changing an already-published release or its assets.
+
+### Track upstream
 
 `origin` is the fork’s GitHub repository. `upstream/main` is the original BookOrbit repository’s main branch. `upstream-plugin` is a local branch generated from its `koreader-plugin/` directory with `git subtree split`. The split preserves plugin commit history, and `main` merges that history under the original directory path.
 
@@ -50,20 +113,6 @@ git add koreader-plugin/l10n/bookorbit.pot
 Stage any remaining resolutions and run `git merge --continue`. Check for updates to the upstream license and attribution files when syncing.
 
 Use `git log --first-parent --oneline main` to see fork commits and upstream imports. To see the fork’s plugin changes since the last merged upstream snapshot, run `git diff "$(git merge-base main upstream-plugin)" main:koreader-plugin`.
-
-## Run the plugin checks
-
-From the repository root with LuaJIT and GNU gettext installed, run each spec in its own Lua process.
-
-```sh
-(
-  set -e
-  for spec in koreader-plugin/spec/*_test.lua; do
-    luajit "$spec"
-  done
-  luajit koreader-plugin/l10n/check.lua
-)
-```
 
 ## Attribution
 

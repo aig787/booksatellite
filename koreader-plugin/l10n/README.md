@@ -37,7 +37,7 @@ With [Poedit](https://poedit.net) (free):
    and is never shown.
 5. Save. Commit only the `.po` file; Poedit's `.mo` file is not used.
 
-Without Poedit, `pnpm koreader:l10n:update <code>` (needs GNU gettext) brings the catalog up to date
+Without Poedit, `bash koreader-plugin/l10n/update.sh <code>` (needs GNU gettext) brings the catalog up to date
 with the template, and any text editor can do the rest.
 
 ## Add a language
@@ -78,7 +78,7 @@ so copy the file again after one.
 ## Check before you open a pull request
 
 ```bash
-pnpm koreader:l10n:check
+luajit koreader-plugin/l10n/check.lua
 ```
 
 It needs LuaJIT and GNU gettext, and prints each language's coverage. CI runs the same check on every
@@ -86,8 +86,6 @@ pull request, so you can rely on it instead.
 
 ## Pull requests
 
-- A pull request that only changes catalogs, `languages.lua` and this guide needs no issue and no
-  `BO-` branch name. Every other check still runs.
 - Title it like `feat(koreader): add German translation` or `fix(koreader): improve Spanish wording`.
 - Review: CI passes and the language's reviewer or another native speaker approves. A brand-new
   language is merged once CI passes, and its author becomes its reviewer.
@@ -103,7 +101,7 @@ pull request, so you can rely on it instead.
 - Never take weekday or month names from `os.date`; use KOReader's translations or
   `bookorbit_dates`.
 - Explain anything a translator cannot see in a `-- TRANSLATORS:` comment on the line before.
-- Run `pnpm koreader:l10n:extract` and commit the template with the code change. Do not edit `.po`
+- Run `bash koreader-plugin/l10n/extract.sh` and commit the template with the code change. Do not edit `.po`
   files in a feature pull request; translators bring them up to date.
 - `spec/bookorbit_l10n_guard_test.lua` fails on the patterns above.
 

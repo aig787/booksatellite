@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bookorbit-edge.koplugin\n"
 "Report-Msgid-Bugs-To: https://github.com/bookorbit/bookorbit/issues\n"
-"POT-Creation-Date: 2026-12-22 17:49+0000\n"
+"POT-Creation-Date: 2026-12-22 17:58+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -5221,6 +5221,14 @@ msgid "Recheck all books"
 msgstr ""
 
 #: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Powered by BookOrbit"
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Corresponding source"
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
 msgid "Update to %1"
 msgstr ""
 
@@ -5234,6 +5242,22 @@ msgstr ""
 
 #: bookorbit_edge/bookorbit_settings_page.lua
 msgid "Update Edge through its install source."
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "This is a modified version of BookOrbit and is not an official BookOrbit release."
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Modified %1"
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Copyright (C) 2025-2026 neon. Additional copyright is held by the respective BookOrbit contributors."
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Licensed under the GNU Affero General Public License, version 3 only, with additional terms. This software is provided without warranty. You may redistribute and modify it under those terms."
 msgstr ""
 
 #: bookorbit_edge/bookorbit_settings_page.lua
