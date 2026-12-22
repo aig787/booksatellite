@@ -52,7 +52,10 @@ local BookOrbitSweep = require("booksatellite.bookorbit_sweep")
 local BookOrbitUpdater = require("booksatellite.bookorbit_updater")
 local SharedIcon = require("booksatellite.shared_icon")
 
-local PLUGIN_VERSION = "2.6.1"
+local PLUGIN_VERSION = "1.0.0"
+-- Record the BookOrbit plugin and full repository revision at each subtree import.
+local UPSTREAM_VERSION = "2.6.1"
+local UPSTREAM_COMMIT = "ab055a951f325628cad309c47ddcf1d30f0f7668"
 local SETTINGS_KEY = "booksatellite"
 
 local SYNC_STRATEGY = {
@@ -83,6 +86,8 @@ local BookOrbit = WidgetContainer:extend{
 
 -- The release packager checks this version against _meta.lua and the Git tag.
 BookOrbit.PLUGIN_VERSION = PLUGIN_VERSION
+BookOrbit.UPSTREAM_VERSION = UPSTREAM_VERSION
+BookOrbit.UPSTREAM_COMMIT = UPSTREAM_COMMIT
 BookOrbit.SYNC_STRATEGY = SYNC_STRATEGY
 
 BookOrbitMainMenu.install(BookOrbit)
@@ -266,7 +271,8 @@ function BookOrbit:apiOpts(background_requests)
         userkey = self.settings.userkey,
         device_id = self.device_id,
         device_model = Device.model,
-        plugin_version = PLUGIN_VERSION,
+        -- BookOrbit checks device capabilities against its own plugin releases.
+        plugin_version = UPSTREAM_VERSION,
         background_requests = background_requests == true,
     }
 end

@@ -23,7 +23,7 @@ This is a modified version of BookOrbit and is not an official BookOrbit release
 
 ### AppStore
 
-Once a release is published, open **Tools → App Store → Plugins** and search for `booksatellite`. Select the entry from `aig787`, choose `booksatellite.koplugin.zip` from the install options, and restart KOReader. [AppStore installation and usage](https://github.com/omer-faruq/appstore.koplugin#installation)
+Open **Tools → App Store → Plugins** and search for `booksatellite`. Select the entry from `aig787`, choose `booksatellite.koplugin.zip` from the install options, and restart KOReader. [AppStore installation and usage](https://github.com/omer-faruq/appstore.koplugin#installation)
 
 You can also use **Settings → Install plugin from URL** in AppStore. Enter `aig787` as the repository owner and `booksatellite` as the repository name, then choose the release ZIP. Use **Check plugin updates** in AppStore for later releases. [AppStore plugin browser](https://github.com/omer-faruq/appstore.koplugin#navigating-the-four-appstore-sections)
 
@@ -35,12 +35,14 @@ If a recent release has yet to appear, use **Settings → Refresh catalog** in S
 
 ### ZenPM custom source
 
-Once the source is deployed, open **ZenPM → Sources → Add Source** and enter `https://aig787.github.io/booksatellite/`. Find **BookSatellite** in that source, install it, and restart KOReader.
+Open **ZenPM → Sources → Add Source** and enter `https://aig787.github.io/booksatellite/`. Find **BookSatellite** in that source, install it, and restart KOReader.
 
 ### Manual installation
 
-1. Extract `booksatellite.koplugin/` from the release ZIP, or copy it from `koreader-plugin/` in this repository.
+1. Extract `booksatellite.koplugin/` from the [latest release ZIP](https://github.com/aig787/booksatellite/releases/latest/download/booksatellite.koplugin.zip), or copy it from `koreader-plugin/` in this repository.
 2. Place the folder in `koreader/plugins/` on your device and restart KOReader.
+
+If you installed a development build of **BookSatellite** marked 2.6.1, replace its plugin folder manually once. Its updater treats 1.0.0 as older. Leave your KOReader settings and the official `bookorbit.koplugin/` folder in place.
 
 ### Set up and update
 
@@ -81,10 +83,17 @@ python3 koreader-plugin/tools/package_plugin.py HEAD
 
 The builder reads committed files and writes `dist/booksatellite.koplugin.zip`. The archive contains a single `booksatellite.koplugin/` folder with the plugin and its notices. **About & updates** links to the exact Git revision used for the build.
 
+### Versioning
+
+BookSatellite uses its own semantic version starting at 1.0.0. Bump the patch for fixes, the minor for compatible features and the major for breaking changes. Apply the same rules to changes imported from BookOrbit. Only the BookSatellite version determines update order.
+
+**Settings → About & updates** shows the BookSatellite version and the BookOrbit plugin version and commit it is based on. BookSatellite reports the upstream plugin version to the BookOrbit server for compatibility checks.
+
 ### Publish a release
 
 1. Set the release version in `main.lua` and `_meta.lua`, then push a matching `vX.Y.Z` tag. **KOReader CI** runs the checks and verifies that plugin changes since the previous stable tag have a higher version.
 2. Download the CI run’s `koreader-plugin` artifact and attach the `booksatellite.koplugin.zip` inside it to the GitHub release. To build the same ZIP locally, pass the tag to `package_plugin.py` in place of `HEAD`.
+3. Title the release `BookSatellite vX.Y.Z`. Start the body with the BookOrbit plugin version and a link to its full upstream commit, then describe the user-facing changes. Publish with the ZIP attached so the ZenPM workflow includes the release.
 
 The upstream terms cover the public name, branding, and attribution. [Additional terms](ADDITIONAL_TERMS.md)
 
@@ -111,6 +120,8 @@ git subtree split --prefix=koreader-plugin --branch upstream-plugin upstream/mai
 git log --oneline HEAD..upstream-plugin
 git subtree merge --prefix=koreader-plugin upstream-plugin
 ```
+
+After each import, update `UPSTREAM_VERSION` and `UPSTREAM_COMMIT` in BookSatellite’s `main.lua`. Use the plugin’s `PLUGIN_VERSION` from `git show upstream/main:koreader-plugin/bookorbit.koplugin/main.lua` and the full BookOrbit revision from `git rev-parse upstream/main`. Keep BookSatellite’s `PLUGIN_VERSION` independent.
 
 If the merge has conflicts, resolve the source files first. If the generated translation template also conflicts, start with the incoming copy before regenerating it from the merged Lua files.
 

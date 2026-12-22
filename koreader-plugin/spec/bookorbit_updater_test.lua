@@ -84,6 +84,13 @@ package.loaded["booksatellite.bookorbit_download_transfer"] = Transfer
 
 local BookOrbitUpdater = require("booksatellite.bookorbit_updater")
 
+do
+    local plugin = { PLUGIN_VERSION = "1.0.0", UPSTREAM_VERSION = "2.6.1",
+        settings = { github_release = { version = "1.0.1", size = 123 } } }
+    BookOrbitUpdater.install(plugin)
+    assertEqual(plugin:availableUpdate(), "1.0.1", "only the BookSatellite version determines update order")
+end
+
 local Releases = require("booksatellite.releases")
 local release = { version = "2.6.2", size = 123 }
 local updated_main = 'local PLUGIN_VERSION = "2.6.2"\n'

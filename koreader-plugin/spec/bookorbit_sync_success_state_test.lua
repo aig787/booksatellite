@@ -28,8 +28,13 @@ local flushes = 0
 G_reader_settings = { flush = function() flushes = flushes + 1 end }
 local Plugin = dofile("koreader-plugin/booksatellite.koplugin/main.lua")
 assert(Plugin.name == "booksatellite", "BookSatellite uses its own KOReader plugin identifier")
+assert(Plugin.PLUGIN_VERSION == dofile("koreader-plugin/booksatellite.koplugin/_meta.lua").version,
+    "KOReader and the updater use the same BookSatellite version")
+assert(Plugin.UPSTREAM_VERSION:match("^%d+%.%d+%.%d+$") and #Plugin.UPSTREAM_COMMIT == 40
+    and Plugin.UPSTREAM_COMMIT:match("^%x+$"), "About identifies the upstream plugin and revision")
 do
     local plugin = setmetatable({ settings = { auto_update_check = false } }, { __index = Plugin })
+    assert(plugin:apiOpts().plugin_version == Plugin.UPSTREAM_VERSION, "BookOrbit receives its plugin compatibility version")
     function plugin:isLoggedIn() error("GitHub updates must not access BookOrbit account state") end
     local manual, automatic = 0, 0
     function plugin:runInSyncCoroutine(fn) fn() end

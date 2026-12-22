@@ -499,7 +499,9 @@ local function aboutBody(page, w, embedded)
         MenuUI.group(w, {
             MenuUI.row(iw, { label = _("Check for updates automatically"), sub = _("Check GitHub daily when connected. You choose when to install."), sublines = 2,
                 toggle = plugin.settings.auto_update_check ~= false, action = { kind = "flag", key = "auto_update_check", default_on = true } }),
-            MenuUI.row(iw, { icon = "globe", label = attribution, chevron = true, action = { kind = "project-link", url = UPSTREAM_URL, title = attribution } }),
+            MenuUI.row(iw, { icon = "globe", label = attribution,
+                sub = T(_("Based on BookOrbit plugin v%1 (%2)"), plugin.UPSTREAM_VERSION, plugin.UPSTREAM_COMMIT:sub(1, 8)),
+                chevron = true, action = { kind = "project-link", url = UPSTREAM_URL, title = attribution } }),
             MenuUI.row(iw, { icon = "file-text", label = source, chevron = true, action = { kind = "project-link", url = source_url, title = source } }),
         }),
         space(nil, px(12)),
