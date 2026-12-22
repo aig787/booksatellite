@@ -2,7 +2,12 @@
 
 This is a modified version of BookOrbit and is not an official BookOrbit release.
 
-The initial fork changes, recorded on 2026-12-22, add a **Prefer plain EPUBs** setting for single and bulk downloads in the KOReader plugin.
+## Changes from Official Plugin
+
+- **Device preference.** Turn on **Prefer plain EPUBs** in **Settings → Downloads**, in the single-book download dialog, or under **EPUB first** in the bulk download format picker. The setting is off by default and is saved on the device.
+- **Single downloads.** When the default download is an EPUB, the book’s Download button and download dialog prefer the plain edition when one is available. You can still pick a different edition for that download.
+- **Bulk downloads.** With **EPUB first** selected, the plugin picks a plain EPUB when available. It can still download a read-aloud EPUB or another supported format when there’s no plain EPUB. A running batch keeps the preference it started with.
+- **Books already on the device.** Bulk downloads can fetch a plain EPUB even when a read-aloud copy is already on the device. If the plain edition is already present, the plugin skips that file.
 
 ## Install
 
