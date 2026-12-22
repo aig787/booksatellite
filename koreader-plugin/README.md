@@ -14,13 +14,13 @@ Only books BookOrbit already knows about are synced, matched by the same partial
 
 1. Copy `booksatellite.koplugin/` from this repository into `koreader/plugins/` on your device and restart KOReader.
 2. If you need credentials, create them in the BookOrbit web settings under **KOReader**. Your account needs permission to use KOReader sync.
-3. In KOReader, open **Tools → BookSatellite**. Enter your server address and KOReader credentials if you are signed out.
+3. In KOReader, open **Tools → BookSatellite**. Enter your server address and KOReader credentials or choose **Import from BookOrbit** on the sign-in page.
 
 BookSatellite and the official plugin can both be enabled. Their logins, settings, download folders, caches, and queues are separate. Both still use KOReader's reading position, annotations, and statistics for the same local book. If you use different servers and want to keep their reading data separate, use separate copies of the book or enable auto-sync for only one of them.
 
 ## Import an existing BookOrbit setup
 
-Open **Tools → BookSatellite → Settings → Account → Import from BookOrbit** and choose **Import and restart**. BookSatellite copies the saved BookOrbit preferences, sign-in, and sync state for that account from this reader.
+Choose **Import from BookOrbit** on the sign-in page or under **Settings → Account** in BookSatellite. Confirm with **Import and restart**. BookSatellite copies the saved BookOrbit preferences, sign-in, and sync state for that account from this reader.
 
 The import replaces the corresponding BookSatellite preferences and same-account sync state. If BookOrbit is signed out, BookSatellite imports preferences and keeps its current login. Gestures, KOReader settings, and queued uploads and downloads stay with their original installation.
 

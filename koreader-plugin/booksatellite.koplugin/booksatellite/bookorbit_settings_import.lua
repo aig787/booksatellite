@@ -40,6 +40,35 @@ function Import.hasSource()
     return type(settings) == "table" and next(settings) ~= nil
 end
 
+-- Both the sign-in page and Account settings offer the same local import.
+function Import.prompt()
+    local DialogUI = require("booksatellite.bookorbit_dialog_ui")
+    local _ = require("booksatellite.bookorbit_gettext")
+    local missing = _("No BookOrbit settings were found on this reader.")
+    if not Import.hasSource() then
+        DialogUI.notice{ title = _("Import from BookOrbit"), text = missing }
+        return
+    end
+    DialogUI.confirm{
+        title = _("Import from BookOrbit?"),
+        text = _("Copy preferences, any saved sign-in, and sync state for that account into BookSatellite. This replaces the corresponding BookSatellite data."),
+        ok_label = _("Import and restart"),
+        ok_icon = "download",
+        on_ok = function()
+            local staged, err = Import.stage()
+            if staged then
+                local UIManager = require("ui/uimanager")
+                UIManager:quit(UIManager.RETURN_CODE_REBOOT or 85)
+            else
+                DialogUI.notice{
+                    title = _("Could not start the BookOrbit import"),
+                    text = err == "no_source" and missing or _("KOReader could not save the import. Try again."),
+                }
+            end
+        end,
+    }
+end
+
 function Import.stage()
     local source = G_reader_settings:readSetting("bookorbit")
     if type(source) ~= "table" or next(source) == nil then return nil, "no_source" end
