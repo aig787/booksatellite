@@ -274,7 +274,7 @@ function BookOrbitBookmarks.applySidecar(file, to_apply)
     if touched > 0 then
         doc_settings:saveSetting("annotations", annotations)
         doc_settings:makeTrue("annotations_externally_modified")
-        doc_settings:flush()
+        if not doc_settings:flush() then return nil, "sidecar_write_failed" end
     end
     return applied, deleted, touched, deleted_touched
 end
@@ -388,6 +388,15 @@ function BookOrbitBookmarks.exchangeBook(opts)
         return result
     end
 
+    local _, pull_complete = BookOrbitBookmarks.applyPending(opts, response, result)
+    if pull_complete then rememberComplete() end
+    return result
+end
+
+-- Downloads fetch the first page for a batch of books. Use the same apply,
+-- acknowledgement and pagination rules as a regular exchange.
+function BookOrbitBookmarks.applyPending(opts, response, result)
+    result = result or { uploaded = 0, applied = 0, deleted = 0, failed = 0, had_errors = false }
     local rounds = 0
     local pull_complete = true
     while response and hasPending(response.toApply) do
@@ -406,6 +415,11 @@ function BookOrbitBookmarks.exchangeBook(opts)
             break
         end
 
+        if not applied then
+            -- A failed sidecar write must not acknowledge delivery.
+            result.had_errors = true
+            return result, false
+        end
         deleted_touched = deleted_touched or 0
         result.applied = result.applied + math.max(0, touched - deleted_touched)
         result.deleted = result.deleted + deleted_touched
@@ -434,8 +448,7 @@ function BookOrbitBookmarks.exchangeBook(opts)
         response = body.results and body.results[1] or nil
     end
 
-    if pull_complete then rememberComplete() end
-    return result
+    return result, pull_complete
 end
 
 -- Convenience wrapper for the open book: collects live dogears, exchanges and

@@ -137,6 +137,9 @@ local function chooseBody(page, w, two_col)
 end
 
 local function progressBody(page, w)
+    if page.syncing then
+        return { head(page, w, false), text(_("Syncing reading data…"), { s = 16, b = true, w = w }) }
+    end
     local p = page.progress or {}
     local folder = target(page)
     local BookPeek = require("booksatellite.bookorbit_book_peek")
@@ -161,7 +164,8 @@ local function doneBody(page, w)
     local folder = target(page)
     local BookPeek = require("booksatellite.bookorbit_book_peek")
     local tw = w - px(24) - px(12)
-    local lines = r.linked and _("Linked to BookOrbit, so your place and highlights sync.")
+    local lines = r.synced == false and _("Some reading data could not be downloaded. Open the book and use Sync now to retry.")
+        or r.linked and _("Linked to BookOrbit, so your place and highlights sync.")
         or _("Saved, but not linked for sync yet. Open it, then use Sync now in the BookSatellite menu.")
     return {
         head(page, w),
@@ -169,7 +173,7 @@ local function doneBody(page, w)
             MenuUI.check(),
             vstack({ w = tw }, {
                 text(T(_("Saved to %1"), BookPeek.folderLabel(folder) or folder), { s = 16, b = true, w = tw, data = true }),
-                text(lines, { s = 13, col = INK.g4, w = tw, lines = 2 }),
+                text(lines, { s = 13, col = INK.g4, w = tw, lines = 3 }),
             }),
         }),
         DialogUI.pillRow(w, {
@@ -234,14 +238,23 @@ local function reporter(page)
             page.progress = { received = received, total = total }
             page:refresh()
         end,
-        finished = function(ok, err, path, linked)
+        syncing = function()
+            if page.closed then return end
+            page.syncing = true
+            page:refresh()
+        end,
+        finished = function(ok, err, path, linked, synced)
             if page.closed then
                 local Toast = require("booksatellite.bookorbit_toast")
-                if ok then Toast.show(_("Downloaded")) elseif err ~= "cancelled" then Toast.error(page.catalog:errorText(err)) end
+                if ok then
+                    Toast.show(synced == false and _("Downloaded, but some reading data could not sync.") or _("Downloaded"))
+                elseif err ~= "cancelled" then
+                    Toast.error(page.catalog:errorText(err))
+                end
                 return
             end
             if ok then
-                page.state, page.result = "done", { path = path, linked = linked }
+                page.state, page.result = "done", { path = path, linked = linked, synced = synced }
             elseif err == "cancelled" then
                 return
             else

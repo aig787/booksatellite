@@ -996,6 +996,7 @@ function BookOrbit:onReaderReady()
     self.reader_ready = true
     -- Read before anything is deferred: KOReader clears the flag once ReaderReady returns.
     local reloading = self.ui.reloading == true
+    if self.ui.doc_settings then self:restoreDownloadProgress() end
     -- Primed here so the close and suspend handlers, which are on a hard
     -- latency budget, never open statistics.sqlite3 to learn the row ids.
     -- Only those handlers consume it, and they run only while logged in.

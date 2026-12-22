@@ -47,7 +47,7 @@ local PAGE_SIZE = 100
 local ID_CHUNK_SIZE = 500
 -- Every state flush rewrites the whole sync-state file, so links are applied in
 -- batches rather than once per downloaded file.
-local LINK_BATCH_SIZE = 25
+local LINK_BATCH_SIZE = 20 -- maximum books in one highlight or bookmark exchange
 local CHECKPOINT_EVERY = 5
 -- Explicit ceiling: enumeration follows cursors to completion, and a run that
 -- reaches this bound reports it instead of silently looking complete.
@@ -1186,11 +1186,12 @@ function CatalogBulkDownload.install(Catalog)
                 bookId = book_id,
                 bookFileId = file.id,
                 file = local_path,
+                detail = detail,
             })
             return true
         end
 
-        self:bulkQueueMatch(ctx, { digest = digest, file = local_path, bookFileId = file.id })
+        self:bulkQueueMatch(ctx, { digest = digest, file = local_path, bookFileId = file.id, detail = detail })
         return true
     end
 
@@ -1208,11 +1209,8 @@ function CatalogBulkDownload.install(Catalog)
             logger.warn("BookSatellite: downloaded file partial MD5 failed", entry.file)
             return
         end
-        table.insert(ctx.pending_matches, {
-            digest = digest,
-            file = entry.file,
-            bookFileId = entry.bookFileId,
-        })
+        entry.digest = digest
+        table.insert(ctx.pending_matches, entry)
     end
 
     -- Applies queued links in one state flush and resolves the remainder with a
@@ -1259,6 +1257,8 @@ function CatalogBulkDownload.install(Catalog)
                         bookId = match.bookId,
                         bookFileId = match.bookFileId,
                         file = entry.file,
+                        positionCompatible = match.positionCompatible,
+                        detail = entry.detail and entry.detail.id == match.bookId and entry.detail or nil,
                     })
                 elseif body then
                     table.insert(unmatched_digests, entry.digest)
@@ -1280,7 +1280,10 @@ function CatalogBulkDownload.install(Catalog)
         end
 
         if #links > 0 then
-            BookOrbitStateManager.linkFiles(links)
+            self:bulkSetProgress(ctx, _("Syncing reading data…"), true)
+            local linked, complete = self:linkDownloads(links)
+            if not complete then ctx.sync_incomplete = true end
+            if not linked then return end
             ctx.linked_paths = ctx.linked_paths or {}
             for _, link in ipairs(links) do
                 if not ctx.linked_paths[link.file] then
@@ -1375,6 +1378,9 @@ function CatalogBulkDownload.install(Catalog)
         add(_("Saved under a new name"), counts.path_conflicts)
         add(_("No format this reader opens"), counts.skipped_unsupported)
         add(_("Failed"), counts.failed)
+        if ctx.sync_incomplete then
+            table.insert(summary.notes, _("Some reading data could not be downloaded. Open the book and use Sync now to retry."))
+        end
         if ctx.limit_reached then
             table.insert(summary.notes, T(_("Stopped at the %1 page enumeration limit. Run it again to continue."), MAX_ENUMERATION_PAGES))
         end

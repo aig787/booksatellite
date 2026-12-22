@@ -393,7 +393,7 @@ end
 -- bulk callers batch their links instead of flushing per file. A changed
 -- identity leaves the maps invalidated for asynchronous reconciliation because
 -- another local format may still own the old ID.
-function StateManager.linkFiles(entries)
+function StateManager.linkFiles(entries, on_linked)
     entries = entries or {}
     if #entries == 0 then return generation end
 
@@ -408,15 +408,17 @@ function StateManager.linkFiles(entries)
 
     -- The global scope is included so setMatched() can stamp each link against
     -- the library version this session knows; it is read, never written here.
-    local gen = StateManager.mutateScoped({
-        digests = digests,
-        files = files,
-    }, function(session)
-        for _, entry in ipairs(entries) do
-            session:rememberFile(entry.file, entry.digest)
-            session:setMatched(entry.digest, entry.bookFileId, entry.bookId, entry.file)
-        end
-    end)
+    -- Download pulls can yield to the UI. Keep their work in an isolated
+    -- session, never in the shared active_mutation across a network call.
+    local session = StateManager.session({ digests = digests, files = files })
+    for _, entry in ipairs(entries) do
+        session:rememberFile(entry.file, entry.digest)
+        session:setMatched(entry.digest, entry.bookFileId, entry.bookId, entry.file, nil, entry.positionCompatible)
+    end
+    if on_linked then on_linked(session) end
+    if generation ~= session.manager_generation then previous = nil end
+    local gen, err = session:flush()
+    if not gen then return nil, err end
 
     local ids_unchanged = true
     for _, entry in ipairs(entries) do

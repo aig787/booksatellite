@@ -17,6 +17,7 @@ package.loaded["docsettings"] = {
             end,
             flush = function()
                 flushed = true
+                return "/sdr"
             end,
         }
     end,

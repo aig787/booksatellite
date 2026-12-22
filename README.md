@@ -6,6 +6,7 @@ This is a modified version of BookOrbit and is not an official BookOrbit release
 
 ## Changes from the official plugin
 
+- **Reading data on download.** Single and bulk downloads automatically bring over your place, read status, rating, review, highlights and bookmarks. Books marked Read in BookOrbit appear as Finished in KOReader before you open them. [How download sync works](koreader-plugin/README.md#reading-data-on-download)
 - **Plain EPUBs.** Turn on **Prefer plain EPUBs** to choose a plain edition over a read-aloud edition when both are available.
   This device setting is off by default and is available in **Settings → Downloads**, the single-book download dialog, and under **EPUB first** in the bulk format picker.
   For bulk downloads, **EPUB first** gives EPUBs priority and prefers the plain edition only when the toggle is on.

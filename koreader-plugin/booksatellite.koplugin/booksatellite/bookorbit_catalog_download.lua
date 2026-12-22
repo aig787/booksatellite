@@ -238,8 +238,8 @@ function CatalogDownload.install(Catalog)
                     return self.client:downloadCatalogFile(file.id, local_path, download_opts)
                 end,
             }
-            if in_button then self:detailShowDownloadProgress(detail, nil, nil, true) end
             if not ok then
+                if in_button then self:detailShowDownloadProgress(detail, nil, nil, true) end
                 if ui then return ui.finished(false, err) end
                 if err == "cancelled" then return end
                 self:showRetry(err, function()
@@ -273,7 +273,10 @@ function CatalogDownload.install(Catalog)
                 variants[Delivery.key(self.client) .. "|" .. tostring(file.id) .. "|" .. file.downloadVariant] = { path = local_path, selection = file.selection }
                 self:persistSetting("catalog_downloaded_variants", variants)
             end
-            local linked = self:linkDownloadedFile(local_path, file)
+            if in_button then self:detailShowDownloadProgress(detail, nil, nil) end
+            if ui and ui.syncing then ui.syncing() end
+            local linked, synced = self:linkDownloadedFile(local_path, file, detail)
+            if in_button then self:detailShowDownloadProgress(detail, nil, nil, true) end
             if linked then
                 self:refreshOnDevice()
                 if self.markStackDirty then self:markStackDirty() end
@@ -285,17 +288,33 @@ function CatalogDownload.install(Catalog)
                     self:updateItems()
                 end
             end
-            if ui then return ui.finished(true, nil, local_path, linked) end
+            if ui then return ui.finished(true, nil, local_path, linked, synced) end
             -- The page itself turns to Start reading; a short note is enough.
             if self.detailMode and self:detailMode() and not linked then
                 self:refreshOnDevice()
                 self:refreshDetailView()
             end
-            Toast.show(_("Downloaded"))
+            Toast.show(synced == false and _("Downloaded, but some reading data could not sync.") or _("Downloaded"))
         end)
     end
 
-    function Catalog:linkDownloadedFile(local_path, file)
+    -- The file has already been published. A reading-data failure must
+    -- still leave it linked, so a later sync can retry.
+    function Catalog:linkDownloads(links)
+        local client = self.client
+        local complete = true
+        local gen = BookOrbitStateManager.linkFiles(links, function(state)
+            local ok, result = pcall(function()
+                return require("booksatellite.bookorbit_download_sync").pull(
+                    client, state, links, self.settings.annotation_sync ~= false)
+            end)
+            if not ok then logger.warn("BookSatellite: download sync failed", result) end
+            complete = ok and result
+        end)
+        return gen ~= nil, complete
+    end
+
+    function Catalog:linkDownloadedFile(local_path, file, detail)
         local ok, digest = pcall(util.partialMD5, local_path)
         if not ok or not digest then
             logger.warn("BookSatellite: downloaded file partial MD5 failed", local_path)
@@ -317,8 +336,11 @@ function CatalogDownload.install(Catalog)
             if match.hash == digest then
                 -- Patches the cached on-device maps forward instead of forcing
                 -- a full matched-library rescan per downloaded file.
-                BookOrbitStateManager.linkFile(digest, match.bookFileId, match.bookId, local_path)
-                return true
+                return self:linkDownloads({ {
+                    digest = digest, bookFileId = match.bookFileId, bookId = match.bookId,
+                    file = local_path, positionCompatible = match.positionCompatible,
+                    detail = detail and detail.id == match.bookId and detail or nil,
+                } })
             end
         end
         BookOrbitStateManager.mutateScoped({
@@ -350,7 +372,7 @@ function CatalogDownload.install(Catalog)
                 self._manager.ui:openFile(local_path)
             end
         else
-            Toast.show(_("Downloaded"))
+            Toast.show(synced == false and _("Downloaded, but some reading data could not sync.") or _("Downloaded"))
         end
     end
 end
