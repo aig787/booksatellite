@@ -399,11 +399,26 @@ function StateManager.linkFiles(entries, on_linked)
 
     local previous = maps
     local state = ensure()
-    local digests, files, prior = {}, {}, {}
+    local digests, files = {}, {}
+    local ids_unchanged = true
+    local function checkIdentity(digest, entry)
+        local before = state.books[digest]
+        if before and (before.bookId ~= entry.bookId or before.fileId ~= entry.bookFileId) then
+            ids_unchanged = false
+        end
+    end
     for _, entry in ipairs(entries) do
         table.insert(digests, entry.digest)
-        if entry.file then table.insert(files, entry.file) end
-        prior[entry.digest] = deepCopy(state.books[entry.digest])
+        checkIdentity(entry.digest, entry)
+        if entry.file then
+            table.insert(files, entry.file)
+            -- An in-place update must also release the old digest's path.
+            local old = state.files[entry.file]
+            if old and old ~= entry.digest then
+                table.insert(digests, old)
+                checkIdentity(old, entry)
+            end
+        end
     end
 
     -- The global scope is included so setMatched() can stamp each link against
@@ -412,7 +427,12 @@ function StateManager.linkFiles(entries, on_linked)
     -- session, never in the shared active_mutation across a network call.
     local session = StateManager.session({ digests = digests, files = files })
     for _, entry in ipairs(entries) do
-        session:rememberFile(entry.file, entry.digest)
+        local old = session.files[entry.file]
+        if old and old ~= entry.digest then
+            session:repairFileIdentity(entry.file, old, entry.digest)
+        else
+            session:rememberFile(entry.file, entry.digest)
+        end
         session:setMatched(entry.digest, entry.bookFileId, entry.bookId, entry.file, nil, entry.positionCompatible)
     end
     if on_linked then on_linked(session) end
@@ -420,14 +440,6 @@ function StateManager.linkFiles(entries, on_linked)
     local gen, err = session:flush()
     if not gen then return nil, err end
 
-    local ids_unchanged = true
-    for _, entry in ipairs(entries) do
-        local before = prior[entry.digest]
-        if before and (before.bookId ~= entry.bookId or before.fileId ~= entry.bookFileId) then
-            ids_unchanged = false
-            break
-        end
-    end
     if previous and ids_unchanged then
         for _, entry in ipairs(entries) do
             if entry.file then

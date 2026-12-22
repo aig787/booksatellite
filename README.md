@@ -14,6 +14,10 @@ This is a modified version of BookOrbit and is not an official BookOrbit release
   A read-aloud EPUB is still eligible when it’s the only EPUB edition, and you can choose a different edition for an individual download.
   With the preference enabled, bulk downloads can fetch a plain EPUB even if a read-aloud copy is already on the device.
 
+- **Update if changed.** In the bulk download dialog, choose **Files already there → Update if changed** to download missing books and replace copies that differ from BookOrbit.
+  BookSatellite checks the selected format and edition in the download folder using file size and KOReader’s partial hash. If the server omits the hash and there’s no saved fingerprint for that version, BookSatellite downloads a temporary copy to compare before replacing the file.
+  Replacing a book can affect reading positions and highlights. **Skip existing** remains the default.
+
 ## Installation
 
 ### AppStore

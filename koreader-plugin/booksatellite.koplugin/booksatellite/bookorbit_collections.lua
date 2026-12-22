@@ -162,7 +162,10 @@ local function download(plugin, Catalog, client, snapshot, books, variant, curre
         end,
     }, { __index = Catalog })
     catalog:refreshOnDevice()
-    local ctx = catalog:bulkContext{ variant = variant, format_preset = catalog:bulkFormatPreset() }
+    local ctx = catalog:bulkContext{
+        variant = variant, format_preset = catalog:bulkFormatPreset(),
+        existing_policy = catalog:bulkExistingPolicy().id,
+    }
     catalog.bulk_ctx, ctx.recurring, ctx.is_current = ctx, true, current
     ctx.account_current = function() return Collections.config(plugin) == config and plugin.settings.userkey ~= nil end
     for i, book in ipairs(books) do

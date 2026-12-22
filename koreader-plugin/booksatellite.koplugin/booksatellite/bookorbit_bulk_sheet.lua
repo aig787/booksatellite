@@ -57,20 +57,22 @@ local function planBody(page, w)
     local BookPeek = require("booksatellite.bookorbit_book_peek")
     local folder = catalog:getCurrentDownloadDir()
     local preset = catalog:bulkFormatPreset()
+    local policy = catalog:bulkExistingPolicy()
     local how = {
         MenuUI.row(iw, { icon = "folder-open", label = _("Folder"), sub = BookPeek.folderLabel(folder) or folder, sub_data = true, chevron = true, action = { kind = "folder" } }),
         MenuUI.row(iw, { icon = "file-text", label = _("Format"), sub = preset.label, chevron = true, action = { kind = "format" } }),
-        MenuUI.row(iw, { icon = "files", label = _("Files already there"), sub = catalog:bulkExistingPolicy().label, chevron = true, action = { kind = "existing" } }),
+        MenuUI.row(iw, { icon = "files", label = _("Files already there"), sub = policy.label, chevron = true, action = { kind = "existing" } }),
         MenuUI.row(iw, { icon = "headphones", label = _("Read-aloud EPUBs"), sub = catalog:bulkDeliveryLabel(), chevron = true, action = { kind = "delivery" } }),
     }
     table.insert(items, DialogUI.section(w, _("How"), MenuUI.group(w, how)))
     if plan.settings_only then return items end
 
-    if catalog:bulkExistingPolicy().id == "overwrite" then
-        table.insert(items, DialogUI.warn(w, _("Files already there are replaced"), _("Replacing a book can move its place and highlights. Each old file stays until its new copy is complete.")))
+    if policy.id == "overwrite" or policy.id == "update" then
+        local warning = policy.id == "update" and _("Files that differ from BookOrbit are replaced") or _("Files already there are replaced")
+        table.insert(items, DialogUI.warn(w, warning, _("Replacing a book can move its place and highlights. Each old file stays until its new copy is complete.")))
     end
     local skips = source and source.known_skips
-    local on_device = not preset.prefer_plain_epubs and skips and skips.on_device or 0
+    local on_device = policy.id ~= "update" and not preset.prefer_plain_epubs and skips and skips.on_device or 0
     if skips and (on_device > 0 or skips.unsupported > 0) then
         local parts = {}
         if on_device > 0 then table.insert(parts, T(_.ngettext("%1 is already on this device", "%1 are already on this device", on_device), on_device)) end
