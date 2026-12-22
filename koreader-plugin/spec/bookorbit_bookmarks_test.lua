@@ -1,7 +1,7 @@
 -- Dogear sync: normalization, skip logic, live apply, sidecar apply,
 -- deletion detection and the ack identity the server links devices by.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 local sidecar_store
 local sidecar_flags
@@ -48,7 +48,7 @@ package.loaded["ui/widget/booklist"] = { setBookInfoCacheProperty = function() e
 
 local capability_answer = true
 local marked_unsupported = false
-package.loaded["bookorbit_capabilities"] = {
+package.loaded["bookorbit_edge.bookorbit_capabilities"] = {
     supports = function(_, feature)
         if feature ~= "bookmarkSync" then return false end
         return capability_answer
@@ -56,8 +56,8 @@ package.loaded["bookorbit_capabilities"] = {
     markUnsupported = function() marked_unsupported = true end,
 }
 
-local BookOrbitSidecar = require("bookorbit_sidecar")
-local BookOrbitBookmarks = require("bookorbit_bookmarks")
+local BookOrbitSidecar = require("bookorbit_edge.bookorbit_sidecar")
+local BookOrbitBookmarks = require("bookorbit_edge.bookorbit_bookmarks")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

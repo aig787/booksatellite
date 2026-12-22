@@ -1,7 +1,7 @@
-package.path = 'koreader-plugin/bookorbit.koplugin/?.lua;' .. package.path
+package.path = 'koreader-plugin/bookorbit-edge.koplugin/?.lua;' .. package.path
 package.preload.gettext = function() return function(text) return text end end
-local Delivery = require('bookorbit_delivery')
-local Capabilities = require('bookorbit_capabilities')
+local Delivery = require('bookorbit_edge.bookorbit_delivery')
+local Capabilities = require('bookorbit_edge.bookorbit_capabilities')
 local settings = {}
 local client = { server_url = 'https://books.example.com/api/v1', username = 'reader' }
 function client:getPluginVersion() return { capabilities = { 'readAloudDeliveryVariants' } } end

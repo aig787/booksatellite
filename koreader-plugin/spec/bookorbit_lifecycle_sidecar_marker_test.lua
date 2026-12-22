@@ -2,7 +2,7 @@
 -- entry is what decides whether the book's sidecar may be marked clean. Without
 -- it every lifecycle-synced book looks changed to the next sweep forever.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 local FakeScheduler = require("helpers/fake_scheduler")
 local scheduler
@@ -32,19 +32,19 @@ package.loaded["ffi/util"] = {
 }
 package.loaded["gettext"] = function(value) return value end
 
-package.loaded["bookorbit_bookmarks"] = {
+package.loaded["bookorbit_edge.bookorbit_bookmarks"] = {
     enabled = function() return false end,
     markUnsupported = function() end,
     canSkipExchange = function() return false end,
     rememberExchanged = function() end,
     exchangeBook = function() error("bookmark sync is off in this fixture") end,
 }
-package.loaded["bookorbit_annotations"] = {
+package.loaded["bookorbit_edge.bookorbit_annotations"] = {
     exchangeBook = function() error("every phase is already acknowledged") end,
     canSkipExchange = function() return false end,
     rememberExchanged = function() end,
 }
-package.loaded["bookorbit_api"] = {
+package.loaded["bookorbit_edge.bookorbit_api"] = {
     new = function()
         return {
             isConfigured = function() return true end,
@@ -52,12 +52,12 @@ package.loaded["bookorbit_api"] = {
         }
     end,
 }
-package.loaded["bookorbit_highlight_summary"] = {
+package.loaded["bookorbit_edge.bookorbit_highlight_summary"] = {
     normalize = function(value) return value end,
     add = function(value) return value end,
     hasCounts = function() return false end,
 }
-package.loaded["bookorbit_sidecar"] = {
+package.loaded["bookorbit_edge.bookorbit_sidecar"] = {
     buildStatePayload = function() return nil end,
     sidecarMtime = function() return sidecar_mtime end,
     needsStatePull = function() return false end,
@@ -78,24 +78,24 @@ local state = {
     rememberFile = function() end,
     flush = function() end,
 }
-package.loaded["bookorbit_state_manager"] = {
+package.loaded["bookorbit_edge.bookorbit_state_manager"] = {
     session = function() return state end,
 }
-package.loaded["bookorbit_state"] = {
+package.loaded["bookorbit_edge.bookorbit_state"] = {
     open = function() return state end,
     applyStatsAck = function() return false end,
     isMatchFresh = function() return false end,
     applyLibraryVersion = function() return false end,
 }
-package.loaded["bookorbit_stats_reader"] = {
+package.loaded["bookorbit_edge.bookorbit_stats_reader"] = {
     getBookIds = function() return {} end,
     getEventsAfter = function() return {} end,
 }
-package.loaded["bookorbit_sweep"] = {
+package.loaded["bookorbit_edge.bookorbit_sweep"] = {
     isRunning = function() return false end,
 }
 
-local BookSync = require("bookorbit_book_sync")
+local BookSync = require("bookorbit_edge.bookorbit_book_sync")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -152,7 +152,7 @@ local function read(path)
     return content
 end
 
-local main = read("koreader-plugin/bookorbit.koplugin/main.lua")
+local main = read("koreader-plugin/bookorbit-edge.koplugin/main.lua")
 local drain_handler = assert(main:match(
     "function BookOrbit:requestLifecycleOutboxDrain%(source, interactive%)%s*(.-)%s*function BookOrbit:getSyncCoordinatorStatus"))
 assert(drain_handler:find("origin = started.reason", 1, true),

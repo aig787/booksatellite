@@ -3,7 +3,7 @@
 -- it without counting a failure, and the server's answer for it never reads as
 -- "not in your library".
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 package.loaded["docsettings"] = {
     open = function()
@@ -34,16 +34,16 @@ package.loaded["ffi/util"] = {
 package.loaded["gettext"] = function(value) return value end
 package.loaded["util"] = { trim = function(value) return tostring(value or ""):match("^%s*(.-)%s*$") end }
 package.loaded["libs/libkoreader-lfs"] = { attributes = function() return nil end }
-package.loaded["bookorbit_capabilities"] = {
+package.loaded["bookorbit_edge.bookorbit_capabilities"] = {
     supports = function() return true end,
     markUnsupported = function() end,
 }
 
-local BookOrbitState = require("bookorbit_state")
-local BookOrbitAnnotations = require("bookorbit_annotations")
-local BookOrbitBookmarks = require("bookorbit_bookmarks")
-local HighlightSummary = require("bookorbit_highlight_summary")
-local Diagnostics = require("bookorbit_highlight_diagnostics")
+local BookOrbitState = require("bookorbit_edge.bookorbit_state")
+local BookOrbitAnnotations = require("bookorbit_edge.bookorbit_annotations")
+local BookOrbitBookmarks = require("bookorbit_edge.bookorbit_bookmarks")
+local HighlightSummary = require("bookorbit_edge.bookorbit_highlight_summary")
+local Diagnostics = require("bookorbit_edge.bookorbit_highlight_diagnostics")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

@@ -1,13 +1,13 @@
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
 package.loaded["gettext"] = function(value) return value end
 package.loaded["datetime"] = {}
 package.loaded["ffi/util"] = {
     template = function(value, replacement) return (value:gsub("%%1", replacement)) end,
 }
-package.loaded["bookorbit_board_store"] = {}
-package.loaded["bookorbit_board_data"] = { relativeDay = function() return "yesterday" end }
-package.loaded["bookorbit_board_metrics"] = {
+package.loaded["bookorbit_edge.bookorbit_board_store"] = {}
+package.loaded["bookorbit_edge.bookorbit_board_data"] = { relativeDay = function() return "yesterday" end }
+package.loaded["bookorbit_edge.bookorbit_board_metrics"] = {
     INK = {}, px = function(value) return value end,
     lh1 = function(value) return value end, lh = function(value) return value end,
 }
@@ -15,7 +15,7 @@ package.loaded["bookorbit_board_metrics"] = {
 local function node(value, children)
     return { text = value, children = children, getSize = function() return { w = 10, h = 10 } end }
 end
-package.loaded["bookorbit_board_ui"] = {
+package.loaded["bookorbit_edge.bookorbit_board_ui"] = {
     text = function(value) return node(value) end,
     icon = function() return node() end,
     vstack = function(_, children) return node(nil, children) end,
@@ -26,7 +26,7 @@ package.loaded["bookorbit_board_ui"] = {
     pick = function(variants) return variants[1]() end,
 }
 
-local Widgets = require("bookorbit_board_widgets")
+local Widgets = require("bookorbit_edge.bookorbit_board_widgets")
 local function labels(data)
     local result = {}
     local function visit(widget)

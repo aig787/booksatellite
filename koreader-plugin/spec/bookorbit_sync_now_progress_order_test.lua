@@ -14,7 +14,7 @@ local confirm_boxes = {}
 local shown_texts
 -- The prompt is the This book sheet; its Jump and Stay stand in for a
 -- confirm box's OK and Cancel.
-package.loaded["bookorbit_book_sheet"] = {
+package.loaded["bookorbit_edge.bookorbit_book_sheet"] = {
     openPrompt = function(_plugin, prompt)
         table.insert(confirm_boxes, {
             prompt = prompt,
@@ -23,7 +23,7 @@ package.loaded["bookorbit_book_sheet"] = {
         })
     end,
 }
-package.loaded["bookorbit_toast"] = {
+package.loaded["bookorbit_edge.bookorbit_toast"] = {
     show = function(text) if shown_texts then table.insert(shown_texts, text) end end,
     error = function(text) if shown_texts then table.insert(shown_texts, text) end end,
 }
@@ -42,11 +42,11 @@ package.loaded["ui/uimanager"] = {
 package.loaded["logger"] = { dbg = function() end, warn = function() end }
 package.loaded["ui/time"] = { s = function(value) return value end }
 package.loaded["util"] = { partialMD5 = function(file) return "digest:" .. tostring(file) end }
-package.loaded["bookorbit_state_manager"] = { repairFileIdentity = function() end }
+package.loaded["bookorbit_edge.bookorbit_state_manager"] = { repairFileIdentity = function() end }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local ProgressSync = require("bookorbit_progress_sync")
+local ProgressSync = require("bookorbit_edge.bookorbit_progress_sync")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -123,4 +123,4 @@ runSync(plugin, "network")
 assertEqual(#confirm_boxes, 0, "a failed book sync is not followed by the question")
 assertEqual(#plugin.pushes, 0, "nor by a position push")
 
-print("bookorbit_sync_now_progress_order_test: ok")
+print("bookorbit_edge_sync_now_progress_order_test: ok")

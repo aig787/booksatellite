@@ -76,9 +76,9 @@ package.loaded["util"] = {
         return tostring(value or ""):match("^%s*(.-)%s*$")
     end,
 }
-package.loaded["bookorbit_state"] = {}
+package.loaded["bookorbit_edge.bookorbit_state"] = {}
 package.loaded["gettext"] = identity
-package.loaded["bookorbit_catalog_util"] = {
+package.loaded["bookorbit_edge.bookorbit_catalog_util"] = {
     formatBytes = tostring,
     safeFilenameBase = function(detail)
         return detail.fallbackFilename
@@ -90,7 +90,7 @@ package.loaded["bookorbit_catalog_util"] = {
 local sheet_opens = {}
 local sheet_reports = {}
 local toasts = {}
-package.loaded["bookorbit_download_sheet"] = {
+package.loaded["bookorbit_edge.bookorbit_download_sheet"] = {
     open = function(catalog, opened_detail, opts)
         local page = { catalog = catalog, detail = opened_detail, opts = opts or {} }
         table.insert(sheet_opens, page)
@@ -103,14 +103,14 @@ package.loaded["bookorbit_download_sheet"] = {
         }
     end,
 }
-package.loaded["bookorbit_toast"] = {
+package.loaded["bookorbit_edge.bookorbit_toast"] = {
     show = function(text) table.insert(toasts, { kind = "show", text = text }) end,
     error = function(text, retry) table.insert(toasts, { kind = "error", text = text, retry = retry }) end,
 }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local CatalogDownload = require("bookorbit_catalog_download")
+local CatalogDownload = require("bookorbit_edge.bookorbit_catalog_download")
 local Catalog = {}
 CatalogDownload.install(Catalog)
 
@@ -228,8 +228,8 @@ CatalogDownload.install(Catalog)
 -- Cancelling a transfer bumps the generation, so a child that finishes late
 -- cannot publish and its progress cannot resurrect the dismissed sheet.
 local transfer_opts
-package.loaded["bookorbit_download_transfer"].sweepStale = function() return 0 end
-package.loaded["bookorbit_download_transfer"].run = function(opts)
+package.loaded["bookorbit_edge.bookorbit_download_transfer"].sweepStale = function() return 0 end
+package.loaded["bookorbit_edge.bookorbit_download_transfer"].run = function(opts)
     transfer_opts = opts
     return nil, "cancelled"
 end
@@ -251,7 +251,7 @@ assertEqual(sheet_reports[#sheet_reports].err, "cancelled", "the sheet hears tha
 
 local generation_before = Catalog.download_generation
 sheet_reports = {}
-package.loaded["bookorbit_download_transfer"].run = function(opts)
+package.loaded["bookorbit_edge.bookorbit_download_transfer"].run = function(opts)
     transfer_opts = opts
     opts.on_progress(50)
     -- The user taps Cancel while the child is still transferring.
@@ -268,7 +268,7 @@ assertEqual(progress_after_cancel, 0, "late progress does not reach the dismisse
 
 -- A finished download tells the sheet where it went and whether it linked.
 sheet_reports = {}
-package.loaded["bookorbit_download_transfer"].run = function() return true end
+package.loaded["bookorbit_edge.bookorbit_download_transfer"].run = function() return true end
 Catalog.settings = {}
 Catalog:downloadFile("/mnt/onboard/library/Done.epub", detail, { id = 9, sizeBytes = 100 })
 local done = sheet_reports[#sheet_reports]
@@ -284,7 +284,7 @@ local refresh_error
 local expected_variant = "original"
 local write_error
 Catalog.detailShowDownloadProgress = function() return true end
-package.loaded["bookorbit_download_transfer"].run = function() return nil, 409 end
+package.loaded["bookorbit_edge.bookorbit_download_transfer"].run = function() return nil, 409 end
 Catalog.showRetry = function(_, err, callback)
     assertEqual(err, 409, "expired selection offers retry")
     retry = callback

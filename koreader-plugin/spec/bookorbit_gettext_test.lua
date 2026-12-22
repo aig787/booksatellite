@@ -7,7 +7,7 @@
 -- in a temporary folder, never in the shipped l10n/. Then checks every
 -- shipped catalog against its language's rule.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
 
 local TempFilesystem = require("temp_filesystem")
 
@@ -17,7 +17,7 @@ local function assertEqual(actual, expected, label)
     end
 end
 
-local RU = dofile("koreader-plugin/bookorbit.koplugin/l10n/languages.lua").ru
+local RU = dofile("koreader-plugin/bookorbit-edge.koplugin/l10n/languages.lua").ru
 local function englishRule(n) return n ~= 1 and 1 or 0 end
 
 -- KOReader's gettext, reduced to what the plugin touches.
@@ -35,8 +35,8 @@ local function fakeKoreader(lang, opts)
 end
 
 package.loaded["gettext"] = function(text) return text end
-local GetText = require("bookorbit_gettext")
-package.loaded["bookorbit_gettext"] = nil
+local GetText = require("bookorbit_edge.bookorbit_gettext")
+package.loaded["bookorbit_edge.bookorbit_gettext"] = nil
 
 local CATALOG = [[
 msgid ""
@@ -202,8 +202,8 @@ if not ok then error(failure, 0) end
 -- form it translates comes back from the plugin with every %N of its source.
 -- A form the rule also uses for counts other than 1 (form 0 serves 21 in
 -- Russian) must keep the markers of the plural.
-local Po = require("bookorbit_po")
-local LANGUAGES = dofile("koreader-plugin/bookorbit.koplugin/l10n/languages.lua")
+local Po = require("bookorbit_edge.bookorbit_po")
+local LANGUAGES = dofile("koreader-plugin/bookorbit-edge.koplugin/l10n/languages.lua")
 
 local function checkMarkers(lang, source, translated)
     for marker in source:gmatch("%%%d") do
@@ -215,7 +215,7 @@ end
 
 local shipped = 0
 for lang, language in pairs(LANGUAGES) do
-    local file = assert(io.open("koreader-plugin/bookorbit.koplugin/l10n/" .. lang .. ".po", "r"))
+    local file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/l10n/" .. lang .. ".po", "r"))
     local content = file:read("*a")
     file:close()
     local entries, header = Po.parse(content)

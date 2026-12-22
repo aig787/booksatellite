@@ -23,13 +23,13 @@ package.loaded["ffi/sha2"] = { md5 = function(value) return value end }
 package.loaded["util"] = {
     trim = function(value) return tostring(value or ""):match("^%s*(.-)%s*$") end,
 }
-package.loaded["bookorbit_capabilities"] = {}
+package.loaded["bookorbit_edge.bookorbit_capabilities"] = {}
 package.loaded["ui/widget/booklist"] = {}
 package.loaded["libs/libkoreader-lfs"] = {}
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local BookOrbitAnnotations = require("bookorbit_annotations")
+local BookOrbitAnnotations = require("bookorbit_edge.bookorbit_annotations")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

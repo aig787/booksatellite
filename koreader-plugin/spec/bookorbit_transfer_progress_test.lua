@@ -2,9 +2,9 @@
 -- atomically, throttles its writes and never hands the parent a snapshot from
 -- another generation or a malformed file.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local TransferProgress = require("bookorbit_transfer_progress")
+local TransferProgress = require("bookorbit_edge.bookorbit_transfer_progress")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

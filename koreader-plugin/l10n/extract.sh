@@ -6,7 +6,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-plugin="$here/../bookorbit.koplugin"
+plugin="$here/../bookorbit-edge.koplugin"
 out="${1:-$here/bookorbit.pot}"
 
 if ! command -v xgettext >/dev/null 2>&1; then
@@ -42,7 +42,7 @@ fi
     echo '# Translator guide: koreader-plugin/l10n/README.md'
     echo 'msgid ""'
     echo 'msgstr ""'
-    echo '"Project-Id-Version: bookorbit.koplugin\n"'
+    echo '"Project-Id-Version: bookorbit-edge.koplugin\n"'
     echo '"Report-Msgid-Bugs-To: https://github.com/bookorbit/bookorbit/issues\n"'
     echo "\"POT-Creation-Date: $date\\n\""
     echo '"Language: \n"'

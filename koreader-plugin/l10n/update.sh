@@ -6,7 +6,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-catalogs="$here/../bookorbit.koplugin/l10n"
+catalogs="$here/../bookorbit-edge.koplugin/l10n"
 pot="$here/bookorbit.pot"
 
 if ! command -v msgmerge >/dev/null 2>&1; then

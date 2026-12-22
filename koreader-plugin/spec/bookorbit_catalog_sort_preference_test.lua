@@ -7,7 +7,7 @@
 -- with KOReader's widgets stubbed, because the bug lived in the wiring between
 -- them: the entry points named a sort, so the saved one never reached a request.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
 local function universal()
     local stub = {}
@@ -40,7 +40,7 @@ G_reader_settings = { flush = function() end, readSetting = function() end, isTr
 -- Every other KOReader module is a stand-in; the plugin's own modules load for real.
 table.insert(package.loaders or package.searchers, function() return function() return universal() end end)
 
-local Catalog = require("bookorbit_catalog")
+local Catalog = require("bookorbit_edge.bookorbit_catalog")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

@@ -4,7 +4,7 @@ local function read(path)
     file:close()
     return source
 end
-local source = read("koreader-plugin/bookorbit.koplugin/bookorbit_progress_sync.lua")
+local source = read("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_progress_sync.lua")
 local remember = assert(source:match("(function ProgressSync:rememberRemoteProgress.-)\n%-%- Refreshes"))
 local fetch = assert(source:match("(function ProgressSync:fetchRemoteProgress.-)\nfunction ProgressSync:schedulePeriodicPush"))
 local calls = 0
@@ -38,7 +38,7 @@ assert(plugin.last_remote_progress.digest == "other-digest", "an empty response 
 plugin:rememberRemoteProgress("other-digest", nil)
 assert(plugin.last_remote_progress.percentage == 0.2, "failed requests preserve the last known position")
 
-source = read("koreader-plugin/bookorbit.koplugin/bookorbit_book_sheet.lua")
+source = read("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_book_sheet.lua")
 local action = assert(source:match("(local function onAction.-)\nfunction BookSheet.open"))
 local refreshes = 0
 local page = {
@@ -46,7 +46,7 @@ local page = {
     book_data = { digest = "digest" },
     refresh = function() refreshes = refreshes + 1 end,
 }
-plugin.onBookOrbitSyncBook = function(_, opts) opts.on_done() end
+plugin.onBookOrbitEdgeSyncBook = function(_, opts) opts.on_done() end
 plugin.syncErrorLabel = function(_, err) return err end
 response = { percentage = 0.6, progress = "/body/section[3]" }
 env = setmetatable({
@@ -59,7 +59,7 @@ action(page, { kind = "sync" })
 assert(page.sync.done and page.fetch_done and refreshes == 3)
 assert(page.book_data.remote.percentage == 0.6, "the completed sheet displays the freshly fetched server position")
 local before = calls
-plugin.onBookOrbitSyncBook = function(_, opts) opts.on_done("unavailable") end
+plugin.onBookOrbitEdgeSyncBook = function(_, opts) opts.on_done("unavailable") end
 action(page, { kind = "sync" })
 assert(calls == before and page.sync.err == "unavailable", "a failed sync keeps its error without another request")
 local sheet_refreshes = 0
@@ -68,7 +68,7 @@ plugin:rememberRemoteProgress("digest", { percentage = 0.7 })
 plugin:rememberRemoteProgress("digest", {})
 assert(sheet_refreshes == 2, "an open sheet follows new and cleared remote positions")
 
-local progress_source = read("koreader-plugin/bookorbit.koplugin/bookorbit_progress_sync.lua")
+local progress_source = read("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_progress_sync.lua")
 local jump = assert(progress_source:match("(function ProgressSync:syncToProgress.-)\nfunction ProgressSync:remoteProgressIsNewer"))
 env = setmetatable({
     ProgressSync = {},

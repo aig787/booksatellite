@@ -14,9 +14,9 @@ package.loaded["logger"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local SyncJobRunner = require("bookorbit_sync_job_runner")
+local SyncJobRunner = require("bookorbit_edge.bookorbit_sync_job_runner")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

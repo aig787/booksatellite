@@ -1,9 +1,9 @@
 -- The old four-slot setting is still read once, so shelves picked through a
 -- catalog list carry over onto the widget board.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local DashboardSections = require("bookorbit_dashboard_sections")
+local DashboardSections = require("bookorbit_edge.bookorbit_dashboard_sections")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

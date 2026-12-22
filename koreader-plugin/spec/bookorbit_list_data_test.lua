@@ -32,7 +32,7 @@ package.loaded["datetime"] = {
 }
 package.loaded["device"] = { hasFrontlight = function() return false end }
 package.loaded["ui/network/manager"] = { isConnected = function() return true end }
-package.loaded["bookorbit_stats_reader"] = {
+package.loaded["bookorbit_edge.bookorbit_stats_reader"] = {
     getDailySeconds = function() return {} end,
     getBookPace = function() return nil end,
     getHourMinutes = function() return nil end,
@@ -44,9 +44,9 @@ package.loaded["libs/libkoreader-lfs"] = { attributes = function() return nil en
 
 G_reader_settings = { isTrue = function() return false end }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local ListData = require("bookorbit_list_data")
+local ListData = require("bookorbit_edge.bookorbit_list_data")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

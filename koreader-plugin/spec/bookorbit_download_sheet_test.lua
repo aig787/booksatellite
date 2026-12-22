@@ -2,7 +2,7 @@
 -- (text only, and with its narration), a plain file is one, and each says
 -- what it is and how big it will be when that is known.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
 local function identity(value) return value end
 package.loaded["gettext"] = identity
@@ -14,21 +14,21 @@ package.loaded["ffi/util"] = {
 }
 package.loaded["ui/uimanager"] = {}
 package.loaded["libs/libkoreader-lfs"] = { attributes = function() return nil end }
-package.loaded["bookorbit_board_metrics"] = { INK = {}, px = identity }
-package.loaded["bookorbit_board_ui"] = {}
-package.loaded["bookorbit_catalog_util"] = {
+package.loaded["bookorbit_edge.bookorbit_board_metrics"] = { INK = {}, px = identity }
+package.loaded["bookorbit_edge.bookorbit_board_ui"] = {}
+package.loaded["bookorbit_edge.bookorbit_catalog_util"] = {
     formatBytes = function(n) return n and (math.floor(n / 1024 + 0.5) .. " KB") or "" end,
     safeFilenameBase = function(detail) return detail.title end,
 }
-package.loaded["bookorbit_dialog_ui"] = {
+package.loaded["bookorbit_edge.bookorbit_dialog_ui"] = {
     open = function(page)
         page.refresh = function() end
         return page
     end,
 }
-package.loaded["bookorbit_menu_ui"] = {}
+package.loaded["bookorbit_edge.bookorbit_menu_ui"] = {}
 
-local DownloadSheet = require("bookorbit_download_sheet")
+local DownloadSheet = require("bookorbit_edge.bookorbit_download_sheet")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then error(string.format("%s: expected %s, got %s", label, tostring(expected), tostring(actual))) end

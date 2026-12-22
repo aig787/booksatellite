@@ -1,4 +1,4 @@
-local file = assert(io.open("koreader-plugin/bookorbit.koplugin/main.lua"))
+local file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/main.lua"))
 local source = file:read("*a")
 file:close()
 local block = assert(source:match("(    if self.settings.sync_forward == nil then.-)    if self.settings.update_check_last_at"))

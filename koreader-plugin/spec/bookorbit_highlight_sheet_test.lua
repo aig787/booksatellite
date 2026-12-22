@@ -1,16 +1,16 @@
 -- The Highlight of the day drawer keeps every line reachable in bounded pages.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
 local function identity(value) return value end
-for _, name in ipairs({ "device", "ui/widget/textboxwidget", "ui/uimanager", "bookorbit_board_ui",
-    "bookorbit_dialog_ui", "bookorbit_text_pages" }) do
+for _, name in ipairs({ "device", "ui/widget/textboxwidget", "ui/uimanager", "bookorbit_edge.bookorbit_board_ui",
+    "bookorbit_edge.bookorbit_dialog_ui", "bookorbit_edge.bookorbit_text_pages" }) do
     package.loaded[name] = {}
 end
 package.loaded["gettext"] = identity
-package.loaded["bookorbit_board_metrics"] = { INK = {}, px = identity, lh = identity }
+package.loaded["bookorbit_edge.bookorbit_board_metrics"] = { INK = {}, px = identity, lh = identity }
 
-local HighlightSheet = require("bookorbit_highlight_sheet")
+local HighlightSheet = require("bookorbit_edge.bookorbit_highlight_sheet")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then error(string.format("%s: expected %s, got %s", label, tostring(expected), tostring(actual))) end

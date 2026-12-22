@@ -48,36 +48,36 @@ package.loaded["libs/libkoreader-lfs"] = { attributes = function() return nil en
 package.loaded["ffi/util"] = { template = function(value) return value end }
 package.loaded["gettext"] = function(value) return value end
 
-package.loaded["bookorbit_bookmarks"] = {
+package.loaded["bookorbit_edge.bookorbit_bookmarks"] = {
     enabled = function() return false end,
     markUnsupported = function() end,
     canSkipExchange = function() return false end,
     rememberExchanged = function() end,
     exchangeBook = function() error("bookmark sync is off in this fixture") end,
 }
-package.loaded["bookorbit_annotations"] = {
+package.loaded["bookorbit_edge.bookorbit_annotations"] = {
     canSkipExchange = function() return false end,
     rememberExchanged = function() end,
 }
-package.loaded["bookorbit_api"] = { new = function() return {} end }
-package.loaded["bookorbit_highlight_summary"] = {
+package.loaded["bookorbit_edge.bookorbit_api"] = { new = function() return {} end }
+package.loaded["bookorbit_edge.bookorbit_highlight_summary"] = {
     normalize = function(value) return value end,
     add = function(value) return value end,
     hasCounts = function() return false end,
 }
-package.loaded["bookorbit_state"] = {
+package.loaded["bookorbit_edge.bookorbit_state"] = {
     applyStatsAck = function() return false end,
     isMatchFresh = function() return false end,
     applyLibraryVersion = function() return false end,
 }
-package.loaded["bookorbit_state_manager"] = { session = function() return {} end }
-package.loaded["bookorbit_sweep"] = { isRunning = function() return false end }
+package.loaded["bookorbit_edge.bookorbit_state_manager"] = { session = function() return {} end }
+package.loaded["bookorbit_edge.bookorbit_sweep"] = { isRunning = function() return false end }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local BookOrbitStatsReader = require("bookorbit_stats_reader")
-local BookOrbitSidecar = require("bookorbit_sidecar")
-local BookSync = require("bookorbit_book_sync")
+local BookOrbitStatsReader = require("bookorbit_edge.bookorbit_stats_reader")
+local BookOrbitSidecar = require("bookorbit_edge.bookorbit_sidecar")
+local BookSync = require("bookorbit_edge.bookorbit_book_sync")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -204,8 +204,8 @@ local function read(path)
     return content
 end
 
-local plugin_dir = "koreader-plugin/bookorbit.koplugin/"
-local book_sync_source = read(plugin_dir .. "bookorbit_book_sync.lua")
+local plugin_dir = "koreader-plugin/bookorbit-edge.koplugin/"
+local book_sync_source = read(plugin_dir .. "bookorbit_edge/bookorbit_book_sync.lua")
 local step_state = assert(book_sync_source:match("stepState = function%(ctx%)%s*(.-)%s*stepProgress = function"))
 assert(step_state:find("BookOrbitSidecar.needsStatePull", 1, true),
     "the state step must bound its forced pull instead of forcing one every time")

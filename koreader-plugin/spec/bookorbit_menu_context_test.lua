@@ -33,17 +33,17 @@ package.loaded["ui/uimanager"] = {
 }
 package.loaded["ffi/sha2"] = { md5 = function(value) return value end }
 package.loaded["libs/libkoreader-lfs"] = { currentdir = function() return "/opt/koreader" end }
-package.loaded["bookorbit_api"] = {}
-package.loaded["bookorbit_highlight_diagnostics"] = {}
-package.loaded["bookorbit_sweep"] = {
+package.loaded["bookorbit_edge.bookorbit_api"] = {}
+package.loaded["bookorbit_edge.bookorbit_highlight_diagnostics"] = {}
+package.loaded["bookorbit_edge.bookorbit_sweep"] = {
     syncStatus = function()
         return { lastSweepAt = 0, matched = 0, unmatched = 0 }
     end,
 }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local MainMenu = require("bookorbit_main_menu")
+local MainMenu = require("bookorbit_edge.bookorbit_main_menu")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -67,7 +67,7 @@ local function newPlugin(opts)
     local calls = {}
     local plugin = {
         settings = { menu_bar_icon = opts.menu_bar_icon },
-        path = opts.path or "plugins/bookorbit.koplugin",
+        path = opts.path or "plugins/bookorbit-edge.koplugin",
         ui = opts.reader and { document = { file = "/books/Book.epub" }, menu = {} } or { menu = {} },
         isLoggedIn = function() return opts.logged_out ~= true end,
         calls = calls,
@@ -92,15 +92,15 @@ end
 -- The file browser's Tools entry: open BookOrbit, or its settings.
 local plugin, calls = newPlugin()
 local items = menuItems(plugin)
-assertEqual(texts(items.bookorbit.sub_item_table), "Open BookOrbit|Settings", "the Tools entry is two rows in the file browser")
-assertEqual(items.bookorbit.sorting_hint, "tools", "the entry still falls back to the Tools menu")
+assertEqual(texts(items.bookorbit_edge.sub_item_table), "Open BookOrbit|Settings", "the Tools entry is two rows in the file browser")
+assertEqual(items.bookorbit_edge.sorting_hint, "tools", "the entry still falls back to the Tools menu")
 
 -- In a book it adds This book.
 local reader = newPlugin({ reader = true })
-assertEqual(texts(menuItems(reader).bookorbit.sub_item_table), "Open BookOrbit|This book|Settings", "a book adds This book")
+assertEqual(texts(menuItems(reader).bookorbit_edge.sub_item_table), "Open BookOrbit|This book|Settings", "a book adds This book")
 
 -- The menu bar tab is a button: never remembered, never a list.
-local tab = items.bookorbit_tab
+local tab = items.bookorbit_edge_tab
 assertEqual(tab ~= nil, true, "the menu bar tab is offered by default")
 assertEqual(tab.remember, false, "the tab is never remembered, so opening the menu never fires it")
 assertEqual(#tab, 0, "the tab holds no rows")
@@ -109,16 +109,16 @@ assertEqual(type(tab.callback), "function", "the tab acts on a tap")
 -- Its icon is the shipped SVG, reached from KOReader's icon folders by a
 -- climb to the root, with the extension the tab bar adds stripped.
 assertEqual(tab.icon:sub(1, 9), "../../../", "the icon name climbs out of the icon folders")
-assertEqual(tab.icon:find("opt/koreader/plugins/bookorbit.koplugin/assets/bookorbit.tab", 1, true) ~= nil, true, "a relative plugin path is made absolute")
+assertEqual(tab.icon:find("opt/koreader/plugins/bookorbit-edge.koplugin/assets/bookorbit.tab", 1, true) ~= nil, true, "a relative plugin path is made absolute")
 assertEqual(tab.icon:sub(-4) ~= ".svg", true, "the extension is left to the tab bar")
-local user_plugin = newPlugin({ path = "/mnt/onboard/.adds/koreader/plugins/bookorbit.koplugin" })
-assertEqual(user_plugin:menuBarIconName():find("../mnt/onboard/.adds/koreader/plugins/bookorbit.koplugin/assets/bookorbit.tab", 1, true) ~= nil, true,
+local user_plugin = newPlugin({ path = "/mnt/onboard/.adds/koreader/plugins/bookorbit-edge.koplugin" })
+assertEqual(user_plugin:menuBarIconName():find("../mnt/onboard/.adds/koreader/plugins/bookorbit-edge.koplugin/assets/bookorbit.tab", 1, true) ~= nil, true,
     "an absolute plugin path is used as it is")
 
 -- Turned off, the tab is not registered at all (an unordered item would show
 -- up as a NEW: row in the first menu).
 local hidden = newPlugin({ menu_bar_icon = false })
-assertEqual(menuItems(hidden).bookorbit_tab, nil, "no tab when the icon is turned off")
+assertEqual(menuItems(hidden).bookorbit_edge_tab, nil, "no tab when the icon is turned off")
 
 -- Tapping the tab: BookOrbit in the file browser, This book in a book, and
 -- sign-in when signed out, each after the menu's own close.
@@ -131,13 +131,13 @@ assertEqual(calls[2][1], "browseCatalog", "the file browser's tab opens BookOrbi
 
 local book, book_calls = newPlugin({ reader = true })
 book.ui.menu.onCloseReaderMenu = function() table.insert(book_calls, { "close_reader_menu" }) end
-menuItems(book).bookorbit_tab.callback()
+menuItems(book).bookorbit_edge_tab.callback()
 runTicks()
 assertEqual(book_calls[1][1], "close_reader_menu", "the reader menu closes first")
 assertEqual(book_calls[2][1], "openBookSheet", "in a book the tab opens This book")
 
 local out, out_calls = newPlugin({ logged_out = true })
-menuItems(out).bookorbit_tab.callback()
+menuItems(out).bookorbit_edge_tab.callback()
 runTicks()
 assertEqual(out_calls[1][1], "openSignIn", "signed out, the tab opens sign-in")
 
@@ -162,7 +162,7 @@ local page = {
     refresh = function() refreshes = refreshes + 1 end,
     sheet_data = {},
 }
-package.loaded["bookorbit_menu_sheet"] = { data = function() return { reloaded = true } end }
+package.loaded["bookorbit_edge.bookorbit_menu_sheet"] = { data = function() return { reloaded = true } end }
 local function run(action)
     sheet_plugin:onMenuSheetAction(page, catalog, action)
     runTicks()

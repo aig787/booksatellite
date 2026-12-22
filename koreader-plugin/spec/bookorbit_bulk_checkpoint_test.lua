@@ -11,9 +11,9 @@ package.loaded["util"] = {
     writeToFile = function() return true end,
 }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local BulkCheckpoint = require("bookorbit_bulk_checkpoint")
+local BulkCheckpoint = require("bookorbit_edge.bookorbit_bulk_checkpoint")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -93,7 +93,7 @@ local saved = checkpoint:save({
 assertEqual(saved ~= nil, true, "a checkpoint saves")
 assertEqual(saved.version, BulkCheckpoint.VERSION, "the record is versioned")
 assertEqual(saved.updated_at, 42, "the record is stamped")
-assertEqual(store.files["/settings/bookorbit-bulk-download/checkpoint.lua.tmp"], nil,
+assertEqual(store.files["/settings/bookorbit-edge-bulk-download/checkpoint.lua.tmp"], nil,
     "publishing leaves no temporary file behind")
 
 local loaded = checkpoint:load()
@@ -133,7 +133,7 @@ store.fail_rename = true
 local failed, rename_err = checkpoint:save({ source_key = "filter|sort=title", counts = {} })
 assertEqual(failed, nil, "a failed rename reports failure")
 assertEqual(rename_err, "injected_rename_failure", "the publish failure reaches the caller")
-assertEqual(store.files["/settings/bookorbit-bulk-download/checkpoint.lua.tmp"], nil,
+assertEqual(store.files["/settings/bookorbit-edge-bulk-download/checkpoint.lua.tmp"], nil,
     "a failed publish removes its temporary file")
 store.fail_rename = false
 

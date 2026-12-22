@@ -18,7 +18,7 @@ package.loaded["optmath"] = { roundPercent = function(value) return value end }
 package.loaded["ui/network/manager"] = {}
 
 local shown_texts = {}
-package.loaded["bookorbit_toast"] = {
+package.loaded["bookorbit_edge.bookorbit_toast"] = {
     error = function(text) table.insert(shown_texts, text) end,
     show = function(text) table.insert(shown_texts, text) end,
 }
@@ -32,7 +32,7 @@ package.loaded["logger"] = { dbg = function() end, warn = function() end }
 package.loaded["ui/time"] = { s = function(value) return value end }
 
 local repairs = {}
-package.loaded["bookorbit_state_manager"] = {
+package.loaded["bookorbit_edge.bookorbit_state_manager"] = {
     repairFileIdentity = function(file, old_digest, new_digest)
         table.insert(repairs, { file = file, old_digest = old_digest, new_digest = new_digest })
     end,
@@ -46,9 +46,9 @@ package.loaded["util"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local ProgressSync = require("bookorbit_progress_sync")
+local ProgressSync = require("bookorbit_edge.bookorbit_progress_sync")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

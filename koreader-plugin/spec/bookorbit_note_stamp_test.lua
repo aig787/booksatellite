@@ -2,9 +2,9 @@
 -- note. Every note save calls ReaderHighlight:writePdfAnnotation("content",
 -- item, ...), so the open book's highlight module is wrapped to stamp it then.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local BookOrbitNoteStamp = require("bookorbit_note_stamp")
+local BookOrbitNoteStamp = require("bookorbit_edge.bookorbit_note_stamp")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

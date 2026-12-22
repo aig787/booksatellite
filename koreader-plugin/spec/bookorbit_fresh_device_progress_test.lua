@@ -13,10 +13,10 @@ package.loaded["ffi/util"] = {
     end,
 }
 local prompts = {}
-package.loaded["bookorbit_book_sheet"] = {
+package.loaded["bookorbit_edge.bookorbit_book_sheet"] = {
     openPrompt = function(_plugin, prompt) table.insert(prompts, prompt) end,
 }
-package.loaded["bookorbit_toast"] = { show = function() end, error = function() end }
+package.loaded["bookorbit_edge.bookorbit_toast"] = { show = function() end, error = function() end }
 package.loaded["device"] = { model = "Kindle" }
 package.loaded["ui/event"] = { new = function(_, name, value) return { name = name, value = value } end }
 package.loaded["ui/widget/infomessage"] = { new = function(_, opts) return opts end }
@@ -32,11 +32,11 @@ package.loaded["ui/uimanager"] = {
 package.loaded["logger"] = { dbg = function() end, warn = function() end }
 package.loaded["ui/time"] = { s = function(value) return value end }
 package.loaded["util"] = { partialMD5 = function(file) return "digest:" .. tostring(file) end }
-package.loaded["bookorbit_state_manager"] = { repairFileIdentity = function() end }
+package.loaded["bookorbit_edge.bookorbit_state_manager"] = { repairFileIdentity = function() end }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local ProgressSync = require("bookorbit_progress_sync")
+local ProgressSync = require("bookorbit_edge.bookorbit_progress_sync")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

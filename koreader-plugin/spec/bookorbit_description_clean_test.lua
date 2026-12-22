@@ -1,14 +1,14 @@
 -- Descriptions arrive as HTML. A heading is its own paragraph: the text after
 -- it must not run into it ("Amazon.com ReviewWhat is most notable...").
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
 package.loaded["document/documentregistry"] = {}
 package.loaded["util"] = {}
 package.loaded["ffi/util"] = { template = function(text) return text end }
 package.loaded["gettext"] = function(text) return text end
 
-local CatalogUtil = require("bookorbit_catalog_util")
+local CatalogUtil = require("bookorbit_edge.bookorbit_catalog_util")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then error(string.format("%s: expected %q, got %q", label, tostring(expected), tostring(actual))) end

@@ -5,7 +5,7 @@
 
 local function identity(value) return value end
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 package.loaded["document/documentregistry"] = { hasProvider = function() return true end }
 package.loaded["util"] = {
@@ -21,7 +21,7 @@ package.loaded["ffi/util"] = {
 }
 package.loaded["gettext"] = setmetatable({}, { __call = function(_, value) return value end })
 
-local DetailData = require("bookorbit_detail_data")
+local DetailData = require("bookorbit_edge.bookorbit_detail_data")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -235,10 +235,10 @@ local rows_out = {
     { id = "series", "n1" }, { id = "shelf", "c1", "c2" }, { id = "pager", "prev", "next" },
     { id = "sheet-head", "close" }, { id = "sheet-stars", "1", "2" }, { id = "menu-1", "read" },
 }
-package.loaded["bookorbit_detail_view"] = {
+package.loaded["bookorbit_edge.bookorbit_detail_view"] = {
     build = function() return {}, rows_out, {} end,
 }
-local CatalogDetail = require("bookorbit_catalog_detail")
+local CatalogDetail = require("bookorbit_edge.bookorbit_catalog_detail")
 local function layoutFor(sheet)
     local catalog = setmetatable({
         current_context = { detail = { id = 1 }, detail_sheet = sheet },
@@ -266,8 +266,8 @@ assertEqual(sheet[1].id, "sheet-head", "starting at its close button")
 
 package.loaded["datetime"] = { secondsToHour = function() return "12:00" end }
 package.loaded["libs/libkoreader-lfs"] = {}
-package.loaded["bookorbit_board_data"] = {}
-package.loaded["bookorbit_stats_reader"] = {}
+package.loaded["bookorbit_edge.bookorbit_board_data"] = {}
+package.loaded["bookorbit_edge.bookorbit_stats_reader"] = {}
 G_reader_settings = { isTrue = function() return false end }
 local narrated_epub = { id = 1, role = "primary", format = "epub", sourceMediaOverlayAvailable = true, sizeBytes = 2048 }
 local plain_epub = { id = 2, role = "content", format = "epub", sourceMediaOverlayAvailable = false, sizeBytes = 1024 }

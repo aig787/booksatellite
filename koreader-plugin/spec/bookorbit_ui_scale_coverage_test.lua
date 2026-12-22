@@ -12,7 +12,7 @@ local function assertAbsent(source, pattern, label)
 end
 
 for _, name in ipairs({ "bookorbit_catalog.lua", "bookorbit_catalog_widgets.lua" }) do
-    local source = read("koreader-plugin/bookorbit.koplugin/" .. name)
+    local source = read("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/" .. name)
     assertAbsent(source, "Screen:scaleBySize", name)
     assertAbsent(source, "Size.padding", name)
     assertAbsent(source, "Size.span", name)
@@ -22,7 +22,7 @@ for _, name in ipairs({ "bookorbit_catalog.lua", "bookorbit_catalog_widgets.lua"
     assertAbsent(source, "Font:getFace", name)
 end
 
-local settings = read("koreader-plugin/bookorbit.koplugin/bookorbit_settings_page.lua")
+local settings = read("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_settings_page.lua")
 if not settings:find("catalog:interfaceScaleChanged()", 1, true) then
     error("changing interface size does not rebuild catalog density")
 end

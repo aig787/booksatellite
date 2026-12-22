@@ -1,4 +1,4 @@
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
 local BLACK = { grey = 0 }
 package.loaded["ffi/blitbuffer"] = {
@@ -24,9 +24,9 @@ package.loaded["ui/renderimage"] = {
     end,
 }
 
-local Colour = require("bookorbit_board_colour")
-local Layout = require("bookorbit_board_layout")
-local Store = require("bookorbit_board_store")
+local Colour = require("bookorbit_edge.bookorbit_board_colour")
+local Layout = require("bookorbit_edge.bookorbit_board_layout")
+local Store = require("bookorbit_edge.bookorbit_board_store")
 
 local function hex(c) return string.format("#%02x%02x%02x", c.r, c.g, c.b) end
 local function rgb(s) return tonumber(s:sub(2, 3), 16), tonumber(s:sub(4, 5), 16), tonumber(s:sub(6, 7), 16) end

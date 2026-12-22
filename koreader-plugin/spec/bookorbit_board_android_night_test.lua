@@ -1,4 +1,4 @@
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
 local widget = {}
 function widget:extend(options)
@@ -31,8 +31,8 @@ package.loaded["ffi/blitbuffer"] = {
 }
 package.loaded["ui/bidi"] = {}
 package.loaded["ui/renderimage"] = {}
-package.loaded["bookorbit_board_icons"] = {}
-package.loaded["bookorbit_board_metrics"] = {
+package.loaded["bookorbit_edge.bookorbit_board_icons"] = {}
+package.loaded["bookorbit_edge.bookorbit_board_metrics"] = {
     INK = {
         black = grey(0), white = grey(255), ga = grey(160), gc = grey(192),
     },
@@ -45,7 +45,7 @@ package.loaded["device"] = {
     isAndroid = function() return android end,
 }
 
-local BoardUI = require("bookorbit_board_ui")
+local BoardUI = require("bookorbit_edge.bookorbit_board_ui")
 
 local view_calls = {}
 local view = {

@@ -29,7 +29,7 @@ package.loaded["device"] = { hasFrontlight = function() return false end }
 local connected = false
 local NetworkMgr = { isConnected = function() return connected end }
 package.loaded["ui/network/manager"] = NetworkMgr
-package.loaded["bookorbit_stats_reader"] = {
+package.loaded["bookorbit_edge.bookorbit_stats_reader"] = {
     getDailySeconds = function() return {} end,
     getBookPace = function() return nil end,
     getHourMinutes = function() return nil end,
@@ -40,9 +40,9 @@ package.loaded["datastorage"] = { getSettingsDir = function() return "/nonexiste
 package.loaded["libs/libkoreader-lfs"] = { attributes = function() return nil end }
 G_reader_settings = { isTrue = function() return false end }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local OnDeviceOffline = require("bookorbit_on_device_offline")
+local OnDeviceOffline = require("bookorbit_edge.bookorbit_on_device_offline")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -107,16 +107,16 @@ assertEqual(body.total, 0, "no books is an empty list, not an error")
 assertEqual(#body.items, 0, "with no items")
 
 -- --------------------------------------------------------- catalog wiring
-for _, name in ipairs({ "ui/widget/infomessage", "ui/uimanager", "logger", "bookorbit_board_metrics",
-    "bookorbit_list_pages", "bookorbit_list_view" }) do
+for _, name in ipairs({ "ui/widget/infomessage", "ui/uimanager", "logger", "bookorbit_edge.bookorbit_board_metrics",
+    "bookorbit_edge.bookorbit_list_pages", "bookorbit_edge.bookorbit_list_view" }) do
     package.loaded[name] = package.loaded[name] or {}
 end
 package.loaded["logger"].warn = function() end
 local capabilities = { catalogListsV2 = true }
-package.loaded["bookorbit_capabilities"] = { cached = function() return capabilities end }
+package.loaded["bookorbit_edge.bookorbit_capabilities"] = { cached = function() return capabilities end }
 local saved_books = {}
 local asked_account, asked_ids
-package.loaded["bookorbit_list_cache"] = {
+package.loaded["bookorbit_edge.bookorbit_list_cache"] = {
     books = function(account, want)
         asked_account, asked_ids = account, want
         return saved_books
@@ -130,7 +130,7 @@ package.loaded["docsettings"] = {
     end,
 }
 
-local Lists = require("bookorbit_catalog_lists")
+local Lists = require("bookorbit_edge.bookorbit_catalog_lists")
 local paths = { [1] = "/b/Dune.epub", [2] = "/b/Emma Woodhouse - Emma.epub", [3] = "/b/Ulysses.epub" }
 local capacity_opts
 local catalog = setmetatable({ client = { server_url = "https://books.example", username = "reader" } }, { __index = Lists })
@@ -172,7 +172,7 @@ assertEqual(reloaded.opts.connect, nil, "a plain reload does not")
 -- catalog, which cannot be loaded whole outside KOReader.
 local source
 do
-    local file = assert(io.open("koreader-plugin/bookorbit.koplugin/bookorbit_catalog.lua", "rb"))
+    local file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_catalog.lua", "rb"))
     source = file:read("*a")
     file:close()
 end

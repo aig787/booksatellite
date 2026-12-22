@@ -43,7 +43,7 @@ local pace = nil
 local habit_reads = 0
 local hour_minutes = nil
 local session_records = nil
-package.loaded["bookorbit_stats_reader"] = {
+package.loaded["bookorbit_edge.bookorbit_stats_reader"] = {
     getDailySeconds = function() return daily_seconds end,
     getBookPace = function() return pace end,
     getHourMinutes = function() habit_reads = habit_reads + 1; return hour_minutes end,
@@ -55,9 +55,9 @@ package.loaded["libs/libkoreader-lfs"] = { attributes = function() return nil en
 
 G_reader_settings = { isTrue = function() return false end }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local BoardData = require("bookorbit_board_data")
+local BoardData = require("bookorbit_edge.bookorbit_board_data")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

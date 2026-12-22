@@ -26,10 +26,10 @@ package.loaded["util"] = {
 }
 package.loaded["libs/libkoreader-lfs"] = { attributes = function() return nil end }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local BookOrbitAnnotations = require("bookorbit_annotations")
-local BookOrbitSidecar = require("bookorbit_sidecar")
+local BookOrbitAnnotations = require("bookorbit_edge.bookorbit_annotations")
+local BookOrbitSidecar = require("bookorbit_edge.bookorbit_sidecar")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

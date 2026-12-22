@@ -1,4 +1,4 @@
-local file = assert(io.open("koreader-plugin/bookorbit.koplugin/bookorbit_catalog.lua"))
+local file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_catalog.lua"))
 local source = file:read("*a")
 file:close()
 

@@ -3,18 +3,18 @@
 -- book open, close, suspend or network event. The plugin now schedules a drain
 -- for when the earliest backoff runs out.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
 local scheduled = {}
 local unscheduled = {}
 for _, name in ipairs({ "device", "dispatcher", "ui/widget/infomessage", "ui/network/manager",
     "ui/widget/notification", "pluginshare", "ui/trapper", "logger",
-    "libs/libkoreader-lfs", "ffi/sha2", "ffi/util", "bookorbit_annotations",
-    "bookorbit_bookmarks", "bookorbit_api", "bookorbit_book_sync", "bookorbit_catalog",
-    "bookorbit_highlight_summary", "bookorbit_lifecycle_outbox", "bookorbit_open_annotation_scheduler",
-    "bookorbit_state", "bookorbit_state_manager", "bookorbit_stats_reader",
-    "bookorbit_sync_coordinator", "bookorbit_sync_job_runner", "bookorbit_menu_pin", "bookorbit_sweep",
-    "bookorbit_sidecar" }) do
+    "libs/libkoreader-lfs", "ffi/sha2", "ffi/util", "bookorbit_edge.bookorbit_annotations",
+    "bookorbit_edge.bookorbit_bookmarks", "bookorbit_edge.bookorbit_api", "bookorbit_edge.bookorbit_book_sync", "bookorbit_edge.bookorbit_catalog",
+    "bookorbit_edge.bookorbit_highlight_summary", "bookorbit_edge.bookorbit_lifecycle_outbox", "bookorbit_edge.bookorbit_open_annotation_scheduler",
+    "bookorbit_edge.bookorbit_state", "bookorbit_edge.bookorbit_state_manager", "bookorbit_edge.bookorbit_stats_reader",
+    "bookorbit_edge.bookorbit_sync_coordinator", "bookorbit_edge.bookorbit_sync_job_runner", "bookorbit_edge.bookorbit_menu_pin", "bookorbit_edge.bookorbit_sweep",
+    "bookorbit_edge.bookorbit_sidecar" }) do
     package.loaded[name] = {}
 end
 package.loaded["ui/uimanager"] = {
@@ -23,12 +23,12 @@ package.loaded["ui/uimanager"] = {
 }
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ui/widget/container/widgetcontainer"] = { extend = function(_, value) return value end }
-for _, name in ipairs({ "bookorbit_main_menu", "bookorbit_progress_sync", "bookorbit_updater", "bookorbit_activity" }) do
+for _, name in ipairs({ "bookorbit_edge.bookorbit_main_menu", "bookorbit_edge.bookorbit_progress_sync", "bookorbit_edge.bookorbit_updater", "bookorbit_edge.bookorbit_activity" }) do
     package.loaded[name] = { install = function() end }
 end
 G_reader_settings = { flush = function() end }
 
-local Plugin = dofile("koreader-plugin/bookorbit.koplugin/main.lua")
+local Plugin = dofile("koreader-plugin/bookorbit-edge.koplugin/main.lua")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

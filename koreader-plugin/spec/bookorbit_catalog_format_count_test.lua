@@ -8,9 +8,9 @@ package.loaded["util"] = {
 package.loaded["ffi/util"] = { template = function(value) return value end }
 package.loaded["gettext"] = function(text) return text end
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local CatalogUtil = require("bookorbit_catalog_util")
+local CatalogUtil = require("bookorbit_edge.bookorbit_catalog_util")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

@@ -24,16 +24,16 @@ package.loaded["ui/uimanager"] = {
     end,
 }
 -- Messages are BookOrbit's pills; record them like any other shown widget.
-package.loaded["bookorbit_toast"] = {
+package.loaded["bookorbit_edge.bookorbit_toast"] = {
     show = function(text) table.insert(shown, { text = text }) end,
     error = function(text) table.insert(shown, { text = text }) end,
 }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local CatalogDashboard = require("bookorbit_catalog_dashboard")
-local Capabilities = require("bookorbit_capabilities")
-local DashboardSections = require("bookorbit_dashboard_sections")
+local CatalogDashboard = require("bookorbit_edge.bookorbit_catalog_dashboard")
+local Capabilities = require("bookorbit_edge.bookorbit_capabilities")
+local DashboardSections = require("bookorbit_edge.bookorbit_dashboard_sections")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

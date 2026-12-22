@@ -25,9 +25,9 @@ package.loaded["util"] = {
         return tostring(value or ""):match("^%s*(.-)%s*$")
     end,
 }
-package.loaded["bookorbit_api"] = {}
-package.loaded["bookorbit_highlight_diagnostics"] = {}
-package.loaded["bookorbit_sweep"] = {}
+package.loaded["bookorbit_edge.bookorbit_api"] = {}
+package.loaded["bookorbit_edge.bookorbit_highlight_diagnostics"] = {}
+package.loaded["bookorbit_edge.bookorbit_sweep"] = {}
 
 local waits = 0
 local function waitForConnection()
@@ -44,9 +44,9 @@ local NetworkMgr = {
 }
 package.loaded["ui/network/manager"] = NetworkMgr
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local MainMenu = require("bookorbit_main_menu")
+local MainMenu = require("bookorbit_edge.bookorbit_main_menu")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -63,7 +63,7 @@ end
 
 -- The entry points live in main.lua, which cannot be loaded whole outside
 -- KOReader, so each one is lifted out and run against stubs.
-local main = read("koreader-plugin/bookorbit.koplugin/main.lua")
+local main = read("koreader-plugin/bookorbit-edge.koplugin/main.lua")
 local prompted_login = 0
 local env = {
     BookOrbit = {},
@@ -72,7 +72,7 @@ local env = {
         prompted_login = prompted_login + 1
     end,
 }
-for _, name in ipairs({ "isLoggedIn", "browseCatalog", "onBookOrbitOpenDashboard", "maybeAutoOpenCatalog" }) do
+for _, name in ipairs({ "isLoggedIn", "browseCatalog", "onBookOrbitEdgeOpenDashboard", "maybeAutoOpenCatalog" }) do
     local source = assert(main:match("\n(function BookOrbit:" .. name .. "%(.-\nend)\n"), name .. " is defined in main.lua")
     local chunk = assert(loadstring(source, name))
     setfenv(chunk, env)
@@ -98,7 +98,7 @@ end
 local function openDashboardMenuItem()
     local menu_items = {}
     plugin:addToMainMenu(menu_items)
-    for _, item in ipairs(menu_items.bookorbit.sub_item_table) do
+    for _, item in ipairs(menu_items.bookorbit_edge.sub_item_table) do
         if item.id == "open_dashboard" then return item end
     end
     error("the BookOrbit menu has an Open BookOrbit item")
@@ -112,7 +112,7 @@ assertEqual(waits, 0, "the menu does not wait for a connection before opening")
 
 -- The gesture and dispatcher action.
 opened = {}
-plugin:onBookOrbitOpenDashboard()
+plugin:onBookOrbitEdgeOpenDashboard()
 assertEqual(#opened, 1, "the dispatcher action opens the dashboard while offline")
 assertEqual(opened[1], false, "the dispatcher action is an explicit open")
 assertEqual(waits, 0, "the dispatcher action does not wait for a connection")

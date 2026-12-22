@@ -4,7 +4,7 @@
 -- it), and weekday and month names come from KOReader's translations or
 -- bookorbit_dates rather than from os.date, which always answers in English.
 
-local DIR = "koreader-plugin/bookorbit.koplugin"
+local DIR = "koreader-plugin/bookorbit-edge.koplugin"
 
 local function luaFiles()
     local files = {}
@@ -35,7 +35,7 @@ for _i, path in ipairs(luaFiles()) do
         number = number + 1
         local code = line:gsub("%-%-.*$", "")
         if code:find('require%("gettext"%)') and name ~= "bookorbit_gettext.lua" then
-            problem(path, number, 'translate with require("bookorbit_gettext")', line)
+            problem(path, number, 'translate with require("bookorbit_edge.bookorbit_gettext")', line)
         end
         if code:find('_%(%s*"1 ') or code:find("==%s*1%s+and%s+T%(") or code:find("[%.:]plural%(") then
             problem(path, number, "count with _.ngettext, not an English-only singular", line)

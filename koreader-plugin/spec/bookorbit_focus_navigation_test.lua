@@ -14,13 +14,13 @@ package.loaded["ui/event"] = {
 }
 
 local focus_navigation = true
-package.loaded["bookorbit_catalog_widgets"] = {
+package.loaded["bookorbit_edge.bookorbit_catalog_widgets"] = {
     focusNavigation = function() return focus_navigation end,
 }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local CatalogFocus = require("bookorbit_catalog_focus")
+local CatalogFocus = require("bookorbit_edge.bookorbit_catalog_focus")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

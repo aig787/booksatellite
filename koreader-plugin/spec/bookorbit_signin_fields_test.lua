@@ -2,7 +2,7 @@
 -- on to the next empty field, the password signs in, and a rejected login
 -- says so on the page.
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ffi/util"] = { template = function(text, ...) return (text:gsub("%%1", tostring((...)))) end }
 package.loaded["ffi/sha2"] = { md5 = function(text) return "md5:" .. text end }
@@ -10,12 +10,12 @@ package.loaded["util"] = { trim = function(text) return (text:gsub("^%s+", ""):g
 package.loaded["device"] = { setIgnoreInput = function() end }
 package.loaded["ui/network/manager"] = { runWhenConnected = function(_self, fn) fn() end }
 package.loaded["ui/uimanager"] = { show = function() end, tickAfterNext = function(_self, fn) fn() end }
-for _, name in ipairs({ "bookorbit_board_metrics", "bookorbit_board_ui", "bookorbit_dialog_ui", "bookorbit_menu_ui" }) do
+for _, name in ipairs({ "bookorbit_edge.bookorbit_board_metrics", "bookorbit_edge.bookorbit_board_ui", "bookorbit_edge.bookorbit_dialog_ui", "bookorbit_edge.bookorbit_menu_ui" }) do
     package.loaded[name] = {}
 end
 
 local auth_result = { nil, 401 }
-package.loaded["bookorbit_api"] = {
+package.loaded["bookorbit_edge.bookorbit_api"] = {
     normalizeServerUrl = function(value)
         if type(value) ~= "string" or not value:match("^https?://[%w.-]+%.%a+") then return nil end
         return (value:gsub("/+$", "")) .. "/api/v1"
@@ -24,7 +24,7 @@ package.loaded["bookorbit_api"] = {
         return { auth = function() return auth_result[1], auth_result[2] end, opts = opts }
     end,
 }
-package.loaded["bookorbit_menu_page"] = {
+package.loaded["bookorbit_edge.bookorbit_menu_page"] = {
     new = function(_self, o)
         o.refreshes = 0
         function o:refresh() self.refreshes = self.refreshes + 1 end
@@ -33,10 +33,10 @@ package.loaded["bookorbit_menu_page"] = {
     end,
 }
 local entries = {}
-package.loaded["bookorbit_text_entry"] = { open = function(opts) table.insert(entries, opts) end }
-package.loaded["bookorbit_toast"] = { loading = function() return { close = function() end } end }
+package.loaded["bookorbit_edge.bookorbit_text_entry"] = { open = function(opts) table.insert(entries, opts) end }
+package.loaded["bookorbit_edge.bookorbit_toast"] = { loading = function() return { close = function() end } end }
 
-local SignIn = require("bookorbit_signin_page")
+local SignIn = require("bookorbit_edge.bookorbit_signin_page")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then error(string.format("%s: expected %s, got %s", label, tostring(expected), tostring(actual))) end

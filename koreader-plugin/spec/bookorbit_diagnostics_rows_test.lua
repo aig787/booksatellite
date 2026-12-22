@@ -24,16 +24,16 @@ package.loaded["util"] = {
         return tostring(value or ""):match("^%s*(.-)%s*$")
     end,
 }
-package.loaded["bookorbit_api"] = {}
-package.loaded["bookorbit_sweep"] = {
+package.loaded["bookorbit_edge.bookorbit_api"] = {}
+package.loaded["bookorbit_edge.bookorbit_sweep"] = {
     syncStatus = function()
         return { lastSweepAt = 0, matched = 0, unmatched = 0 }
     end,
 }
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local MainMenu = require("bookorbit_main_menu")
+local MainMenu = require("bookorbit_edge.bookorbit_main_menu")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

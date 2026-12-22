@@ -3,13 +3,13 @@
 -- lower priority, drops work for a cancelled generation, and runs its cache
 -- maintenance once per version and only after a write.
 
-package.path = "koreader-plugin/spec/?.lua;koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/spec/?.lua;koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
 local FakeScheduler = require("helpers/fake_scheduler")
 local scheduler = FakeScheduler.new()
 
 local files = {}
-local directories = { ["/data/cache/bookorbit"] = true }
+local directories = { ["/data/cache/bookorbit-edge"] = true }
 local attribute_calls = 0
 local dir_listings = 0
 
@@ -79,7 +79,7 @@ package.loaded["util"] = {
         return true
     end,
 }
-package.loaded["bookorbit_catalog_util"] = {
+package.loaded["bookorbit_edge.bookorbit_catalog_util"] = {
     THUMBNAIL_BATCH_SIZE = 3,
     cloneParams = function(params)
         local copy = {}
@@ -96,7 +96,7 @@ os.remove = function(path)
     return true
 end
 
-local CatalogThumbnails = require("bookorbit_catalog_thumbnails")
+local CatalogThumbnails = require("bookorbit_edge.bookorbit_catalog_thumbnails")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -140,7 +140,7 @@ end
 Catalog:initThumbnailCache()
 
 -- The cache directory is created once at init, not per rendered item.
-assertEqual(directories["/data/cache/bookorbit"], true, "cache directory prepared at init")
+assertEqual(directories["/data/cache/bookorbit-edge"], true, "cache directory prepared at init")
 
 -- Path, existence and display state are memoized per book id and cover token.
 local one = book(1)
@@ -185,12 +185,12 @@ assertEqual(Catalog.rebuilds, 2, "a five-cover page costs two rebuilds")
 attribute_calls = 0
 local ready_path, ready_state = Catalog:thumbnailDisplay(book(1))
 assertEqual(ready_state, "ready", "downloaded cover is ready")
-assertEqual(ready_path, "/data/cache/bookorbit/1_20260101000000.jpg", "cover path is version scoped")
+assertEqual(ready_path, "/data/cache/bookorbit-edge/1_20260101000000.jpg", "cover path is version scoped")
 assertEqual(attribute_calls, 0, "download result updates the memo in place")
 
 -- Covers download into a scoped temporary file, never straight to the cache.
 for _, download in ipairs(downloads) do
-    assert(download.temp:find("/data/cache/bookorbit/tmp/", 1, true) == 1,
+    assert(download.temp:find("/data/cache/bookorbit-edge/tmp/", 1, true) == 1,
         "cover downloads into the cache temporary directory")
     assert(download.temp ~= download.path, "cover never downloads onto its published path")
 end
@@ -265,13 +265,13 @@ scheduler:drain()
 assertEqual(#downloads, 1, "an interrupted cover is retried later")
 
 -- Legacy cleanup runs once and records its version.
-files["/data/cache/bookorbit/7.jpg"] = { mtime = 10 }
-files["/data/cache/bookorbit/7_2026.jpg"] = { mtime = 10 }
+files["/data/cache/bookorbit-edge/7.jpg"] = { mtime = 10 }
+files["/data/cache/bookorbit-edge/7_2026.jpg"] = { mtime = 10 }
 dir_listings = 0
 Catalog:cleanLegacyThumbnails()
 assertEqual(dir_listings, 1, "legacy cleanup walks the cache once")
-assertEqual(files["/data/cache/bookorbit/7.jpg"], nil, "legacy filename removed")
-assertEqual(files["/data/cache/bookorbit/7_2026.jpg"] ~= nil, true, "versioned filename kept")
+assertEqual(files["/data/cache/bookorbit-edge/7.jpg"], nil, "legacy filename removed")
+assertEqual(files["/data/cache/bookorbit-edge/7_2026.jpg"] ~= nil, true, "versioned filename kept")
 assertEqual(Catalog.settings.catalog_thumbnail_cleanup_version, 1, "cleanup version recorded")
 
 dir_listings = 0
@@ -296,7 +296,7 @@ assertEqual(dir_listings, 1, "further writes in the same session do not re-prune
 -- Large maintenance work is split across callbacks and converges on the cap.
 files = {}
 for index = 1, 650 do
-    files[string.format("/data/cache/bookorbit/%d_20260101000000.jpg", index)] = { mtime = index }
+    files[string.format("/data/cache/bookorbit-edge/%d_20260101000000.jpg", index)] = { mtime = index }
 end
 Catalog.thumbnail_cache_pruned = false
 Catalog.thumbnail_cache_written = true

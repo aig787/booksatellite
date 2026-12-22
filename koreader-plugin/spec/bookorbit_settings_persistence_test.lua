@@ -1,4 +1,4 @@
-local file = assert(io.open("koreader-plugin/bookorbit.koplugin/bookorbit_settings_page.lua"))
+local file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_settings_page.lua"))
 local source = file:read("*a")
 file:close()
 local block = assert(source:match("(local function onAction.-)\nlocal function onBack"))
@@ -49,7 +49,7 @@ assert(saved_preference == true and detail_refreshes == 1, "Downloads settings p
 page.catalog = nil
 action(page, { kind = "flag", key = "catalog_prefer_plain_epubs" })
 assert(saved_preference == false, "Downloads settings can change the preference without an open catalog")
-file = assert(io.open("koreader-plugin/bookorbit.koplugin/main.lua"))
+file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/main.lua"))
 source = file:read("*a")
 file:close()
 block = assert(source:match("(function BookOrbit:onBookOrbitToggleAutoSync.-)\nfunction BookOrbit:registerEvents"))

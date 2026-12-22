@@ -74,12 +74,12 @@ package.loaded["ui/uimanager"] = {
 }
 package.loaded["ui/widget/verticalgroup"] = widgetClass()
 package.loaded["ui/widget/verticalspan"] = widgetClass()
-package.loaded["bookorbit_stats_reader"] = {}
-package.loaded["bookorbit_catalog_widgets"] = {}
+package.loaded["bookorbit_edge.bookorbit_stats_reader"] = {}
+package.loaded["bookorbit_edge.bookorbit_catalog_widgets"] = {}
 
-package.path = "koreader-plugin/bookorbit.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
 
-local CatalogDashboard = require("bookorbit_catalog_dashboard")
+local CatalogDashboard = require("bookorbit_edge.bookorbit_catalog_dashboard")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -252,7 +252,7 @@ connected = true
 -- switches to the cached dashboard at once instead of waiting on a connection.
 -- bookorbit_catalog.lua cannot be loaded outside KOReader, so the method is
 -- lifted out and run against the real dashboard methods.
-local catalog_source = assert(io.open("koreader-plugin/bookorbit.koplugin/bookorbit_catalog.lua", "rb"))
+local catalog_source = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_catalog.lua", "rb"))
 local go_dashboard_source = assert(catalog_source:read("*a"):match("\n(function BookOrbitCatalog:goDashboard%(.-\nend)\n"),
     "goDashboard is defined in bookorbit_catalog.lua")
 catalog_source:close()

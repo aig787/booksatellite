@@ -5,7 +5,7 @@ local function read(path)
     return source
 end
 
-local source = read("koreader-plugin/bookorbit.koplugin/bookorbit_catalog.lua")
+local source = read("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_catalog.lua")
 local catalog = { settings = {}, on_device = {}, on_device_files = {} }
 local modes, checks = {}, 0
 local env = setmetatable({
@@ -46,7 +46,7 @@ assert(catalog:onDeviceFilePath({ id = 10 }) == path)
 catalog.settings.catalog_dashboard_tap_resumes = false
 assert(catalog:dashboardResumePath({ id = 1 }) == nil)
 
-package.loaded["bookorbit_delivery"] = { key = function() return "account" end }
+package.loaded["bookorbit_edge.bookorbit_delivery"] = { key = function() return "account" end }
 catalog.settings.catalog_downloaded_variants = { ["account|10|original"] = { path = path, selection = "current" } }
 local file = { id = 10, selection = "current", downloadVariant = "original" }
 assert(catalog:onDeviceFilePath(file) == path)
@@ -69,7 +69,7 @@ catalog.settings.catalog_downloaded_variants = { ["account|10|audioless_epub"] =
 assert(catalog:onDeviceFilePath(legacy) == nil, "a stale delivery record still wins over the matched copy")
 modes[path] = nil
 
-local detail_source = read("koreader-plugin/bookorbit.koplugin/bookorbit_catalog_detail.lua")
+local detail_source = read("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_catalog_detail.lua")
 env.CatalogDetail = catalog
 local detail_chunk = assert(loadstring(assert(detail_source:match("(function CatalogDetail:detailReadPath.-)\nfunction CatalogDetail:detailCache"))))
 setfenv(detail_chunk, env)
