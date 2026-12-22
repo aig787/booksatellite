@@ -35,14 +35,20 @@ If a recent release has yet to appear, use **Settings → Refresh catalog** in S
 
 ### ZenPM custom source
 
-Open **ZenPM → Sources → Add Source** and enter `https://aig787.github.io/booksatellite/`. Find **BookSatellite** in that source, install it, and restart KOReader.
+Open **ZenPM → Sources → Add Source** and enter the following URL.
+
+```text
+https://aig787.github.io/booksatellite/
+```
+
+ZenPM may require the trailing slash (`/`). If you see “Could not detect repo format”, try copying the URL exactly as shown.
+
+Find **BookSatellite** in that source, install it, and restart KOReader.
 
 ### Manual installation
 
 1. Extract `booksatellite.koplugin/` from the [latest release ZIP](https://github.com/aig787/booksatellite/releases/latest/download/booksatellite.koplugin.zip), or copy it from `koreader-plugin/` in this repository.
 2. Place the folder in `koreader/plugins/` on your device and restart KOReader.
-
-If you installed a development build of **BookSatellite** marked 2.6.1, replace its plugin folder manually once. Its updater treats 1.0.0 as older. Leave your KOReader settings and the official `bookorbit.koplugin/` folder in place.
 
 ### Set up and update
 

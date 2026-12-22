@@ -83,8 +83,10 @@ def write_source(pages, repository, base_url, output):
         '<!doctype html><html lang="en"><meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{PACKAGE_NAME} for ZenPM</title><h1>{PACKAGE_NAME} for ZenPM</h1>\n"
-        "<p>In ZenPM, open <strong>Sources → Add Source</strong> and enter:</p>\n"
+        "<p>In ZenPM, open <strong>Sources → Add Source</strong> and enter the following URL.</p>\n"
         f"<p><code>{escape(base_url)}</code></p>\n"
+        "<p>ZenPM may require the trailing slash (<code>/</code>). "
+        "If you see “Could not detect repo format”, try copying the URL exactly as shown.</p>\n"
         f"{status}</html>\n",
         encoding="utf-8",
     )
