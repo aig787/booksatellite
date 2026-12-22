@@ -18,6 +18,14 @@ Only books BookOrbit already knows about are synced, matched by the same partial
 
 BookSatellite and the official plugin can both be enabled. Their logins, settings, download folders, caches, and queues are separate. Both still use KOReader's reading position, annotations, and statistics for the same local book. If you use different servers and want to keep their reading data separate, use separate copies of the book or enable auto-sync for only one of them.
 
+## Shared icon
+
+On startup, BookSatellite copies its menu icon to `icons/booksatellite.svg` in KOReader’s data directory if neither `booksatellite.svg` nor `booksatellite.png` exists there. Other plugins can use `icon = "booksatellite"` even when you hide BookSatellite’s menu tab. Restart KOReader if it hasn’t picked up the new icon directory yet.
+
+In ZenOS, go to **Zen Settings → Interface → Navbar → Tabs → Add → Action**, choose **BookSatellite: open**, then select `booksatellite` under **Icon**.
+
+Deleting an active plugin through KOReader removes the shared copy only if BookSatellite created it and its contents are unchanged. Disabling alone keeps it. ZenPM runs cleanup when you choose **Remove plugin settings**, which also clears your BookSatellite preferences, login, and any pending import. If you remove the plugin manually or skip cleanup, you can delete `icons/booksatellite.svg` yourself.
+
 ## Import an existing BookOrbit setup
 
 Choose **Import from BookOrbit** on the sign-in page or under **Settings → Account** in BookSatellite. Confirm with **Import and restart**. BookSatellite copies the saved BookOrbit preferences, sign-in, and sync state for that account from this reader.
