@@ -42,6 +42,17 @@ The plugin extends KOReader's live menu order to keep its Tools entry below Cali
 
 Settings > About & updates shows the installed version. Update BookSatellite from its GitHub repository or the plugin store that installed it. Sync status shows recent sync activity and includes Technical details for bug reports.
 
+## Synced collections
+
+Open **Settings → Sync → Synced collections** and select the BookOrbit collections and SmartScopes you want on this device. Each becomes a native KOReader collection. If the name is already taken, BookSatellite appends ` (BookOrbit)`. Renaming a collection in BookOrbit updates its name in KOReader.
+
+Selecting a collection starts a sync when connected. With **Auto-sync** on, BookSatellite checks again at startup, on Wi-Fi connection, when you open a book or resume reading, and after a closed book's changes upload. Nearby checks are combined. With Auto-sync off, use **Sync now** in the BookSatellite menu. Syncing just the open book leaves collections alone.
+
+- BookOrbit controls membership. Edits made inside a synced KOReader collection are replaced on the next sync. A book in several selected collections needs only one local copy. Downloads use the existing bulk download preferences.
+- **To keep a book permanently, add it to Favorites or another local KOReader collection.** When it leaves its last synced collection, BookSatellite removes the file if no other collection contains it. This includes books you downloaded manually before syncing. Reading data stays on the device.
+- Turning a selection off lets you keep the collection and books locally or remove the collection and its exclusive books. Neither choice changes BookOrbit.
+- An unavailable collection or incomplete listing postpones removals. If a collection was deleted on the server, turn it off under **Unavailable**. Open books and books with queued reading changes wait for a later sync.
+
 ## How syncing works
 
 - With auto sync on: progress pulls on open (with conflict prompts), pushes every N page turns (debounced, skipped offline), and the whole book state (progress, highlights, status, rating, reading time) uploads from live memory on close and suspend.

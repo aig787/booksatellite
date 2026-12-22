@@ -29,6 +29,7 @@ local SUCCESS_TEXT = {
 }
 
 local ERROR_TEXT = {
+    collections = function() return _("Collection sync failed") end,
     sweep = function() return _("Library sync failed") end,
     book_sync = function() return _("Book sync failed") end,
     progress_push = function() return _("Could not send progress") end,
@@ -41,6 +42,9 @@ local ERROR_TEXT = {
 }
 
 local ERROR_LABELS = {
+    collection_sync = function() return _("Could not sync collections") end,
+    missing_collection = function() return _("A selected collection is unavailable") end,
+    download_failed = function() return _("Some books could not be downloaded") end,
     auth = function() return _("login failed") end,
     network = function() return _("server not reachable") end,
     server = function() return _("server request failed") end,
