@@ -1071,7 +1071,18 @@ print("bulk update if changed: ok")
 -- One end-to-end collection scenario, sharing the real bulk engine and its
 -- filesystem/transport fixture. Only KOReader's native storage is simulated.
 resetRun()
-Catalog.onDeviceFilePath = function(self, file) return self.on_device_files[file.id] end
+-- Use the controller's real delivery lookup without loading its widgets.
+-- A file-id-only stub misses changes to the server's selection token.
+do
+    local source = assert(io.open("koreader-plugin/booksatellite.koplugin/booksatellite/bookorbit_catalog.lua"))
+    local lookup = source:read("*a"):match("function BookOrbitCatalog:onDeviceFilePath.-\nend")
+    source:close()
+    local chunk = assert(loadstring(assert(lookup)))
+    setfenv(chunk, setmetatable({
+        BookOrbitCatalog = Catalog, lfs = require("libs/libkoreader-lfs"),
+    }, { __index = _G }))
+    chunk()
+end
 local Collections = require("booksatellite.bookorbit_collections")
 local state = package.loaded["booksatellite.bookorbit_state_manager"]
 local native = { coll = { Trips = {}, favorites = {} }, coll_settings = { Trips = {}, favorites = {} } }
@@ -1213,5 +1224,49 @@ assert(not Collections.progress(plugin) and native.coll.Travel["/downloads/Books
 Collections.select(plugin, "collections:7", nil, "remove")
 assert(sync())
 assert(not native.coll.Travel and not files["/downloads/Books/Book4.epub"] and files[a] and files[b])
+
+-- A series edit can change both the destination and delivery revision
+-- without changing the book, file, or edition.
+Capabilities.remember(client, { capabilities = { "catalogBulkManifest", "readAloudDeliveryVariants" } })
+local delivery = require("booksatellite.bookorbit_delivery")
+delivery.set(plugin.settings, client, "original")
+local series_book = manifestBook(6, "digest6")
+local edition = series_book.files[1]
+edition.selection, edition.downloadVariant, edition.sourceMediaOverlayAvailable = "v1", "original", true
+edition.devicePath = "Old Series/Book6.epub"
+local original = "/downloads/" .. edition.devicePath
+function client:catalogManifest(params)
+    assert(params.variant == edition.downloadVariant)
+    return { items = { series_book }, hasNext = false, manifestVersion = edition.selection }
+end
+Collections.select(plugin, "collections:7", name)
+assert(sync() and files[original] and native.coll.Travel[original])
+native.coll.favorites[original] = true
+local before_rename = #transfers
+edition.devicePath, edition.selection = "New Series/Book6.epub", "v2"
+local renamed = "/downloads/" .. edition.devicePath
+assert(sync() and #transfers == before_rename and not files[renamed], "a series rename must not duplicate a book")
+edition.fileHash, edition.selection = "revised6", "v3"
+assert(sync() and #transfers == before_rename and hashes[original] == "digest6", "skip keeps even an older revision")
+assert(native.coll.Travel[original] and native.coll.favorites[original])
+
+plugin.settings.catalog_bulk_existing_policy = "overwrite"
+assert(sync() and transfers[before_rename + 1] == original and hashes[original] == "revised6",
+    "overwrite replaces a changed revision at the known path")
+assert(sync() and #transfers == before_rename + 1 and not files[renamed])
+plugin.settings.catalog_bulk_existing_policy = "update"
+edition.selection = "v4"
+assert(sync() and #transfers == before_rename + 1 and native.coll.Travel[original], "update verifies the previous path")
+
+plugin.settings.catalog_bulk_existing_policy = nil
+delivery.set(plugin.settings, client, "audioless_epub")
+edition.downloadVariant, edition.selection, edition.fileHash = "audioless_epub", "v5", "text6"
+assert(sync() and files[renamed] and native.coll.Travel[renamed], "a different delivery variant still downloads")
+assert(files[original] and native.coll.favorites[original] and not native.coll.Travel[original])
+files[renamed] = nil
+edition.devicePath, edition.selection = "Latest Series/Book6.epub", "v6"
+assert(sync() and native.coll.Travel["/downloads/" .. edition.devicePath], "a missing copy uses the current destination")
+Collections.select(plugin, "collections:7", nil, "remove")
+assert(sync() and not files["/downloads/" .. edition.devicePath] and files[original], "cleanup respects favorites")
 os.remove = original_remove
 print("synced collections: ok")
