@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: booksatellite.koplugin\n"
 "Report-Msgid-Bugs-To: https://github.com/aig787/booksatellite/issues\n"
-"POT-Creation-Date: 2026-12-22 21:18+0000\n"
+"POT-Creation-Date: 2026-12-22 21:19+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4563,6 +4563,11 @@ msgid "not configured"
 msgstr ""
 
 #: booksatellite/bookorbit_main_menu.lua
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Check for update"
+msgstr ""
+
+#: booksatellite/bookorbit_main_menu.lua
 msgid "Last error"
 msgstr ""
 
@@ -4663,11 +4668,6 @@ msgstr ""
 
 #: booksatellite/bookorbit_main_menu.lua
 msgid "Recheck all book matches"
-msgstr ""
-
-#: booksatellite/bookorbit_main_menu.lua
-#: booksatellite/bookorbit_settings_page.lua
-msgid "Check for update"
 msgstr ""
 
 #: booksatellite/bookorbit_main_menu.lua
@@ -4911,7 +4911,7 @@ msgid "BookSatellite %1 is ready"
 msgstr ""
 
 #: booksatellite/bookorbit_menu_sheet.lua
-msgid "Takes a few seconds, then KOReader restarts"
+msgid "Download from GitHub, then restart KOReader."
 msgstr ""
 
 #: booksatellite/bookorbit_menu_sheet.lua
@@ -5353,7 +5353,11 @@ msgid "Version %1 is ready, you have %2"
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
-msgid "Update BookSatellite through its install source."
+msgid "Check GitHub daily when connected. You choose when to install."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Check for updates automatically"
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
@@ -5892,15 +5896,11 @@ msgid "New version"
 msgstr ""
 
 #: booksatellite/bookorbit_update_sheet.lua
-msgid "BookOrbit server"
-msgstr ""
-
-#: booksatellite/bookorbit_update_sheet.lua
 msgid "An update for this plugin"
 msgstr ""
 
 #: booksatellite/bookorbit_update_sheet.lua
-msgid "It downloads from your BookOrbit server. KOReader then restarts to use it."
+msgid "Download from GitHub, then restart KOReader to use the new version."
 msgstr ""
 
 #: booksatellite/bookorbit_update_sheet.lua
@@ -5948,15 +5948,15 @@ msgid "Something went wrong."
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
-msgid "Plugin update available: v%1 -> v%2"
+msgid "Checking for an update…"
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
-msgid "Installed plugin: v%1 (Check for update)"
+msgid "No stable BookSatellite release is available on GitHub yet."
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
-msgid "Installed plugin: v%1 (Login required)"
+msgid "The latest GitHub release has no BookSatellite ZIP."
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
@@ -5964,19 +5964,11 @@ msgid "Could not check for update: %1"
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
-msgid "Checking for an update…"
-msgstr ""
-
-#: booksatellite/bookorbit_updater.lua
-msgid "latest plugin version unavailable"
-msgstr ""
-
-#: booksatellite/bookorbit_updater.lua
-msgid "Could not determine the latest plugin version from the server."
-msgstr ""
-
-#: booksatellite/bookorbit_updater.lua
 msgid "BookSatellite is up to date, v%1"
+msgstr ""
+
+#: booksatellite/bookorbit_updater.lua
+msgid "This update is no longer available. Check for updates again."
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
@@ -5984,15 +5976,19 @@ msgid "An update is already in progress."
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
+msgid "Update failed: %1"
+msgstr ""
+
+#: booksatellite/bookorbit_updater.lua
 msgid "Cannot find where the plugin is installed."
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
-msgid "The server does not have the plugin package available."
+msgid "The BookSatellite ZIP is no longer available on GitHub."
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
-msgid "Update failed: %1"
+msgid "The download did not match the GitHub release."
 msgstr ""
 
 #: main.lua

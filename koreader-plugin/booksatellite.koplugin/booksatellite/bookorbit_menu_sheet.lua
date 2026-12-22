@@ -79,7 +79,7 @@ function MenuSheet.data(plugin, catalog)
             scopes = tonumber(counts.smartScopes),
             device = catalog and catalog.onDeviceCount and catalog:onDeviceCount() or nil,
         },
-        update = plugin.hasKnownUpdate and plugin:hasKnownUpdate() and settings.update_latest_version or nil,
+        update = plugin:availableUpdate(),
         version = plugin.PLUGIN_VERSION,
         on_home = catalog == nil or (catalog.dashboardMode and catalog:dashboardMode()),
         list = (context.kind == "books" or (context.kind == "section" and (context.section == "authors" or context.section == "series"))) and (context.title or _("This list")) or nil,
@@ -242,14 +242,14 @@ function MenuSheet.body(d, w, o)
     local banner
     if d.update then
         local bw = MenuUI.rowsIn(w)
-        local pill = MenuUI.pill(_("Update"), { h = 36, s = 14, pad_x = 16, action = { kind = "update" } })
+        local pill = MenuUI.pill(_("Update"), { h = 36, s = 14, pad_x = 16, action = { kind = "update", version = d.update } })
         local mid_w = bw - px(22) - pill:getSize().w - 2 * px(12)
         banner = MenuUI.card(w, {
             hstack({ w = bw, gap = px(12) }, {
                 icon("download", px(22), { sw = 2 }),
                 vstack({ w = mid_w }, {
                     text(T(_("BookSatellite %1 is ready"), d.update), { s = 15, b = true, w = mid_w }),
-                    text(_("Takes a few seconds, then KOReader restarts"), { s = 13, col = INK.g4, w = mid_w, lines = 2, bg = INK.ge }),
+                    text(_("Download from GitHub, then restart KOReader."), { s = 13, col = INK.g4, w = mid_w, lines = 2, bg = INK.ge }),
                 }),
                 pill,
             }),

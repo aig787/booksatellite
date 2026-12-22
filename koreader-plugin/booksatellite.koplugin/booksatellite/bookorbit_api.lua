@@ -774,7 +774,7 @@ function BookOrbitApi:downloadCatalogAuthorPhoto(author_id, local_path, opts)
     return self:download("/koreader/plugin/catalog/authors/" .. tostring(author_id) .. "/photo", local_path, opts)
 end
 
--- Plugin self-update endpoints
+-- BookOrbit server capabilities and device registration
 
 function BookOrbitApi:getPluginVersion()
     local headers = {}
@@ -789,12 +789,6 @@ function BookOrbitApi:getPluginVersion()
         headers["x-bookorbit-plugin-version"] = self.plugin_version
     end
     return self:request("GET", "/koreader/plugin/version", nil, headers)
-end
-
-function BookOrbitApi:downloadPluginUpdate(local_path, opts)
-    opts = opts or {}
-    opts.accept = "application/zip"
-    return self:download("/koreader/plugin/package", local_path, opts)
 end
 
 return BookOrbitApi

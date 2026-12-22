@@ -13,7 +13,9 @@ package.loaded["booksatellite.bookorbit_menu_ui"] = {
 G_reader_settings = { isTrue = function() return false end }
 local Sheet = require("booksatellite.bookorbit_menu_sheet")
 local plugin = { settings = {}, isLoggedIn = function() return true end }
+function plugin:availableUpdate() return "2.7.0" end
 local catalog = { current_context = {} }
+assert(Sheet.data(plugin, catalog).update == "2.7.0", "menu shows the available GitHub update")
 local function check(context, expected)
     catalog.current_context = context
     assert(Sheet.data(plugin, catalog).place == expected, "incorrect current destination")

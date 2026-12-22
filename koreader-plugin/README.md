@@ -40,7 +40,9 @@ To add a companion, choose Customize > Add widget > Decor: Reading dog, Reading 
 
 The plugin extends KOReader's live menu order to keep its Tools entry below Calibre and its icon just before the main menu without replacing tabs or tools added by other plugins. Older BookOrbit-generated menu-order files are removed automatically; hand-maintained menu-order files keep their other entries.
 
-Settings > About & updates shows the installed version. Update BookSatellite from its GitHub repository or the plugin store that installed it. Sync status shows recent sync activity and includes Technical details for bug reports.
+Settings > About & updates shows the installed version and lets you check for a new release without signing in. By default, BookSatellite checks GitHub once a day when connected. Choose Update now to install the offered version, then restart KOReader. Turn off Check for updates automatically if you prefer to manage updates through a plugin store.
+
+Sync status shows recent sync activity and includes Technical details for bug reports.
 
 ## Reading data on download
 

@@ -117,7 +117,7 @@ function MainMenu:diagnosticsSections()
             { _("Device"), device_name },
             { _("Device ID"), deviceIdPrefix(self.device_id) },
             { _("Plugin"), versionText(self.PLUGIN_VERSION) },
-            { _("Latest plugin"), versionText(self.settings.update_latest_version) },
+            { _("Latest plugin"), versionText(self.settings.github_release and self.settings.github_release.version) },
             { _("Language"), languageText() },
         } },
         { title = _("Account"), rows = {
@@ -127,8 +127,10 @@ function MainMenu:diagnosticsSections()
         } },
     }
     local actions = {}
+    local check_update = { kind = "check-update", label = _("Check for update"), icon = "download" }
 
     if not logged_in then
+        table.insert(actions, check_update)
         if self.settings.last_error then
             table.insert(sections, { title = _("Last results"), rows = { { _("Last error"), recordText(self.settings.last_error) } } })
         end
@@ -182,9 +184,7 @@ function MainMenu:diagnosticsSections()
     end
     table.insert(actions, { kind = "recheck", label = _("Recheck all book matches"), icon = "refresh-cw" })
     table.insert(actions, { kind = "test", label = _("Test connection"), icon = "wifi" })
-    if self.SERVER_PLUGIN_UPDATES ~= false then
-        table.insert(actions, { kind = "check-update", label = _("Check for update"), icon = "download" })
-    end
+    table.insert(actions, check_update)
     return { sections = sections, actions = actions }
 end
 
@@ -478,7 +478,7 @@ function MainMenu:onMenuSheetAction(page, catalog, action)
     elseif kind == "about" then
         after(function() self:openSettings(catalog, "about") end)
     elseif kind == "update" then
-        after(function() self:applyUpdate(self.settings.update_latest_version) end)
+        after(function() self:applyUpdate(action.version) end)
     end
     return true
 end
