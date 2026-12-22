@@ -78,11 +78,7 @@ The upstream terms cover the public name, branding, and attribution. [Additional
 
 ### List the release in AppStore and Storefront
 
-Set the GitHub repository description to “An unofficial fork of the BookOrbit plugin for KOReader” so Storefront users can find BookSatellite by searching for BookOrbit. Add the `koreader-plugin` topic and publish the release with `booksatellite.koplugin.zip` attached. AppStore discovers the repository through GitHub search, and Storefront picks it up when its hosted catalog refreshes. ZenPM uses the same ZIP through the custom source. [AppStore discovery](https://github.com/omer-faruq/appstore.koplugin) · [Storefront search](https://github.com/ultimatejimmy/storefront.koplugin/blob/26.12.18/storefront.koplugin/main.lua#L6067-L6108)
-
-### Deploy the ZenPM source
-
-Select **GitHub Actions** under the repository’s **Settings → Pages → Build and deployment → Source**. The **Publish ZenPM source** workflow indexes published stable `vX.Y.Z` releases that include `booksatellite.koplugin.zip`. Attach the ZIP before publishing the release. Run the workflow manually after changing an already-published release or its assets.
+Set the GitHub repository description to “An unofficial fork of the BookOrbit plugin for KOReader” so Storefront users can find BookSatellite by searching for BookOrbit. Add the `koreader-plugin` topic and publish the release with `booksatellite.koplugin.zip` attached. AppStore discovers the repository through GitHub search, and Storefront picks it up when its hosted catalog refreshes. [AppStore discovery](https://github.com/omer-faruq/appstore.koplugin) · [Storefront search](https://github.com/ultimatejimmy/storefront.koplugin/blob/26.12.18/storefront.koplugin/main.lua#L6067-L6108)
 
 ### Track upstream
 
