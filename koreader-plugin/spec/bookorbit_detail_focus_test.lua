@@ -230,7 +230,6 @@ package.loaded["ui/network/manager"] = { isConnected = function() return true en
 package.loaded["ui/widget/textviewer"] = {}
 package.loaded["ui/uimanager"] = { scheduleIn = function() end, unschedule = function() end, setDirty = function() end }
 package.loaded["ui/geometry"] = { new = function(_, o) return o end }
-package.loaded["bookorbit_delivery"] = {}
 local rows_out = {
     { id = "header", "back", "menu" }, { id = "jacket", "kicker" }, { id = "verdict", "s1", "s2" }, { id = "actions", "primary", "details" },
     { id = "series", "n1" }, { id = "shelf", "c1", "c2" }, { id = "pager", "prev", "next" },
@@ -264,5 +263,41 @@ assertEqual(page[4].is_primary, true, "and the cursor opens there")
 local sheet = layoutFor("verdict")
 assertEqual(#sheet, 3, "with a sheet open only its rows remain")
 assertEqual(sheet[1].id, "sheet-head", "starting at its close button")
+
+package.loaded["datetime"] = { secondsToHour = function() return "12:00" end }
+package.loaded["libs/libkoreader-lfs"] = {}
+package.loaded["bookorbit_board_data"] = {}
+package.loaded["bookorbit_stats_reader"] = {}
+G_reader_settings = { isTrue = function() return false end }
+local narrated_epub = { id = 1, role = "primary", format = "epub", sourceMediaOverlayAvailable = true, sizeBytes = 2048 }
+local plain_epub = { id = 2, role = "content", format = "epub", sourceMediaOverlayAvailable = false, sizeBytes = 1024 }
+local book = { id = 2, files = { narrated_epub, plain_epub } }
+local downloaded
+local catalog = setmetatable({
+    settings = {},
+    current_context = { detail = book },
+    onDeviceFilePath = function() end,
+    onDeviceBookPath = function() end,
+    thumbnailDisplay = function() end,
+    detailListPosition = function() end,
+    downloadDefaultFile = function(_, _, file) downloaded = file end,
+}, { __index = CatalogDetail })
+local function clickDownload()
+    catalog._detail_model = DetailData.build(catalog, catalog.current_context, os.time())
+    catalog:detailRun({ kind = "primary" })
+end
+clickDownload()
+assertEqual(downloaded, narrated_epub, "the book's Download button defaults to the primary EPUB")
+catalog.settings.catalog_prefer_plain_epubs = true
+clickDownload()
+assertEqual(downloaded, plain_epub, "the book's Download button sends the preferred plain EPUB")
+assertEqual(catalog._detail_model.primary.labels[1], "Download EPUB · 1 KB", "the button shows the selected file's size")
+book.files = { narrated_epub }
+clickDownload()
+assertEqual(downloaded, narrated_epub, "the narrated EPUB is used when there is no plain edition")
+local primary_pdf = { id = 3, role = "primary", format = "pdf" }
+book.files = { primary_pdf, plain_epub }
+clickDownload()
+assertEqual(downloaded, primary_pdf, "the EPUB preference preserves a primary PDF")
 
 print("bookorbit_detail_focus_test.lua: ok")

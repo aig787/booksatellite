@@ -394,6 +394,10 @@ local function downloadsBody(page, w, embedded)
         embedded and space(nil, px(12)) or false,
         MenuUI.group(w, {
             MenuUI.row(iw, { icon = "download", label = _("Download folder"), sub = dir, sub_data = true, sublines = 2, chevron = true, action = { kind = "download-dir" } }),
+            MenuUI.row(iw, {
+                icon = "file-text", label = _("Prefer plain EPUBs"), sub = _("Use the plain edition when downloading an EPUB"),
+                toggle = page.plugin.settings.catalog_prefer_plain_epubs == true, action = { kind = "flag", key = "catalog_prefer_plain_epubs" },
+            }),
         }),
         space(nil, px(12)),
         MenuUI.card(w, { space(nil, px(12)), text(_("Books you download from BookOrbit are saved here. KOReader uses the same folder for its own downloads."), { s = 13, col = INK.g4, w = iw, lines = 3, bg = INK.ge }), space(nil, px(12)) }, { fill = true }),
@@ -839,6 +843,7 @@ local function onAction(page, action)
         if action.default_on then current = current ~= false end
         settings[action.key] = not current
         G_reader_settings:flush()
+        if action.key == "catalog_prefer_plain_epubs" and catalog then catalog:refreshDetailView() end
         page:refresh()
     elseif kind == "strategy" then
         settings[action.key] = action.value

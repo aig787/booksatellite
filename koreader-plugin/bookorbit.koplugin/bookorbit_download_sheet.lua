@@ -116,6 +116,10 @@ local function chooseBody(page, w, two_col)
     for index, e in ipairs(page.editions) do
         table.insert(rows, MenuUI.row(iw, { label = e.label, sub = e.sub, radio = index == page.choice, action = { kind = "edition", index = index } }))
     end
+    table.insert(rows, MenuUI.row(iw, {
+        label = _("Prefer plain EPUBs"), sub = _("Default for downloads on this device"),
+        toggle = page.catalog.settings.catalog_prefer_plain_epubs == true, action = { kind = "prefer-plain-epubs" },
+    }))
     local editions = DialogUI.section(w, _("Edition"), MenuUI.group(w, rows))
     local save = DialogUI.section(w, _("Save to"), MenuUI.group(w, {
         MenuUI.row(iw, { icon = "folder-open", label = _("Folder"), sub = BookPeek.folderLabel(folder) or folder, sub_data = true, chevron = true, action = { kind = "folder" } }),
@@ -316,6 +320,15 @@ local function onAction(page, action)
     local catalog = page.catalog
     if kind == "edition" then
         page.choice = action.index
+        page.explicit_edition = true
+        page:refresh()
+    elseif kind == "prefer-plain-epubs" then
+        catalog:persistSetting("catalog_prefer_plain_epubs", catalog.settings.catalog_prefer_plain_epubs ~= true)
+        if not page.explicit_edition then
+            local file = catalog:nextDownloadFile(catalog:supportedFiles(page.detail))
+            if file then page.choice = DownloadSheet.indexOf(page.editions, file.id, file.downloadVariant) end
+        end
+        catalog:refreshDetailView()
         page:refresh()
     elseif kind == "folder" then
         catalog:chooseDownloadDir(function() if not page.closed then page:refresh() end end)
@@ -342,12 +355,13 @@ DownloadSheet.reporter = reporter
 -- has already started; report to DownloadSheet.reporter(page)).
 function DownloadSheet.open(catalog, detail, opts)
     opts = opts or {}
-    local editions = DownloadSheet.editions(catalog:supportedFiles(detail))
+    local files = catalog:supportedFiles(detail)
+    local editions = DownloadSheet.editions(files)
     if #editions == 0 then
         require("bookorbit_toast").error(_("No file this reader can open"))
         return nil
     end
-    local first = opts.file or catalog:nextDownloadFile(catalog:supportedFiles(detail))
+    local first = opts.file or catalog:nextDownloadFile(files)
     local page = DialogUI.open{
         name = "bookorbit_download_sheet",
         build = build,
@@ -356,6 +370,7 @@ function DownloadSheet.open(catalog, detail, opts)
         detail = detail,
         editions = editions,
         choice = DownloadSheet.indexOf(editions, first and first.id, opts.variant or (first and first.downloadVariant)),
+        explicit_edition = opts.file ~= nil or opts.variant ~= nil,
         filename = opts.filename,
         state = opts.progress and "progress" or "choose",
         dismiss_outside = not opts.progress,

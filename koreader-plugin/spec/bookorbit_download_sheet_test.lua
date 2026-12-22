@@ -20,7 +20,12 @@ package.loaded["bookorbit_catalog_util"] = {
     formatBytes = function(n) return n and (math.floor(n / 1024 + 0.5) .. " KB") or "" end,
     safeFilenameBase = function(detail) return detail.title end,
 }
-package.loaded["bookorbit_dialog_ui"] = {}
+package.loaded["bookorbit_dialog_ui"] = {
+    open = function(page)
+        page.refresh = function() end
+        return page
+    end,
+}
 package.loaded["bookorbit_menu_ui"] = {}
 
 local DownloadSheet = require("bookorbit_download_sheet")
@@ -60,5 +65,32 @@ assertEqual(DownloadSheet.indexOf(editions, 9999, nil), 1, "an unknown file fall
 local pdf = DownloadSheet.editions({ { id = 7, format = "pdf", sizeBytes = 2048 } })
 assertEqual(pdf[1].label, "PDF", "a PDF is labelled by its format")
 assertEqual(pdf[1].sub, "Fixed pages, 2 KB", "and what that means")
+
+local saved_preference, detail_refreshes = nil, 0
+local catalog = {
+    settings = {},
+    supportedFiles = function(_, detail) return detail.files end,
+    nextDownloadFile = function(self, files) return files[self.settings.catalog_prefer_plain_epubs and 2 or 1] end,
+    persistSetting = function(self, key, value)
+        self.settings[key] = value
+        saved_preference = self.settings.catalog_prefer_plain_epubs
+    end,
+    refreshDetailView = function() detail_refreshes = detail_refreshes + 1 end,
+}
+local detail = { id = 1, files = { original, plain } }
+local page = DownloadSheet.open(catalog, detail)
+assertEqual(page.editions[page.choice].file, original, "the options preselect the current default")
+page.on_action(page, { kind = "prefer-plain-epubs" })
+assertEqual(saved_preference, true, "the toggle persists the device preference")
+assertEqual(detail_refreshes, 1, "the book's Download button refreshes behind the dialog")
+assertEqual(page.editions[page.choice].file, plain, "the options update their automatic selection immediately")
+local next_page = DownloadSheet.open(catalog, { id = 2, files = { readalong, plain } })
+assertEqual(next_page.editions[next_page.choice].file, plain, "options for another book inherit the preference")
+next_page.on_action(next_page, { kind = "edition", index = 2 })
+assertEqual(saved_preference, true, "an explicit edition change leaves the device preference enabled")
+next_page.on_action(next_page, { kind = "prefer-plain-epubs" })
+assertEqual(saved_preference, false, "the device preference can be turned off")
+assertEqual(next_page.editions[next_page.choice].file, readalong, "an explicit edition still applies to the current download")
+assertEqual(next_page.editions[next_page.choice].variant, "original", "toggling preserves the explicitly chosen narration variant")
 
 print("bookorbit_download_sheet_test.lua: ok")

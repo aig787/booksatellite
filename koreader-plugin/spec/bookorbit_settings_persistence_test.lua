@@ -4,6 +4,7 @@ file:close()
 local block = assert(source:match("(local function onAction.-)\nlocal function onBack"))
 local settings = { pages_before_update = 998 }
 local saved, saved_scale, applied_scale, catalog_redraws, redraws = nil, nil, nil, 0, 0
+local saved_preference, detail_refreshes = nil, 0
 local page = {
     plugin = {
         settings = settings,
@@ -11,6 +12,10 @@ local page = {
     },
     catalog = {
         interfaceScaleChanged = function() catalog_redraws = catalog_redraws + 1 end,
+        refreshDetailView = function()
+            assert(saved_preference == settings.catalog_prefer_plain_epubs, "the EPUB preference persists before the detail redraw")
+            detail_refreshes = detail_refreshes + 1
+        end,
     },
     refresh = function()
         assert(saved == settings.pages_before_update, "the interval persists before redraw")
@@ -19,7 +24,10 @@ local page = {
 }
 local env = setmetatable({
     BoardMetrics = { setUserScale = function(value) applied_scale = value; return value end },
-    G_reader_settings = { flush = function() saved, saved_scale = settings.pages_before_update, settings.ui_scale end },
+    G_reader_settings = { flush = function()
+        saved, saved_scale = settings.pages_before_update, settings.ui_scale
+        saved_preference = settings.catalog_prefer_plain_epubs
+    end },
 }, { __index = _G })
 local chunk = assert(loadstring(block .. "\nreturn onAction"))
 setfenv(chunk, env)
@@ -36,6 +44,11 @@ assert(saved == 1, "enabling periodic pushes persists without a later unrelated 
 action(page, { kind = "ui-scale", value = 1.2 })
 assert(applied_scale == 1.2 and saved_scale == 1.2, "interface size is applied and persisted before redraw")
 assert(catalog_redraws == 1, "the catalog behind settings is rebuilt at the new interface size")
+action(page, { kind = "flag", key = "catalog_prefer_plain_epubs" })
+assert(saved_preference == true and detail_refreshes == 1, "Downloads settings persist the preference and refresh the active detail page")
+page.catalog = nil
+action(page, { kind = "flag", key = "catalog_prefer_plain_epubs" })
+assert(saved_preference == false, "Downloads settings can change the preference without an open catalog")
 file = assert(io.open("koreader-plugin/bookorbit.koplugin/main.lua"))
 source = file:read("*a")
 file:close()

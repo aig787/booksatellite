@@ -389,14 +389,14 @@ function CatalogDetail:supportedFiles(detail)
     return files
 end
 
-function CatalogDetail:nextDownloadFile(supported_files)
+local function firstDownloadFile(catalog, supported_files)
     for _, file in ipairs(supported_files or {}) do
-        if file.role == "primary" and not self:onDeviceFilePath(file) then
+        if file.role == "primary" and not catalog:onDeviceFilePath(file) then
             return file
         end
     end
     for _, file in ipairs(supported_files or {}) do
-        if not self:onDeviceFilePath(file) then
+        if not catalog:onDeviceFilePath(file) then
             return file
         end
     end
@@ -406,6 +406,20 @@ function CatalogDetail:nextDownloadFile(supported_files)
         end
     end
     return (supported_files or {})[1]
+end
+
+function CatalogDetail:nextDownloadFile(supported_files)
+    local file = firstDownloadFile(self, supported_files)
+    if self.settings.catalog_prefer_plain_epubs ~= true or not file or string.lower(file.format or "") ~= "epub" then
+        return file
+    end
+    if Delivery.isPlainEpub(file) then return file end
+
+    local plain = {}
+    for _, candidate in ipairs(supported_files) do
+        if Delivery.isPlainEpub(candidate) then table.insert(plain, candidate) end
+    end
+    return firstDownloadFile(self, plain) or file
 end
 
 function CatalogDetail:downloadButtonLabel(supported_files)

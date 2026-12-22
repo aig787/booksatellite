@@ -289,15 +289,21 @@ function DialogUI.notice(o)
     return DialogUI.open{ name = "bookorbit_notice", build = build }
 end
 
--- One choice from a short list, as radio rows. o: title, sub, options
--- ({ label, sub, selected }), on_pick(index). Picking closes the sheet.
+-- A short list with radio choices and optional toggle rows. o: title, sub,
+-- options ({ label, sub, selected, toggle, indent }), on_pick(index).
+-- Picking closes the sheet.
 function DialogUI.choose(o)
     local build = function(page, sw, sh)
         return DialogUI.sheet(page, sw, sh, function(w)
             local iw = MenuUI.rowsIn(w)
             local rows = {}
             for index, opt in ipairs(o.options) do
-                table.insert(rows, MenuUI.row(iw, { label = opt.label, sub = opt.sub, radio = opt.selected == true, action = { kind = "pick", index = index } }))
+                local radio
+                if opt.toggle == nil then radio = opt.selected == true end
+                table.insert(rows, MenuUI.row(iw, {
+                    label = opt.label, sub = opt.sub, radio = radio, toggle = opt.toggle, indent = opt.indent,
+                    action = { kind = "pick", index = index },
+                }))
             end
             return { DialogUI.titleRow(w, o.title, o.sub), MenuUI.group(w, rows) }
         end, { pop_w = 420 })

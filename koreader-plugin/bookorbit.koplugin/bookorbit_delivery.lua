@@ -25,6 +25,13 @@ function Delivery.key(client)
     return tostring(client.server_url) .. "|" .. tostring(client.username)
 end
 
+function Delivery.isPlainEpub(file)
+    if string.lower(file.format or "") ~= "epub" then return false end
+    if file.sourceMediaOverlayAvailable ~= nil then return file.sourceMediaOverlayAvailable == false end
+    -- Before reporting source overlays, servers marked read-aloud EPUBs as audioless.
+    return file.requestedVariant == nil and file.downloadVariant == "original"
+end
+
 local function legacyPreference(settings, client)
     return (settings.catalog_delivery_profiles or {})[Delivery.key(client)]
 end

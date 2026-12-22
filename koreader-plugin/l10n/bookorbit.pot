@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bookorbit.koplugin\n"
 "Report-Msgid-Bugs-To: https://github.com/bookorbit/bookorbit/issues\n"
-"POT-Creation-Date: 2026-11-25 00:19+0000\n"
+"POT-Creation-Date: 2026-11-29 17:25+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2408,6 +2408,11 @@ msgstr ""
 msgid "Comics first"
 msgstr ""
 
+#: bookorbit_catalog_bulk_download.lua bookorbit_download_sheet.lua
+#: bookorbit_settings_page.lua
+msgid "Prefer plain EPUBs"
+msgstr ""
+
 #: bookorbit_catalog_bulk_download.lua
 msgid "Skip existing"
 msgstr ""
@@ -2470,6 +2475,10 @@ msgstr ""
 
 #: bookorbit_catalog_bulk_download.lua
 msgid "The audio comes too"
+msgstr ""
+
+#: bookorbit_catalog_bulk_download.lua
+msgid "Use read-aloud if there is no plain EPUB"
 msgstr ""
 
 #: bookorbit_catalog_bulk_download.lua
@@ -3865,6 +3874,10 @@ msgid "Includes the audio, %1"
 msgstr ""
 
 #: bookorbit_download_sheet.lua
+msgid "Default for downloads on this device"
+msgstr ""
+
+#: bookorbit_download_sheet.lua
 msgid "Edition"
 msgstr ""
 
@@ -4906,6 +4919,10 @@ msgstr ""
 
 #: bookorbit_settings_page.lua
 msgid "Download folder"
+msgstr ""
+
+#: bookorbit_settings_page.lua
+msgid "Use the plain edition when downloading an EPUB"
 msgstr ""
 
 #: bookorbit_settings_page.lua

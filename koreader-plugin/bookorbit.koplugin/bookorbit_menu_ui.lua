@@ -213,7 +213,7 @@ end
 
 -- ------------------------------------------------------------------ rows
 -- A list row. o: icon (name or widget), label, sub, sublines, value,
--- value_bold, toggle, radio, check, chevron, trail, bold, h, action, data.
+-- value_bold, toggle, radio, check, chevron, trail, bold, h, action, data, indent.
 function MenuUI.row(w, o)
     local trailing = {}
     if o.value then table.insert(trailing, text(o.value, { s = 14, col = o.value_bold and INK.black or INK.g4, b = o.value_bold })) end
@@ -223,9 +223,10 @@ function MenuUI.row(w, o)
     if o.check then table.insert(trailing, MenuUI.check()) end
     if o.chevron then table.insert(trailing, icon("chevron-right", px(18), { sw = 2.25 })) end
     local right = #trailing > 0 and hstack({ gap = px(10) }, trailing) or nil
+    local indent = px(o.indent or 0)
     local icon_w = o.icon and (px(24) + px(14)) or 0
     local right_w = right and (right:getSize().w + px(12)) or 0
-    local text_w = math.max(px(10), w - icon_w - right_w)
+    local text_w = math.max(px(10), w - indent - icon_w - right_w)
     local lines = o.sublines or 1
     local s = o.s or 16
     local label_s = BoardUI.fitSize(o.label, { s = s, b = o.bold }, text_w, s - 2)
@@ -248,6 +249,7 @@ function MenuUI.row(w, o)
     local min_h = px(o.h or (o.sub and (lines > 1 and 72 or 60) or 52))
     local h = math.max(min_h, column:getSize().h + px(16))
     local items = {}
+    if indent > 0 then table.insert(items, space(indent, 1)) end
     if o.icon then
         local glyph = type(o.icon) == "string" and icon(o.icon, px(22), { sw = 2 }) or o.icon
         table.insert(items, hstack({ w = px(24), h = h }, { flex(0), glyph, flex(0) }))

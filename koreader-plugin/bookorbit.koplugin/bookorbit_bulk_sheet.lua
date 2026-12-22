@@ -56,9 +56,10 @@ local function planBody(page, w)
     end
     local BookPeek = require("bookorbit_book_peek")
     local folder = catalog:getCurrentDownloadDir()
+    local preset = catalog:bulkFormatPreset()
     local how = {
         MenuUI.row(iw, { icon = "folder-open", label = _("Folder"), sub = BookPeek.folderLabel(folder) or folder, sub_data = true, chevron = true, action = { kind = "folder" } }),
-        MenuUI.row(iw, { icon = "file-text", label = _("Format"), sub = catalog:bulkFormatPreset().label, chevron = true, action = { kind = "format" } }),
+        MenuUI.row(iw, { icon = "file-text", label = _("Format"), sub = preset.label, chevron = true, action = { kind = "format" } }),
         MenuUI.row(iw, { icon = "files", label = _("Files already there"), sub = catalog:bulkExistingPolicy().label, chevron = true, action = { kind = "existing" } }),
         MenuUI.row(iw, { icon = "headphones", label = _("Read-aloud EPUBs"), sub = catalog:bulkDeliveryLabel(), chevron = true, action = { kind = "delivery" } }),
     }
@@ -69,9 +70,10 @@ local function planBody(page, w)
         table.insert(items, DialogUI.warn(w, _("Files already there are replaced"), _("Replacing a book can move its place and highlights. Each old file stays until its new copy is complete.")))
     end
     local skips = source and source.known_skips
-    if skips and (skips.on_device > 0 or skips.unsupported > 0) then
+    local on_device = not preset.prefer_plain_epubs and skips and skips.on_device or 0
+    if skips and (on_device > 0 or skips.unsupported > 0) then
         local parts = {}
-        if skips.on_device > 0 then table.insert(parts, T(_.ngettext("%1 is already on this device", "%1 are already on this device", skips.on_device), skips.on_device)) end
+        if on_device > 0 then table.insert(parts, T(_.ngettext("%1 is already on this device", "%1 are already on this device", on_device), on_device)) end
         if skips.unsupported > 0 then table.insert(parts, T(_.ngettext("%1 has no format this reader opens", "%1 have no format this reader opens", skips.unsupported), skips.unsupported)) end
         table.insert(items, DialogUI.note(w, "info", table.concat(parts, "; ") .. ".", { col = INK.g3 }))
     end

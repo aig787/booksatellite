@@ -72,12 +72,14 @@ local function appendPathIdentity(path, identity)
     return stem .. " [" .. tostring(identity) .. "]" .. extension
 end
 
+local EPUB_FIRST_PRESET = {
+    id = "epub",
+    label = _("EPUB first"),
+    order = { "epub", "kepub", "azw3", "mobi", "fb2", "txt", "pdf", "djvu", "cbz", "cbr" },
+}
+
 local FORMAT_PRESETS = {
-    {
-        id = "epub",
-        label = _("EPUB first"),
-        order = { "epub", "kepub", "azw3", "mobi", "fb2", "txt", "pdf", "djvu", "cbz", "cbr" },
-    },
+    EPUB_FIRST_PRESET,
     {
         id = "pdf",
         label = _("PDF first"),
@@ -90,6 +92,13 @@ local FORMAT_PRESETS = {
     },
 }
 
+local PREFER_PLAIN_EPUB_PRESET = {
+    id = "epub_prefer_plain",
+    label = _("Prefer plain EPUBs"),
+    order = EPUB_FIRST_PRESET.order,
+    prefer_plain_epubs = true,
+}
+
 local EXISTING_POLICIES = {
     { id = "skip", label = _("Skip existing") },
     { id = "overwrite", label = _("Overwrite existing") },
@@ -99,7 +108,7 @@ local function presetById(id)
     for _, preset in ipairs(FORMAT_PRESETS) do
         if preset.id == id then return preset end
     end
-    return FORMAT_PRESETS[1]
+    return EPUB_FIRST_PRESET
 end
 
 local function policyById(id)
@@ -187,7 +196,11 @@ function CatalogBulkDownload.install(Catalog)
     end
 
     function Catalog:bulkFormatPreset()
-        return presetById(self.settings.catalog_bulk_format_preset)
+        local preset = presetById(self.settings.catalog_bulk_format_preset)
+        if preset == EPUB_FIRST_PRESET and self.settings.catalog_prefer_plain_epubs == true then
+            return PREFER_PLAIN_EPUB_PRESET
+        end
+        return preset
     end
 
     function Catalog:bulkExistingPolicy()
@@ -396,17 +409,34 @@ function CatalogBulkDownload.install(Catalog)
     end
 
     function Catalog:showBulkFormatPresetDialog(on_done)
-        local current = self:bulkFormatPreset().id
+        local current = self:bulkFormatPreset()
+        local prefer_plain = current.prefer_plain_epubs == true
         local options = {}
-        for _, preset in ipairs(FORMAT_PRESETS) do
-            table.insert(options, { label = preset.label, selected = current == preset.id })
+        for _i, preset in ipairs(FORMAT_PRESETS) do
+            local epub_first = preset == EPUB_FIRST_PRESET
+            table.insert(options, { label = preset.label, selected = current == preset or (epub_first and prefer_plain), preset_id = preset.id })
+            if epub_first then
+                table.insert(options, {
+                    label = PREFER_PLAIN_EPUB_PRESET.label,
+                    sub = _("Use read-aloud if there is no plain EPUB"),
+                    toggle = prefer_plain,
+                    indent = 24,
+                    preset_id = preset.id,
+                })
+            end
         end
         DialogUI.choose{
             title = _("Format"),
             sub = _("Which file to take when a book has several"),
             options = options,
             on_pick = function(index)
-                self:persistSetting("catalog_bulk_format_preset", FORMAT_PRESETS[index].id)
+                local option = options[index]
+                if option.toggle == nil then
+                    self:persistSetting("catalog_bulk_format_preset", option.preset_id)
+                else
+                    self.settings.catalog_bulk_format_preset = option.preset_id
+                    self:persistSetting("catalog_prefer_plain_epubs", not option.toggle)
+                end
                 if on_done then on_done() end
             end,
         }
@@ -512,6 +542,9 @@ function CatalogBulkDownload.install(Catalog)
 
     function Catalog:bulkSourceKey(source)
         local prefix = source.account_key and (source.account_key .. "|" .. tostring(source.variant) .. "|") or ""
+        if source.format_preset and source.format_preset.prefer_plain_epubs then
+            prefix = prefix .. source.format_preset.id .. "|"
+        end
         if source.kind == "ids" then
             return prefix .. "ids|" .. idListKey(source.ids)
         end
@@ -525,6 +558,7 @@ function CatalogBulkDownload.install(Catalog)
         end
 
         source.account_key = Delivery.key(self.client)
+        source.format_preset = self:bulkFormatPreset()
         local checkpoint = self:bulkOpenCheckpoint():load()
         local pinned_variant
         if checkpoint then
@@ -967,7 +1001,10 @@ function CatalogBulkDownload.install(Catalog)
     function Catalog:bulkProcessBook(ctx, book)
         self:bulkShowStatus(ctx, _("Checking book..."), book, ctx.index % 5 == 0)
 
-        if not (ctx.source and ctx.source.variant) and self:isOnDevice(book) then
+        local source = ctx.source or {}
+        local preset = source.format_preset or self:bulkFormatPreset()
+        local check_book_on_device = not source.variant and not preset.prefer_plain_epubs
+        if check_book_on_device and self:isOnDevice(book) then
             ctx.counts.skipped_on_device = ctx.counts.skipped_on_device + 1
             self:bulkShowStatus(ctx, _("Already on device - skipping"), book, ctx.index % 5 == 0)
             return
@@ -982,7 +1019,7 @@ function CatalogBulkDownload.install(Catalog)
         if not book.files then
             -- Only reached on a server without the manifest capability.
             self:bulkShowStatus(ctx, _("Loading book details..."), book, true)
-            local body, err = self.client:catalogBook(book.id, ctx.source.variant)
+            local body, err = self.client:catalogBook(book.id, source.variant)
             if not body then
                 logger.warn("BookOrbit: bulk detail fetch failed", book.id, err)
                 self:bulkRecordFailure(ctx, book)
@@ -990,14 +1027,14 @@ function CatalogBulkDownload.install(Catalog)
                 return
             end
             detail = body
-            if not (ctx.source and ctx.source.variant) and self:isOnDevice(detail) then
+            if check_book_on_device and self:isOnDevice(detail) then
                 ctx.counts.skipped_on_device = ctx.counts.skipped_on_device + 1
                 self:bulkShowStatus(ctx, _("Already on device - skipping"), detail, true)
                 return
             end
         end
 
-        local file = self:bulkChooseFile(detail, ctx.resumed)
+        local file = self:bulkChooseFile(detail, ctx.resumed, preset)
         if not file and #self:supportedFiles(detail) > 0 then
             ctx.counts.skipped_on_device = ctx.counts.skipped_on_device + 1
             self:bulkShowStatus(ctx, _("Already on device - skipping"), detail, true)
@@ -1054,11 +1091,23 @@ function CatalogBulkDownload.install(Catalog)
         self:bulkShowStatus(ctx, _("Download complete"), detail, true)
     end
 
-    function Catalog:bulkChooseFile(detail, validate_present)
+    function Catalog:bulkChooseFile(detail, validate_present, preset)
         local files = self:supportedFiles(detail)
         if #files == 0 then return nil end
+        preset = preset or self:bulkFormatPreset()
 
-        for _, format in ipairs(self:bulkFormatPreset().order) do
+        if preset.prefer_plain_epubs then
+            local has_plain_epub = false
+            for _, file in ipairs(files) do
+                if Delivery.isPlainEpub(file) then
+                    if validate_present or not self:onDeviceFilePath(file) then return file end
+                    has_plain_epub = true
+                end
+            end
+            if has_plain_epub then return nil end
+        end
+
+        for _, format in ipairs(preset.order) do
             local wanted = string.lower(format)
             for _, file in ipairs(files) do
                 local file_format = string.lower(file.format or "")

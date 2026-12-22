@@ -863,3 +863,87 @@ assertEqual(persisted.catalog_delivery_server_profiles[key], "audioless_epub", "
 Capabilities.remember(Catalog.client, { capabilities = {} })
 assertEqual(require("bookorbit_delivery").preference(Catalog.settings, Catalog.client), "audioless_epub", "downgrade preserves the cached server preference")
 print("catalog delivery fork isolation: ok")
+
+resetRun()
+Catalog.settings = {}
+Catalog:showBulkFormatPresetDialog()
+local format_picker = choices[#choices]
+assertEqual(format_picker.options[1].label, "EPUB first", "EPUB first is the parent choice")
+assertEqual(format_picker.options[2].label, "Prefer plain EPUBs", "the preference follows EPUB first")
+assertEqual(format_picker.options[2].indent > 0, true, "the preference is indented")
+assertEqual(format_picker.options[2].toggle, false, "the preference starts off")
+
+local mixed = manifestBook(31, "hash1031")
+mixed.files[1].sourceMediaOverlayAvailable = true
+mixed.files[2] = { id = 231, format = "epub", sourceMediaOverlayAvailable = false,
+    sizeBytes = 2031, fileHash = "hash2031", devicePath = "Books/Book31 [231].epub" }
+assertEqual(Catalog:bulkChooseFile(mixed).id, 131, "EPUB first initially keeps the existing file order")
+format_picker.on_pick(2)
+assertEqual(Catalog.settings.catalog_prefer_plain_epubs, true, "the bulk toggle saves the shared device preference")
+Catalog:showBulkFormatPresetDialog()
+format_picker = choices[#choices]
+assertEqual(format_picker.options[1].selected, true, "EPUB first stays selected with the preference enabled")
+assertEqual(format_picker.options[2].toggle, true, "the toggle reopens enabled")
+format_picker.on_pick(3)
+assertEqual(Catalog:bulkFormatPreset().id, "pdf", "PDF first keeps its own priority")
+assertEqual(Catalog.settings.catalog_prefer_plain_epubs, true, "changing the bulk format keeps the device preference")
+Catalog:showBulkFormatPresetDialog()
+choices[#choices].on_pick(1)
+assertEqual(Catalog:bulkFormatPreset().prefer_plain_epubs, true, "EPUB first uses the saved device preference")
+
+local narrated_only = manifestBook(32, "hash1032")
+narrated_only.files[1].sourceMediaOverlayAvailable = true
+local pdf_only = manifestBook(33, "hash1033")
+pdf_only.formats = { "pdf" }
+pdf_only.files[1].format = "pdf"
+pdf_only.files[1].devicePath = "Books/Book33.pdf"
+local configured_variant = "original"
+Catalog.client = makeClient{
+    capabilities = { "catalogBulkManifest", "readAloudDeliveryVariants", "readAloudDeliverySettings" },
+    manifest = function(params)
+        assertEqual(params.cursor, nil, "a checkpoint from ordinary EPUB first cannot resume this run")
+        assertEqual(params.variant, configured_variant, "fallback still uses the configured read-aloud delivery")
+        return { items = { mixed, narrated_only, pdf_only }, hasNext = false, manifestVersion = "lib-v1" }
+    end,
+}
+function Catalog.client:getDeliverySettings()
+    return { readAloudDelivery = configured_variant, credentialDefault = configured_variant, deviceConfigured = true }
+end
+local account_key = require("bookorbit_delivery").key(Catalog.client)
+checkpoint_store.record = { source_key = account_key .. "|" .. configured_variant .. "|filter|", cursor = "old-cursor" }
+local source = { kind = "filter", label = "All", total = 3, params = {} }
+Catalog:startBulkSource(source)
+format_picker.on_pick(2)
+assertEqual(Catalog:bulkFormatPreset().id, "epub", "switching off restores EPUB first")
+drain()
+assertEqual(#transfers, 3, "all three books still have eligible files")
+assertEqual(transfers[1], "/downloads/Books/Book31 [231].epub", "the run keeps its preference and picks the plain sibling")
+assertEqual(transfers[2], "/downloads/Books/Book32.epub", "a read-aloud-only EPUB remains eligible")
+assertEqual(transfers[3], "/downloads/Books/Book33.pdf", "the preset still falls back to PDF when there is no EPUB")
+assertEqual(calls.detail, 0, "the preference needs no extra requests on the manifest path")
+
+resetRun()
+Catalog.settings = {}
+Catalog:showBulkFormatPresetDialog()
+choices[#choices].on_pick(2)
+mixed.files[1].sourceMediaOverlayAvailable = nil
+mixed.files[1].downloadVariant = "audioless_epub"
+mixed.files[2].sourceMediaOverlayAvailable = nil
+mixed.files[2].downloadVariant = "original"
+Catalog.isOnDevice = function() return true end
+Catalog.onDeviceFilePath = function(_, file)
+    if file.id == 131 then return "/downloads/read-aloud.epub" end
+end
+Catalog.client = makeClient{
+    books = function() return { items = { { id = mixed.id, formats = mixed.formats } }, hasNext = false } end,
+    detail = function() return mixed end,
+}
+Catalog:startBulkSource{ kind = "filter", label = "Legacy", total = 1, params = {} }
+drain()
+assertEqual(calls.detail, 1, "an on-device read-aloud sibling does not skip legacy file selection")
+assertEqual(transfers[1], "/downloads/Books/Book31 [231].epub", "legacy metadata identifies the plain EPUB")
+Catalog.onDeviceFilePath = function(_, file)
+    if file.id == 231 then return "/downloads/plain.epub" end
+end
+assertEqual(Catalog:bulkChooseFile(mixed), nil, "an on-device plain EPUB does not trigger a read-aloud download")
+print("bulk plain EPUB preference: ok")

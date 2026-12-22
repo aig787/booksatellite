@@ -429,7 +429,7 @@ end
 -- ---------------------------------------------------------------- action
 
 -- The page's one action, with shorter labels for narrow buttons.
--- state: on_device, status, pct, offline, downloading = { pct, done, total }.
+-- state: on_device, status, pct, offline, download_file, downloading = { pct, done, total }.
 function DetailData.primary(state, usable, other)
     if state.downloading then
         return { kind = "downloading", icon = "download", pct = state.downloading.pct, sub = state.downloading.sub }
@@ -443,6 +443,14 @@ function DetailData.primary(state, usable, other)
         return { kind = "start", icon = "book-open", labels = { _("Start reading"), _.pgettext("Action", "Read") } }
     end
     local file = usable[1]
+    if state.download_file then
+        for _, entry in ipairs(usable) do
+            if entry.file == state.download_file then
+                file = entry
+                break
+            end
+        end
+    end
     if not file then
         for _i, entry in ipairs(other or {}) do
             if entry.audio then
@@ -694,11 +702,16 @@ function DetailData.build(catalog, context, now)
     local hl = d.read_path and sidecarHighlights(d.read_path) or nil
     d.highlights = hl and { count = hl.count, latest = highlightView(hl.items[1]), items = hl.items } or nil
 
+    local download_file
+    if not d.on_device and catalog.settings.catalog_prefer_plain_epubs == true then
+        download_file = catalog:nextDownloadFile(catalog:supportedFiles(detail))
+    end
     d.primary = DetailData.primary({
         on_device = d.on_device,
         status = d.status,
         pct = d.pct,
         offline = not d.online,
+        download_file = download_file,
         downloading = context.downloading,
     }, d.usable, d.other)
 

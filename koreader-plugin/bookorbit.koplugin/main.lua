@@ -104,6 +104,7 @@ BookOrbit.default_settings = {
     catalog_grid_cols = 4,
     catalog_grid_rows = 3,
     catalog_mosaic_show_titles = false,
+    catalog_prefer_plain_epubs = false,
     catalog_recent_searches = {},
     catalog_auto_open = "off",
     menu_bar_icon = true,
@@ -176,6 +177,11 @@ function BookOrbit:init()
     end
     if self.settings.catalog_auto_open == nil then
         self.settings.catalog_auto_open = "off"
+    end
+    if self.settings.catalog_bulk_format_preset == "epub_prefer_plain" then
+        if self.settings.catalog_prefer_plain_epubs == nil then self.settings.catalog_prefer_plain_epubs = true end
+        self.settings.catalog_bulk_format_preset = "epub"
+        G_reader_settings:flush()
     end
     self.settings.ui_scale = require("bookorbit_board_metrics").setUserScale(self.settings.ui_scale)
 
