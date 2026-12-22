@@ -211,6 +211,7 @@ function BookOrbit:init()
     self:onStart()
     UIManager:scheduleIn(5, function()
         self:requestLifecycleOutboxDrain("startup")
+        self:requestCollectionSync("startup")
         self:requestUpdateCheck(false, "startup")
     end)
 end
@@ -505,6 +506,9 @@ function BookOrbit:requestLifecycleOutboxDrain(source, interactive)
                         done()
                         if complete and (not err or unmatched) then
                             self:requestLifecycleOutboxDrain("recovery")
+                            if started.reason == "close" and source ~= "suspend" then
+                                self:requestCollectionSync("close")
+                            end
                         end
                     end
 
@@ -827,6 +831,67 @@ function BookOrbit:requestOpenBookMatch(source, opts)
     }
 end
 
+-- Reader and file browser have separate coordinators, but share the same
+-- native collections. Never publish two overlapping snapshots.
+local collection_sync_running = false
+local function collectionConfig(plugin)
+    if not plugin.settings.synced_collections or not plugin:isLoggedIn() then return end
+    local config = require("booksatellite.bookorbit_collections").config(plugin)
+    if config and (next(config.selected) or next(config.stop) or config.pending) then return config end
+end
+
+function BookOrbit:syncCollections(on_progress, cancelled)
+    if collection_sync_running then return "not_started" end
+    collection_sync_running = true
+    local called, ok, result = pcall(require("booksatellite.bookorbit_collections").run,
+        self, BookOrbitCatalog, on_progress, cancelled)
+    collection_sync_running = false
+    if not called then
+        logger.err("BookSatellite: collection sync failed", ok)
+        self:recordSyncError("collections", "collection_sync")
+        return "collection_sync"
+    end
+    if ok then return nil, result end
+    if result == "cancelled" then return result end
+    return "collection_sync", self:errorLabel(result, _("Could not sync collections"))
+end
+
+function BookOrbit:requestCollectionSync(source, on_done)
+    local config = collectionConfig(self)
+    if not config then return end
+    local function due()
+        if config ~= collectionConfig(self) then return false end
+        if next(config.selected) and not NetworkMgr:isConnected() then return false end
+        if source == "selection" then return true end
+        if not self.settings.auto_sync then return false end
+        -- Opening a book, restoring Wi-Fi and startup often arrive together.
+        local age = os.time() - (config.last_sync or 0)
+        return source == "close" or config.pending or age < 0 or age >= 60
+    end
+    if not due() then
+        if source == "selection" then Toast.show(_("Saved for the next sync")) end
+        return
+    end
+    self:submitSyncJob{
+        family = "collections", label = _("Synced collections"), source = source,
+        priority = source == "selection" and SYNC_JOB_PRIORITY.manual or SYNC_JOB_PRIORITY.auto,
+        interactive = source == "selection",
+        run = function()
+            if due() then
+                local err, summary = self:syncCollections()
+                if source == "selection" then
+                    if err == "collection_sync" then Toast.error(summary or _("Could not sync collections"))
+                    elseif err == "not_started" then Toast.show(_("Saved for the next sync"))
+                    elseif not err and summary then Toast.show(summary, { timeout = 4 }) end
+                end
+            elseif source == "selection" then
+                Toast.show(_("Saved for the next sync"))
+            end
+            if on_done then on_done() end
+        end,
+    }
+end
+
 -- opts: full_recheck; quiet with on_progress(text) and on_done(err) when a
 -- BookSatellite page shows the run itself instead of KOReader dialogs.
 function BookOrbit:requestSweep(interactive, source, opts)
@@ -851,12 +916,15 @@ function BookOrbit:requestSweep(interactive, source, opts)
                     full_recheck = opts.full_recheck == true,
                     annotation_sync = self.settings.annotation_sync,
                     plugin = self,
-                    on_finish = function(err)
-                        if not err then
-                            self:requestUpdateCheck(false, "sweep_done")
+                    sync_collections = function(progress, cancelled)
+                        if not opts.full_recheck and collectionConfig(self) then
+                            return self:syncCollections(progress, cancelled)
                         end
+                    end,
+                    on_finish = function(err, summary)
+                        if not err then self:requestUpdateCheck(false, "sweep_done") end
                         done()
-                        if opts.on_done then pcall(opts.on_done, err) end
+                        if opts.on_done then pcall(opts.on_done, err, summary) end
                     end,
                 }
                 if started == false then
@@ -1019,6 +1087,7 @@ function BookOrbit:onReaderReady()
                 annotation_digest = digest,
                 skip_progress_pull = self:continuesReloadedBook(reloading),
             })
+            self:requestCollectionSync("book_open")
         end)
     end
     BookOrbitNoteStamp.install(self.ui)
@@ -1342,6 +1411,7 @@ function BookOrbit:_onResume()
     if self:shouldSkipAutoSyncOffline("resume") then return end
     UIManager:scheduleIn(1, function()
         self:requestProgressPull(true, false, "resume")
+        self:requestCollectionSync("resume")
     end)
 end
 
@@ -1364,6 +1434,7 @@ function BookOrbit:_onNetworkConnected()
         if self:shouldSkipAutoSyncOffline("network_connected") then return end
         self:requestLifecycleOutboxDrain("network_connected")
         self:requestProgressPull(false, false, "network_connected")
+        self:requestCollectionSync("network_connected")
         self:requestUpdateCheck(false, "network_connected")
     end)
 end
@@ -1440,6 +1511,7 @@ function BookOrbit:onBookOrbitToggleAutoSync(toggle, from_menu, quiet)
 
     if self.settings.auto_sync then
         self:requestProgressPull(true, not quiet, "auto_enabled")
+        if self.settings.synced_collections then self:requestCollectionSync("auto_enabled") end
     else
         UIManager:unschedule(self.periodic_push_task)
         self.periodic_push_scheduled = false

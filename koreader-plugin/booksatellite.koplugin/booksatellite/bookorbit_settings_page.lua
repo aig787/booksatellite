@@ -18,6 +18,7 @@ local T = require("ffi/util").template
 local BoardMetrics = require("booksatellite.bookorbit_board_metrics")
 local BoardStore = require("booksatellite.bookorbit_board_store")
 local BoardUI = require("booksatellite.bookorbit_board_ui")
+local Collections = require("booksatellite.bookorbit_collections")
 local DownloadRoot = require("booksatellite.bookorbit_download_root")
 local MenuPage = require("booksatellite.bookorbit_menu_page")
 local MenuUI = require("booksatellite.bookorbit_menu_ui")
@@ -257,6 +258,17 @@ local function openingBody(page, w, embedded)
     }
 end
 
+local function collectionSummary(plugin)
+    local config = Collections.config(plugin)
+    local collections, scopes = 0, 0
+    for key in pairs(config and config.selected or {}) do
+        if key:match("^collections:") then collections = collections + 1 else scopes = scopes + 1 end
+    end
+    if collections + scopes == 0 then return _("Choose collections and SmartScopes") end
+    return T(_.ngettext("1 collection", "%1 collections", collections), collections) .. " · "
+        .. T(_.ngettext("1 SmartScope", "%1 SmartScopes", scopes), scopes)
+end
+
 local function syncBody(page, w, avail, embedded)
     local settings = page.plugin.settings
     local iw = MenuUI.rowsIn(w)
@@ -288,6 +300,11 @@ local function syncBody(page, w, avail, embedded)
         embedded and text(_("Sync"), { s = 18, b = true, w = w }) or false,
         embedded and space(nil, px(12)) or false,
         MenuUI.section(w, _("Automatic"), auto),
+        space(nil, px(12)),
+        MenuUI.group(w, { MenuUI.row(iw, {
+            label = _("Synced collections"), sub = collectionSummary(page.plugin),
+            chevron = true, action = { kind = "collections" },
+        }) }),
         space(nil, px(16)),
         MenuUI.section(w, _("When positions differ"), differ),
     }
@@ -741,6 +758,99 @@ local function turn(page, delta)
     return true
 end
 
+-- The picker occupies the whole screen even in two-pane settings. Pack
+-- individual rows so a large shelf list can turn pages like the other groups.
+local function collectionPicker(page, w, avail)
+    local config = Collections.config(page.plugin)
+    local selected = config and config.selected or {}
+    local summary = collectionSummary(page.plugin)
+    if config and config.last_sync then
+        local n = config.book_count or 0
+        summary = T(_.ngettext("1 book on device", "%1 books on device", n), n)
+            .. " · " .. T(_("Synced %1"), MenuUI.ago(config.last_sync))
+    end
+    local progress = Collections.progress(page.plugin)
+    if progress then summary = progress
+    elseif config and config.sync_error then
+        summary = page.plugin:errorLabel(config.sync_error.code, _("Could not sync collections"))
+    elseif config and not config.last_sync and (next(selected) or next(config.stop)) then
+        summary = _("Saved for the next sync")
+    end
+    local items = {
+        MenuUI.pageHeader(w, _("Synced collections"), { sub = summary, sub_data = true,
+            right = MenuUI.iconButton("refresh-cw", { kind = "collections" }) }),
+        space(nil, px(8)),
+    }
+    local note = _("BookOrbit updates these KOReader collections. Books that leave them are removed, even manual downloads. Add a book to Favorites to keep it.")
+    if page.loading_collections then note = _("Loading collections…")
+    elseif page.collection_error then note = _("Could not load collections. Tap refresh to try again.")
+    elseif #page.collection_entries == 0 and not next(selected) then note = _("No collections or SmartScopes yet.") end
+    local lines = require("booksatellite.bookorbit_text_pages").linesNeeded(note, { s = 14 }, w)
+    table.insert(items, text(note, { s = 14, col = INK.g4, w = w, lines = lines }))
+    local shown, previous = {}, nil
+    local function add(entry, section)
+        local row = MenuUI.row(MenuUI.rowsIn(w), {
+            label = entry.title, data = true, value = entry.count and tostring(entry.count),
+            toggle = selected[entry.key] ~= nil, action = { kind = "select-collection", entry = entry },
+        })
+        local card = MenuUI.group(w, { row })
+        if previous ~= section then
+            card = MenuUI.section(w, section, card)
+            previous = section
+        end
+        table.insert(items, space(nil, px(8)))
+        table.insert(items, card)
+        shown[entry.key] = true
+    end
+    for _i, entry in ipairs(page.collection_entries) do
+        add(entry, entry.section == "collections" and _("Collections") or _("SmartScopes"))
+    end
+    if not page.loading_collections then
+        for key, title in pairs(selected) do
+            if not shown[key] then add({ key = key, title = title }, _("Unavailable")) end
+        end
+    end
+    return paged(page, "collections", items, w, avail)
+end
+
+local function openCollections(page)
+    local plugin = page.plugin
+    if not plugin:isLoggedIn() then plugin:promptLogin(); return end
+    if page.stack[#page.stack] ~= "collections" then table.insert(page.stack, "collections") end
+    local entries = {}
+    page.collection_entries, page.loading_collections, page.collection_error = entries, true, false
+    page:refresh()
+    UIManager:nextTick(function()
+        if page.closed or page.collection_entries ~= entries then return end
+        plugin:runInSyncCoroutine(function()
+            local result = Collections.list(plugin:newClient())
+            if page.closed or page.collection_entries ~= entries or page.stack[#page.stack] ~= "collections" then return end
+            page.collection_entries, page.loading_collections, page.collection_error = result or {}, false, not result
+            page:refresh()
+        end)
+    end)
+end
+
+local function toggleCollection(page, entry)
+    local plugin = page.plugin
+    local config = Collections.config(plugin)
+    local function change(title, stop)
+        if page.closed then return end
+        Collections.select(plugin, entry.key, title, stop)
+        page:refresh()
+        plugin:requestCollectionSync("selection")
+    end
+    if not config or not config.selected[entry.key] then return change(entry.title) end
+    require("booksatellite.bookorbit_dialog_ui").actions{
+        title = _("Stop syncing?"), sub = entry.title,
+        rows = {
+            { label = _("Keep collection and books"), sub = _("Manage them in KOReader"), run = function() change(nil, "keep") end },
+            { label = _("Remove collection and books"), sub = _("Books in other collections stay"), run = function() change(nil, "remove") end },
+            { label = _("Cancel") },
+        },
+    }
+end
+
 local function build(page, sw, sh)
     local mx = MenuUI.mx()
     local top, bottom = px(6), px(12)
@@ -755,7 +865,9 @@ local function build(page, sw, sh)
     end
     local view = page.stack[#page.stack]
     local items
-    if view == "shortcut" then
+    if view == "collections" then
+        items = collectionPicker(page, w, avail)
+    elseif view == "shortcut" then
         local header = MenuUI.pageHeader(w, _("Shortcut"), { sub = _("Choose where to open BookSatellite") })
         items = { header, space(nil, px(8)) }
         for _i, item in ipairs(shortcutBody(page, w, avail - header:getSize().h - px(8))) do table.insert(items, item) end
@@ -838,6 +950,10 @@ local function onAction(page, action)
     local kind = action.kind
     if kind == "page" then
         turn(page, action.delta)
+    elseif kind == "collections" then
+        openCollections(page)
+    elseif kind == "select-collection" then
+        toggleCollection(page, action.entry)
     elseif kind == "view" then
         if page._two_pane and action.view ~= "shortcut" then
             page.detail = action.view
@@ -987,6 +1103,9 @@ function Settings.open(plugin, catalog, view)
         open_view = view and view ~= "root" and view ~= "shortcut" and view or nil,
         gestures_data = plugin:gesturesData(),
     }
+    Collections.observe(page, function(p)
+        if p.stack[#p.stack] == "collections" then p:refresh("partial") end
+    end)
     UIManager:show(page, "ui")
     return page
 end

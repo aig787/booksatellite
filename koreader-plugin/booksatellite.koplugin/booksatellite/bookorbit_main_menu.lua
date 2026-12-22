@@ -522,14 +522,15 @@ function MainMenu:startPageSync(page, refresh, opts)
             page.sync = { running = true, text = text, recheck = recheck }
             refresh()
         end,
-        on_done = function(err)
-            local outcome = err and { err = self:syncErrorLabel(err), recheck = recheck } or { done = true, recheck = recheck }
+        on_done = function(err, summary)
+            local outcome = err and { err = summary or self:syncErrorLabel(err), recheck = recheck }
+                or { done = true, recheck = recheck, summary = summary }
             if page.closed then
                 local Toast = require("booksatellite.bookorbit_toast")
                 if err then
                     Toast.error(T(_("Sync stopped: %1"), outcome.err))
                 else
-                    Toast.show(recheck and _("Books rechecked") or _("Library synced"))
+                    Toast.show(summary or (recheck and _("Books rechecked") or _("Library synced")))
                 end
                 return
             end
