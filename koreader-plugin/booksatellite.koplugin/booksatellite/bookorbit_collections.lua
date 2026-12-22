@@ -1,5 +1,6 @@
 -- Account-scoped, one-way mirrors. The union of a complete set of shelves
 -- determines file lifetime. KOReader's own collections can also retain a file.
+local Activity = require("booksatellite.bookorbit_activity")
 local Capabilities = require("booksatellite.bookorbit_capabilities")
 local Delivery = require("booksatellite.bookorbit_delivery")
 local State = require("booksatellite.bookorbit_state_manager")
@@ -7,6 +8,8 @@ local ffiutil = require("ffi/util")
 local lfs = require("libs/libkoreader-lfs")
 local util = require("util")
 
+local _ = require("booksatellite.bookorbit_gettext")
+local T = ffiutil.template
 local Collections = {}
 local sections = { "collections", "smart-scopes" }
 
@@ -15,11 +18,34 @@ function Collections.config(plugin)
     return (settings.synced_collections or {})[Delivery.key(settings)]
 end
 
+-- Keep live progress out of reader settings. Both plugin instances share
+-- the same account config, even when a sync started in the file browser.
+local running = {}
+local observers = setmetatable({}, { __mode = "k" })
+
+function Collections.observe(page, refresh)
+    observers[page] = refresh
+end
+
+function Collections.progress(plugin)
+    return running[Collections.config(plugin)]
+end
+
+local function notify(config, message)
+    running[config] = message
+    for page, refresh in pairs(observers) do
+        if not page.closed and Collections.config(page.plugin) == config then pcall(refresh, page) end
+    end
+end
+
 function Collections.select(plugin, key, title, stop)
     local settings = plugin.settings
     settings.synced_collections = settings.synced_collections or {}
     local config = Collections.config(plugin) or { selected = {}, stop = {} }
+    config.stopping = config.stopping or {}
+    config.stopping[key] = stop and config.selected[key] or nil
     config.selected[key], config.stop[key] = title, stop
+    config.sync_error = nil
     config.revision = (config.revision or 0) + 1
     config.last_sync = nil
     settings.synced_collections[Delivery.key(settings)] = config
@@ -52,15 +78,16 @@ function Collections.list(client, selected)
     return entries
 end
 
-local function enumerate(client, config, variant, current)
+local function enumerate(client, config, variant, current, progress)
     local entries, err = Collections.list(client, config.selected)
     if not entries then return nil, err end
     local snapshot = { sources = {}, books = {}, pending = {} }
     local books = {}
     local manifest = #entries > 0 and Capabilities.supports(client, "catalogBulkManifest")
     local version
-    for _, entry in ipairs(entries) do
-        snapshot.sources[entry.key] = { title = entry.title }
+    for index, entry in ipairs(entries) do
+        progress(T(_("Checking %1/%2 · %3"), index, #entries, entry.title), index - 1, #entries, "list")
+        snapshot.sources[entry.key] = { title = entry.title, total = 0, on_device = 0 }
         local field = entry.section == "collections" and "collectionId" or "smartScopeId"
         local query = { [field] = entry.id, size = 100 }
         if manifest then query.variant = variant else query.page = 1 end
@@ -70,13 +97,13 @@ local function enumerate(client, config, variant, current)
             local body, failure
             if manifest then body, failure = client:catalogManifest(query)
             else body, failure = client:catalogBooks(query) end
-            if not body then return nil, failure end
+            if not body then return nil, failure, entry.key end
             if body.restartRequired or type(body.items) ~= "table" or type(body.hasNext) ~= "boolean"
-                    or (version and version ~= body.manifestVersion) then return nil, "incomplete_collection" end
+                    or (version and version ~= body.manifestVersion) then return nil, "incomplete_collection", entry.key end
             version = body.manifestVersion
             for _, book in ipairs(body.items) do
                 local id = tonumber(book.id)
-                if not id or id <= 0 or id % 1 ~= 0 or seen[id] then return nil, "invalid_book" end
+                if not id or id <= 0 or id % 1 ~= 0 or seen[id] then return nil, "invalid_book", entry.key end
                 seen[id], count = true, count + 1
                 if not snapshot.books[id] then
                     snapshot.books[id] = { sources = {} }
@@ -86,14 +113,15 @@ local function enumerate(client, config, variant, current)
                 snapshot.books[id].sources[entry.key] = true
             end
             if not body.hasNext then
+                snapshot.sources[entry.key].total = count
                 if (body.total and count ~= body.total) or (entry.count and count ~= entry.count) then
-                    return nil, "incomplete_collection"
+                    return nil, "incomplete_collection", entry.key
                 end
                 break
             end
-            if page == 5000 or #body.items == 0 then return nil, "incomplete_collection" end
+            if page == 5000 or #body.items == 0 then return nil, "incomplete_collection", entry.key end
             if manifest then
-                if type(body.nextCursor) ~= "string" or body.nextCursor == query.cursor then return nil, "invalid_cursor" end
+                if type(body.nextCursor) ~= "string" or body.nextCursor == query.cursor then return nil, "invalid_cursor", entry.key end
                 query.cursor = body.nextCursor
             else
                 query.page = page + 1
@@ -102,7 +130,7 @@ local function enumerate(client, config, variant, current)
     end
     for key in pairs(config.selected) do
         -- Loss of access is not an instruction to delete a shelf.
-        if not snapshot.sources[key] then return nil, "missing_collection" end
+        if not snapshot.sources[key] then return nil, "missing_collection", key end
     end
     return snapshot, books
 end
@@ -113,12 +141,17 @@ end
 
 -- Use the same file choice, delivery, destination, verification and batched
 -- matching as the foreground downloader, without a widget or its checkpoint.
-local function download(plugin, Catalog, client, snapshot, books, variant, current)
+local function download(plugin, Catalog, client, snapshot, books, variant, current, progress, counts)
     if #books == 0 then return true end
     local config = Collections.config(plugin)
     local catalog = setmetatable({
         settings = plugin.settings, client = client, save_settings = function() G_reader_settings:flush() end,
-        bulkShowStatus = function() end, markStackDirty = function() end,
+        -- Both file transfers and batched reading-data pulls report here.
+        -- Never open a second, foreground bulk download sheet.
+        bulkSetProgress = function(_self, ctx, status)
+            progress(T(_("%1/%2 · %3"), ctx.index, #books, status), ctx.index - 1, #books, "books")
+        end,
+        markStackDirty = function() end,
         refreshOnDevice = function(self)
             local maps = State.onDeviceMaps()
             self.on_device, self.on_device_files = maps.byBookId, maps.byFileId
@@ -135,6 +168,7 @@ local function download(plugin, Catalog, client, snapshot, books, variant, curre
     for i, book in ipairs(books) do
         if not current() then return nil, "cancelled" end
         ctx.index = i
+        progress(T(_("%1/%2 · %3"), i, #books, book.title or _("Checking book...")), i - 1, #books, "books")
         catalog:bulkProcessBook(ctx, book)
         if not current() then
             -- A picker change can interrupt a batch before it is linked.
@@ -144,6 +178,7 @@ local function download(plugin, Catalog, client, snapshot, books, variant, curre
         catalog:bulkFlushLinks(ctx, false)
     end
     catalog:bulkFlushLinks(ctx, true)
+    counts.downloaded, counts.incomplete = ctx.counts.downloaded, ctx.sync_incomplete
     if ctx.counts.failed > 0 then return nil, "download_failed" end
     for id, record in pairs(snapshot.books) do
         local completed = ctx.completed[tostring(id)]
@@ -208,7 +243,7 @@ local function reconcile(native, account, config, snapshot)
     if next(changed) then native:write(changed) end
 end
 
-local function prune(plugin, native, old, snapshot, config)
+local function prune(plugin, native, old, snapshot, config, counts)
     local waiting = {}
     local outbox = plugin:getLifecycleOutbox()
     -- The reader and the file manager can have different cached scans.
@@ -235,19 +270,23 @@ local function prune(plugin, native, old, snapshot, config)
             elseif match and match.bookId == id and real(match.file) == path then
                 -- Only unlink the book. KOReader's delete dialog also drops
                 -- its sidecar, including local annotations and progress.
-                if path == open or waiting[digest] or not os.remove(path) then snapshot.pending[id] = path end
+                if path == open or waiting[digest] or not os.remove(path) then
+                    snapshot.pending[id] = path
+                else
+                    counts.removed = counts.removed + 1
+                end
             end
         end
     end
 end
 
-function Collections.run(plugin, Catalog)
-    local config = Collections.config(plugin)
-    if not config then return true end
+local function run(plugin, Catalog, config, progress, cancelled)
+    local counts = { downloaded = 0, removed = 0, pending = 0, on_device = 0, missing = 0 }
+    progress(_("Syncing collections…"))
     local client = plugin:newClient()
     local account, revision = Delivery.key(plugin.settings), config.revision
     local function current()
-        return Collections.config(plugin) == config and config.revision == revision
+        return not (cancelled and cancelled()) and Collections.config(plugin) == config and config.revision == revision
             and plugin.settings.userkey ~= nil and not (plugin.catalog_browser and plugin.catalog_browser.bulk_running)
     end
     local variant, err
@@ -255,28 +294,83 @@ function Collections.run(plugin, Catalog)
         variant, err = Delivery.resolve(plugin.settings, client)
         if err then return nil, err end
     end
-    local snapshot, books = enumerate(client, config, variant, current)
-    if not snapshot then return nil, books end
+    local snapshot, books, key = enumerate(client, config, variant, current, progress)
+    if not snapshot then return nil, books, key end
     if not current() then return nil, "cancelled" end
-    local ok, failure = download(plugin, Catalog, client, snapshot, books, variant, current)
+    local ok, failure = download(plugin, Catalog, client, snapshot, books, variant, current, progress, counts)
     if not ok then return nil, failure end
     if not current() then return nil, "cancelled" end
+    progress(_("Updating KOReader collections…"), #books, #books)
     local old = State.session({ global = true }).global.collections or { books = {} }
     local native = require("readcollection")
     reconcile(native, account, config, snapshot)
-    prune(plugin, native, old, snapshot, config)
+    prune(plugin, native, old, snapshot, config, counts)
+    for _ in pairs(snapshot.pending) do counts.pending = counts.pending + 1 end
+    for _, book in pairs(snapshot.books) do
+        if book.path then
+            counts.on_device = counts.on_device + 1
+            for key in pairs(book.sources) do
+                local source = snapshot.sources[key]
+                source.on_device = source.on_device + 1
+            end
+        else
+            counts.missing = counts.missing + 1
+        end
+    end
     State.mutateScoped({ global = true }, function(state) state.global.collections = snapshot end)
-    for key, source in pairs(snapshot.sources) do config.selected[key] = source.title end
-    local count = 0
-    for _, record in pairs(snapshot.books) do if record.path then count = count + 1 end end
-    config.book_count = count
+    config.book_count, config.stopping = counts.on_device, nil
+    config.unavailable = counts.missing
     config.stop, config.pending, config.last_sync = {}, next(snapshot.pending) ~= nil, os.time()
-    G_reader_settings:flush()
+    config.status = {}
+    for key, source in pairs(snapshot.sources) do
+        config.selected[key] = source.title
+        config.status[key] = { on_device = source.on_device, total = source.total }
+    end
     if plugin.catalog_browser then
         plugin.catalog_browser:refreshOnDevice()
         plugin.catalog_browser:markStackDirty()
     end
-    return true
+    return true, counts
+end
+
+function Collections.run(plugin, Catalog, on_progress, cancelled)
+    local config = Collections.config(plugin)
+    if not config then return true end
+    local revision = config.revision
+    local last_phase, last_time
+    local function progress(message, done, total, phase)
+        -- File transfers report every 5%. Limit full-page e-ink repaints.
+        local now = os.time()
+        if phase and phase == last_phase and now == last_time then return end
+        last_phase, last_time = phase, now
+        notify(config, message)
+        if on_progress then pcall(on_progress, message, done, total) end
+    end
+    local called, ok, result, key = pcall(run, plugin, Catalog, config, progress, cancelled)
+    running[config] = nil
+    if revision ~= config.revision or Collections.config(plugin) ~= config or not plugin.settings.userkey
+            or (not ok and cancelled and cancelled()) then
+        ok, result = nil, "cancelled"
+    elseif not called then
+        require("logger").err("BookSatellite: collection sync failed", ok)
+        ok, result = nil, "collection_sync"
+    end
+    if ok then
+        config.sync_error = nil
+        if plugin.settings.last_error and plugin.settings.last_error.event == "collections" then
+            plugin.settings.last_error = nil
+        end
+        local detail = Activity.detail("collections", result.on_device, result.downloaded, result.removed,
+            result.pending, result.missing, result.incomplete)
+        Activity.recordSuccess(plugin.settings, "collections", detail)
+        result = Activity.detailText(detail)
+    elseif result ~= "cancelled" then
+        config.sync_error = { code = result or "collection_sync", key = key }
+        plugin:recordSyncError("collections", result, Activity.errorLabel(result, _("Could not sync collections")))
+    end
+    notify(config, nil)
+    if ok then G_reader_settings:flush() end
+    return ok, result
 end
 
 return Collections

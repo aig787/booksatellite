@@ -20,6 +20,7 @@ Activity.MAX = 12
 local MERGE_WINDOW = 10 * 60
 
 local SUCCESS_TEXT = {
+    collections = function() return _("Synced collections") end,
     sweep = function() return _("Synced your library") end,
     book_sync = function() return _("Synced this book") end,
     progress_push = function() return _("Sent reading progress") end,
@@ -43,6 +44,8 @@ local ERROR_TEXT = {
 
 local ERROR_LABELS = {
     collection_sync = function() return _("Could not sync collections") end,
+    incomplete_collection = function() return _("The collection listing was incomplete. Sync again.") end,
+    invalid_section = function() return _("Could not load the collection list") end,
     missing_collection = function() return _("A selected collection is unavailable") end,
     download_failed = function() return _("Some books could not be downloaded") end,
     auth = function() return _("login failed") end,
@@ -65,6 +68,13 @@ function Activity.errorLabel(err, fallback)
 end
 
 local DETAILS = {
+    collections = function(a)
+        local summary = T(_("%1 on device · %2 downloaded · %3 removed"), a[1], a[2], a[3])
+        if a[4] > 0 then summary = summary .. " · " .. T(_("%1 pending removal"), a[4]) end
+        if a[5] > 0 then summary = summary .. " · " .. T(_("%1 unavailable"), a[5]) end
+        if a[6] then summary = summary .. " · " .. _("Reading data incomplete") end
+        return summary
+    end,
     reading_upload = function(a)
         return T(_("%1 reading events, %2 highlights uploaded"), a[1] or 0, a[2] or 0)
     end,

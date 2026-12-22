@@ -71,6 +71,7 @@ package.loaded["libs/libkoreader-lfs"] = {
     end,
 }
 package.loaded["logger"] = {
+    err = function(...) print(...) end,
     dbg = function() end,
     warn = function() end,
 }
@@ -1011,36 +1012,74 @@ local plugin = {
     getLifecycleOutbox = function() return { invalidateScan = function() end, listMetadata = function() return pending end } end,
 }
 G_reader_settings.flush = function() end
+function plugin:recordSyncError(event, code, message)
+    self.settings.last_error = { event = event, code = code, message = message }
+end
 local function sync() return Collections.run(plugin, Catalog) end
+package.loaded["booksatellite.bookorbit_bulk_sheet"].openProgress = function()
+    error("a collection sync must not open a bulk sheet")
+end
 local original_remove = os.remove
 os.remove = function(path) assert(files[path]); files[path] = nil; return true end
 local a, b, c = "/downloads/Books/Book1.epub", "/downloads/Books/Book2.epub", "/downloads/Books/Book3.epub"
 Collections.select(plugin, "collections:7", name)
 Collections.select(plugin, "smart-scopes:7", "Unread")
-assert(sync())
+local changes = {}
+local observer = { plugin = plugin }
+Collections.observe(observer, function(page)
+    table.insert(changes, Collections.progress(page.plugin) or "done")
+end)
+local success, summary = sync()
+assert(success and summary:find("3 on device · 3 downloaded · 0 removed", 1, true))
+assert(changes[1] == "Syncing collections…" and changes[#changes] == "done")
+assert(table.concat(changes):find("Checking 1/2 · Trips", 1, true))
+assert(table.concat(changes):find("1/3 · ", 1, true))
+local config = Collections.config(plugin)
+assert(config.status["collections:7"].on_device == 2 and config.status["smart-scopes:7"].total == 2)
+assert(plugin.settings.activity_log[1].kind == "collections")
 assert(#transfers == 3 and native.coll["Trips (BookOrbit)"][b] and native.coll.Unread[b])
 assert(not next(native.coll.Trips))
 native.coll.favorites[a] = true
 trips, unread, name, broken = {}, { 2 }, "Travel", true
 assert(not sync())
+assert(config.sync_error.key == "smart-scopes:7" and config.sync_error.code == 503)
+assert(config.status["collections:7"].total == 2 and config.status["smart-scopes:7"].total == 2)
 assert(native.coll["Trips (BookOrbit)"][a] and files[c], "partial enumeration never removes anything")
 broken, pending = false, { { digest = "digest3" } }
 interrupt = function() Collections.select(plugin, "collections:7", nil, "remove") end
 assert(not sync() and files[c] and native.coll["Trips (BookOrbit)"][b], "a stale selection cannot publish")
 Collections.select(plugin, "collections:7", name)
-assert(sync())
+success, summary = sync()
+assert(success and summary:find("1 pending removal", 1, true))
+assert(not config.sync_error and not plugin.settings.last_error and config.status["collections:7"].total == 0)
 assert(not next(native.coll.Travel) and native.coll.Unread[b] and files[a] and files[b] and files[c])
 pending = {}
 plugin.ui = { document = { file = c } }
 assert(sync() and files[c], "the open document cannot be removed")
 plugin.ui = nil
 files[b] = nil
-assert(sync())
+success, summary = sync()
+assert(success and summary:find("1 downloaded · 1 removed", 1, true))
 assert(not files[c] and files[b] and #transfers == 4, "retry removal and repair a missing book")
 Collections.select(plugin, "smart-scopes:7", nil, "keep")
 trips = { 4 }
 assert(sync())
 assert(native.coll.Unread[b] and files[b] and files["/downloads/Books/Book4.epub"])
+-- Stop while the transfer is in flight. Keep the previous successful
+-- counts and membership until the next complete sync.
+local stopped = false
+trips = { 5 }
+local saved_transfer = transfer.run
+transfer.run = function(opts)
+    assert(opts.is_current())
+    stopped = true
+    assert(not opts.is_current())
+    return nil, "cancelled"
+end
+local synced, reason = Collections.run(plugin, Catalog, nil, function() return stopped end)
+transfer.run = saved_transfer
+assert(stopped and not synced and reason == "cancelled" and not config.sync_error)
+assert(not Collections.progress(plugin) and native.coll.Travel["/downloads/Books/Book4.epub"])
 Collections.select(plugin, "collections:7", nil, "remove")
 assert(sync())
 assert(not native.coll.Travel and not files["/downloads/Books/Book4.epub"] and files[a] and files[b])

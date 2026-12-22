@@ -840,21 +840,20 @@ local function collectionConfig(plugin)
     if config and (next(config.selected) or next(config.stop) or config.pending) then return config end
 end
 
-function BookOrbit:syncCollections()
+function BookOrbit:syncCollections(on_progress, cancelled)
     if collection_sync_running then return "not_started" end
     collection_sync_running = true
-    local called, ok, err = pcall(require("booksatellite.bookorbit_collections").run, self, BookOrbitCatalog)
+    local called, ok, result = pcall(require("booksatellite.bookorbit_collections").run,
+        self, BookOrbitCatalog, on_progress, cancelled)
     collection_sync_running = false
     if not called then
         logger.err("BookSatellite: collection sync failed", ok)
-        err = "collection_sync"
-    elseif ok then
-        return
-    elseif err == "cancelled" then
-        return err
+        self:recordSyncError("collections", "collection_sync")
+        return "collection_sync"
     end
-    self:recordSyncError("collections", err, self:errorLabel(err, _("Could not sync collections")))
-    return "collection_sync"
+    if ok then return nil, result end
+    if result == "cancelled" then return result end
+    return "collection_sync", self:errorLabel(result, _("Could not sync collections"))
 end
 
 function BookOrbit:requestCollectionSync(source, on_done)
@@ -876,12 +875,19 @@ function BookOrbit:requestCollectionSync(source, on_done)
     self:submitSyncJob{
         family = "collections", label = _("Synced collections"), source = source,
         priority = source == "selection" and SYNC_JOB_PRIORITY.manual or SYNC_JOB_PRIORITY.auto,
+        interactive = source == "selection",
         run = function()
             if due() then
-                local err = self:syncCollections()
-                if err == "collection_sync" and source == "selection" then Toast.error(_("Could not sync collections")) end
-                if on_done then on_done() end
+                local err, summary = self:syncCollections()
+                if source == "selection" then
+                    if err == "collection_sync" then Toast.error(summary or _("Could not sync collections"))
+                    elseif err == "not_started" then Toast.show(_("Saved for the next sync"))
+                    elseif not err and summary then Toast.show(summary, { timeout = 4 }) end
+                end
+            elseif source == "selection" then
+                Toast.show(_("Saved for the next sync"))
             end
+            if on_done then on_done() end
         end,
     }
 end
@@ -910,22 +916,15 @@ function BookOrbit:requestSweep(interactive, source, opts)
                     full_recheck = opts.full_recheck == true,
                     annotation_sync = self.settings.annotation_sync,
                     plugin = self,
-                    on_finish = function(err)
-                        if not err then
-                            self:requestUpdateCheck(false, "sweep_done")
+                    sync_collections = function(progress, cancelled)
+                        if not opts.full_recheck and collectionConfig(self) then
+                            return self:syncCollections(progress, cancelled)
                         end
-                        local function finish(result)
-                            done()
-                            if opts.on_done then pcall(opts.on_done, result) end
-                        end
-                        if err or opts.full_recheck or not collectionConfig(self) then return finish(err) end
-                        -- The sweep's last chunk may finish outside Trapper.
-                        self:runInSyncCoroutine(function()
-                            if opts.on_progress then pcall(opts.on_progress, _("Syncing collections…")) end
-                            local result = self:syncCollections()
-                            if result and not opts.quiet then Toast.error(self:syncErrorLabel(result)) end
-                            finish(result)
-                        end)
+                    end,
+                    on_finish = function(err, summary)
+                        if not err then self:requestUpdateCheck(false, "sweep_done") end
+                        done()
+                        if opts.on_done then pcall(opts.on_done, err, summary) end
                     end,
                 }
                 if started == false then

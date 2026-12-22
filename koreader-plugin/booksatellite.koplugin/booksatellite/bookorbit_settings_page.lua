@@ -769,8 +769,15 @@ local function collectionPicker(page, w, avail)
         summary = T(_.ngettext("1 book on device", "%1 books on device", n), n)
             .. " · " .. T(_("Synced %1"), MenuUI.ago(config.last_sync))
     end
+    local progress = Collections.progress(page.plugin)
+    if progress then summary = progress
+    elseif config and config.sync_error then
+        summary = page.plugin:errorLabel(config.sync_error.code, _("Could not sync collections"))
+    elseif config and not config.last_sync and (next(selected) or next(config.stop)) then
+        summary = _("Saved for the next sync")
+    end
     local items = {
-        MenuUI.pageHeader(w, _("Synced collections"), { sub = summary,
+        MenuUI.pageHeader(w, _("Synced collections"), { sub = summary, sub_data = true,
             right = MenuUI.iconButton("refresh-cw", { kind = "collections" }) }),
         space(nil, px(8)),
     }
@@ -831,9 +838,7 @@ local function toggleCollection(page, entry)
         if page.closed then return end
         Collections.select(plugin, entry.key, title, stop)
         page:refresh()
-        plugin:requestCollectionSync("selection", function()
-            if not page.closed and page.stack[#page.stack] == "collections" then page:refresh() end
-        end)
+        plugin:requestCollectionSync("selection")
     end
     if not config or not config.selected[entry.key] then return change(entry.title) end
     require("booksatellite.bookorbit_dialog_ui").actions{
@@ -1123,6 +1128,9 @@ function Settings.open(plugin, catalog, view)
         open_view = view and view ~= "root" and view ~= "shortcut" and view or nil,
         gestures_data = plugin:gesturesData(),
     }
+    Collections.observe(page, function(p)
+        if p.stack[#p.stack] == "collections" then p:refresh("partial") end
+    end)
     UIManager:show(page, "ui")
     return page
 end
