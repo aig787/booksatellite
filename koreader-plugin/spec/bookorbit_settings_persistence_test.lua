@@ -1,4 +1,4 @@
-local file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_settings_page.lua"))
+local file = assert(io.open("koreader-plugin/booksatellite.koplugin/booksatellite/bookorbit_settings_page.lua"))
 local source = file:read("*a")
 file:close()
 local block = assert(source:match("(local function onAction.-)\nlocal function onBack"))
@@ -56,13 +56,13 @@ local import_env = setmetatable({
     _ = function(msg) return msg end,
     UIManager = { RETURN_CODE_REBOOT = 85, quit = function(_, code) restart_code = code end },
     require = function(name)
-        if name == "bookorbit_edge.bookorbit_settings_import" then
+        if name == "booksatellite.bookorbit_settings_import" then
             return {
                 hasSource = function() return available end,
                 stage = function() staged = true; return stage_ok end,
             }
         end
-        assert(name == "bookorbit_edge.bookorbit_dialog_ui")
+        assert(name == "booksatellite.bookorbit_dialog_ui")
         return {
             confirm = function(opts) confirmation = opts end,
             notice = function(opts) notice = opts end,
@@ -76,14 +76,14 @@ import_action(page, { kind = "import" })
 assert(notice and not confirmation and not staged, "missing BookOrbit settings are explained")
 available, stage_ok = true, true
 import_action(page, { kind = "import" })
-assert(confirmation and not staged, "replacing Edge data waits for confirmation")
+assert(confirmation and not staged, "replacing BookSatellite data waits for confirmation")
 confirmation.on_ok()
 assert(staged and restart_code == 85, "confirming queues the import and restarts")
 stage_ok, restart_code, notice = false, nil, nil
 confirmation.on_ok()
 assert(notice and not restart_code, "a staging failure is shown without restarting")
 
-file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/main.lua"))
+file = assert(io.open("koreader-plugin/booksatellite.koplugin/main.lua"))
 source = file:read("*a")
 file:close()
 block = assert(source:match("(function BookOrbit:onBookOrbitToggleAutoSync.-)\nfunction BookOrbit:registerEvents"))

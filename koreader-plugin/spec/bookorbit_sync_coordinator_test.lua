@@ -1,6 +1,6 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local SyncCoordinator = require("bookorbit_edge.bookorbit_sync_coordinator")
+local SyncCoordinator = require("booksatellite.bookorbit_sync_coordinator")
 
 local now = 1000
 

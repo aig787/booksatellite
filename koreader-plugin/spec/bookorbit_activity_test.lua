@@ -15,9 +15,9 @@ package.loaded["ffi/util"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local Activity = require("bookorbit_edge.bookorbit_activity")
+local Activity = require("booksatellite.bookorbit_activity")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

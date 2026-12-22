@@ -17,9 +17,9 @@ package.loaded["luasettings"] = {
     open = function() error("this test must not touch the settings file") end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local BookOrbitState = require("bookorbit_edge.bookorbit_state")
+local BookOrbitState = require("booksatellite.bookorbit_state")
 local MAX_AGE = BookOrbitState.MATCH_MAX_AGE
 
 local function newState(global)
@@ -233,8 +233,8 @@ assert(BookOrbitState.applyLibraryVersion(tokens, "", 4000) == false,
     "an empty token is ignored")
 assert(tokens.global.libraryVersion == "lib-v2")
 
-local plugin_dir = "koreader-plugin/bookorbit-edge.koplugin/"
-local book_sync = read(plugin_dir .. "bookorbit_edge/bookorbit_book_sync.lua")
+local plugin_dir = "koreader-plugin/booksatellite.koplugin/"
+local book_sync = read(plugin_dir .. "booksatellite/bookorbit_book_sync.lua")
 local main = read(plugin_dir .. "main.lua")
 
 local step_match = assert(book_sync:match("stepMatch = function%(ctx%)%s*(.-)%s*stepStats = function"))

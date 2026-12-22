@@ -1,13 +1,13 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ffi/util"] = { template = function(text, value) return (text:gsub("%%1", value or "")) end }
 package.loaded["document/documentregistry"] = {}
 package.loaded["util"] = {}
 for _, name in ipairs({ "device", "ui/widget/infomessage", "ui/network/manager", "ui/uimanager",
-    "datetime", "logger", "bookorbit_edge.bookorbit_board_data", "bookorbit_edge.bookorbit_board_metrics",
-    "bookorbit_edge.bookorbit_capabilities", "bookorbit_edge.bookorbit_list_cache", "bookorbit_edge.bookorbit_list_data",
-    "bookorbit_edge.bookorbit_list_pages", "bookorbit_edge.bookorbit_list_view" }) do package.loaded[name] = {} end
-local Lists = require("bookorbit_edge.bookorbit_catalog_lists")
+    "datetime", "logger", "booksatellite.bookorbit_board_data", "booksatellite.bookorbit_board_metrics",
+    "booksatellite.bookorbit_capabilities", "booksatellite.bookorbit_list_cache", "booksatellite.bookorbit_list_data",
+    "booksatellite.bookorbit_list_pages", "booksatellite.bookorbit_list_view" }) do package.loaded[name] = {} end
+local Lists = require("booksatellite.bookorbit_catalog_lists")
 local captured
 local catalog = setmetatable({ on_device = { [2] = "second", [1] = "first" } }, { __index = Lists })
 function catalog:runConnected(fn) fn() end
@@ -34,7 +34,7 @@ assert(captured.title == "Library", "clear filters restores Library title")
 assert(captured.params.ids == nil and captured.params.on_device_filter == nil, "clear filters removes local and server device filters")
 G_reader_settings = { isTrue = function() return false end }
 package.loaded["datetime"].secondsToHour = function() return "12:00" end
-package.loaded["bookorbit_edge.bookorbit_list_data"].bookCount = function() return "129 books" end
+package.loaded["booksatellite.bookorbit_list_data"].bookCount = function() return "129 books" end
 function catalog:isBulkSelectionActive() return false end
 local oldest = catalog:listHeader("reading", { total = 129, params = { sort = "recently_read", order = "asc" } })
 assert(oldest.sub == "129 books · oldest read first", "Pick back up subtitle agrees with ascending last-read order")

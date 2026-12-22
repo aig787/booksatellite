@@ -90,21 +90,21 @@ local BoardUI = {
     clearSnapshots = function() end,
     statusCluster = function() return widget(40, 20) end,
 }
-package.loaded["bookorbit_edge.bookorbit_board_ui"] = BoardUI
-package.loaded["bookorbit_edge.bookorbit_board_data"] = {}
-package.loaded["bookorbit_edge.bookorbit_board_edit"] = {}
-package.loaded["bookorbit_edge.bookorbit_board_layout"] = {}
-package.loaded["bookorbit_edge.bookorbit_board_store"] = {
+package.loaded["booksatellite.bookorbit_board_ui"] = BoardUI
+package.loaded["booksatellite.bookorbit_board_data"] = {}
+package.loaded["booksatellite.bookorbit_board_edit"] = {}
+package.loaded["booksatellite.bookorbit_board_layout"] = {}
+package.loaded["booksatellite.bookorbit_board_store"] = {
     SETTING_KEY = "catalog_board",
     PAGE_COUNT = 4,
     starterPages = function() return { {}, {}, {}, {} } end,
     pageNames = function() return { "Home", "Insights", "Library", "Decor" } end,
     withPreset = function(_, preset) return { preset = preset, started = true } end,
 }
-package.loaded["bookorbit_edge.bookorbit_board_widgets"] = {}
+package.loaded["booksatellite.bookorbit_board_widgets"] = {}
 
 local focusable_calls = 0
-package.loaded["bookorbit_edge.bookorbit_catalog_widgets"] = {
+package.loaded["booksatellite.bookorbit_catalog_widgets"] = {
     focusable = function(value)
         focusable_calls = focusable_calls + 1
         value.focusable = true
@@ -114,7 +114,7 @@ package.loaded["bookorbit_edge.bookorbit_catalog_widgets"] = {
 package.loaded["ui/widget/textboxwidget"] = {
     new = function() return { getSize = function() return { w = 100, h = 36 } end, free = function() end } end,
 }
-package.loaded["bookorbit_edge.bookorbit_board_metrics"] = {
+package.loaded["booksatellite.bookorbit_board_metrics"] = {
     INK = { white = 1, black = 0, g3 = 3, g4 = 4, ge = 5, gb = 6 },
     face = function() return {} end,
     px = function(value) return value end,
@@ -124,9 +124,9 @@ package.loaded["bookorbit_edge.bookorbit_board_metrics"] = {
     layoutW = function() return 600 end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local CatalogBoard = require("bookorbit_edge.bookorbit_catalog_board")
+local CatalogBoard = require("booksatellite.bookorbit_catalog_board")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

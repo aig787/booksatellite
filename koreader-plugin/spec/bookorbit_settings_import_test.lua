@@ -1,13 +1,13 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
 
 local fs = require("temp_filesystem").new()
-local edge_key = "bookorbit_edge"
-local pending_key = "bookorbit_edge_pending_import"
-local module_name = "bookorbit_edge.bookorbit_settings_import"
+local satellite_key = "booksatellite"
+local pending_key = "booksatellite_pending_import"
+local module_name = "booksatellite.bookorbit_settings_import"
 local account = "https://books.example/api/v1|reader"
 local other_account = "https://books.example/api/v1|other"
 local official_primary = fs.path .. "/bookorbit_sync_state.lua"
-local edge_primary = fs.path .. "/bookorbit_edge_sync_state.lua"
+local satellite_primary = fs.path .. "/booksatellite_sync_state.lua"
 local write_failed
 local flush_failed
 
@@ -26,7 +26,7 @@ package.loaded["util"] = { tableDeepCopy = deepCopy }
 package.loaded["ffi/util"] = {}
 package.loaded["dump"] = {}
 package.loaded["ffi/sha2"] = { md5 = function(value) return value:gsub("[^%w]", "_") end }
-package.loaded["bookorbit_edge.bookorbit_api"] = {
+package.loaded["booksatellite.bookorbit_api"] = {
     normalizeServerUrl = function(url) return type(url) == "string" and url:gsub("/+$", "") or nil end,
 }
 package.loaded["luasettings"] = {
@@ -46,7 +46,7 @@ package.loaded["luasettings"] = {
         }
     end,
 }
-local State = require("bookorbit_edge.bookorbit_state")
+local State = require("booksatellite.bookorbit_state")
 local function restart()
     package.loaded[module_name] = nil
     return require(module_name)
@@ -66,9 +66,9 @@ local official = {
     catalog_detail_cache = { stale = true },
     gestures = { hold = "official" },
 }
-local edge = { username = "previous", download_dir = "/edge", catalog_detail_cache = { stale = true } }
+local satellite = { username = "previous", download_dir = "/satellite", catalog_detail_cache = { stale = true } }
 local gestures = { hold = "existing" }
-local stored = { bookorbit = official, [edge_key] = edge, gestures = gestures, download_dir = "/global" }
+local stored = { bookorbit = official, [satellite_key] = satellite, gestures = gestures, download_dir = "/global" }
 G_reader_settings = {
     readSetting = function(_, key) return stored[key] end,
     saveSetting = function(_, key, value) stored[key] = value end,
@@ -78,23 +78,23 @@ G_reader_settings = {
 
 local Import = restart()
 assert(Import.hasSource() and Import.stage())
-assert(stored[edge_key] == edge, "staging must not change the live Edge settings")
-assert(Import.apply(edge_key, edge) == nil, "the current process keeps its settings")
+assert(stored[satellite_key] == satellite, "staging must not change the live BookSatellite settings")
+assert(Import.apply(satellite_key, satellite) == nil, "the current process keeps its settings")
 official.catalog_board.preset = "stats"
 local primary = { account_identity = account, books = { read = { bookId = 20, statsWatermark = 75 } } }
 assert(fs:write(fs:serialize(primary), official_primary))
-local imported, status = restart().apply(edge_key, edge)
+local imported, status = restart().apply(satellite_key, satellite)
 assert(status == "state" and stored[pending_key] == nil)
 assert(imported.username == "reader" and imported.userkey == "saved-login", "saved sign-in is copied")
 assert(imported.catalog_board.preset == "library" and imported.catalog_prefer_plain_epubs == false)
-assert(imported.auto_sync and imported.download_dir == "/edge")
+assert(imported.auto_sync and imported.download_dir == "/satellite")
 assert(imported.catalog_downloaded_variants[account .. "|20|original"].path == "/books/read.epub")
 assert(imported.catalog_downloaded_variants[other_account .. "|20|original"] == nil)
 assert(imported.catalog_detail_cache == nil and imported.gestures == nil)
 assert(stored.bookorbit == official and official.catalog_board.preset == "stats")
 assert(stored.gestures == gestures and stored.download_dir == "/global", "KOReader settings stay untouched")
 assert(dofile(official_primary).books.read.statsWatermark == 75)
-assert(dofile(edge_primary).books.read.statsWatermark == 75)
+assert(dofile(satellite_primary).books.read.statsWatermark == 75)
 
 official.username = "other"
 local scoped = fs.path .. "/" .. State.scopedFilename("bookorbit_sync_state", other_account)
@@ -102,29 +102,29 @@ assert(fs:write("return false\n", scoped))
 assert(fs:write(fs:serialize({ books = { separate = { bookId = 42 } }, unmatched = { unknown = 12 } }), scoped .. ".old"))
 assert(restart().stage())
 write_failed = true
-local failed, err = restart().apply(edge_key, imported)
+local failed, err = restart().apply(satellite_key, imported)
 assert(failed == nil and err == "save_failed", "failed state writes keep the import pending")
-assert(stored[edge_key] == imported and stored[pending_key] ~= nil, "the new account is not activated")
+assert(stored[satellite_key] == imported and stored[pending_key] ~= nil, "the new account is not activated")
 write_failed = false
 local second
-second, status = restart().apply(edge_key, imported)
+second, status = restart().apply(satellite_key, imported)
 assert(status == "state" and second.username == "other")
-local edge_other_state = dofile(fs.path .. "/" .. State.scopedFilename("bookorbit_edge_sync_state", other_account))
-assert(edge_other_state.books.separate.bookId == 42 and edge_other_state.unmatched.unknown == 12)
-assert(edge_other_state.books.read == nil and dofile(edge_primary).books.read.bookId == 20)
+local satellite_other_state = dofile(fs.path .. "/" .. State.scopedFilename("booksatellite_sync_state", other_account))
+assert(satellite_other_state.books.separate.bookId == 42 and satellite_other_state.unmatched.unknown == 12)
+assert(satellite_other_state.books.read == nil and dofile(satellite_primary).books.read.bookId == 20)
 assert(dofile(scoped) == false, "reading the backup does not repair or touch upstream files")
 
 official.username = "new"
 assert(restart().stage())
 local no_state
-no_state, status = restart().apply(edge_key, second)
+no_state, status = restart().apply(satellite_key, second)
 assert(no_state.username == "new" and status == "no_state", "a different owner is never imported as the active account")
 
 official.userkey = nil
 official.menu_bar_icon = false
 assert(restart().stage())
 local preferences
-preferences, status = restart().apply(edge_key, no_state)
+preferences, status = restart().apply(satellite_key, no_state)
 assert(status == "preferences" and preferences.menu_bar_icon == false)
 assert(preferences.username == no_state.username and preferences.userkey == no_state.userkey)
 

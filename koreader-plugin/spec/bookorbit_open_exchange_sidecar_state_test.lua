@@ -4,15 +4,15 @@
 -- with a single dogear would have lost it. Both now get the decision taken
 -- before either runs, and the sidecar is marked only after both succeed.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
 local calls = {}
 local marked_with
 for _, name in ipairs({ "device", "dispatcher", "ui/widget/infomessage", "ui/network/manager",
     "pluginshare", "ui/trapper", "ui/uimanager", "logger", "libs/libkoreader-lfs", "ffi/sha2",
-    "bookorbit_edge.bookorbit_api", "bookorbit_edge.bookorbit_catalog", "bookorbit_edge.bookorbit_lifecycle_outbox", "bookorbit_edge.bookorbit_open_annotation_scheduler",
-    "bookorbit_edge.bookorbit_state", "bookorbit_edge.bookorbit_stats_reader", "bookorbit_edge.bookorbit_sync_coordinator", "bookorbit_edge.bookorbit_sync_job_runner",
-    "bookorbit_edge.bookorbit_menu_pin" }) do
+    "booksatellite.bookorbit_api", "booksatellite.bookorbit_catalog", "booksatellite.bookorbit_lifecycle_outbox", "booksatellite.bookorbit_open_annotation_scheduler",
+    "booksatellite.bookorbit_state", "booksatellite.bookorbit_stats_reader", "booksatellite.bookorbit_sync_coordinator", "booksatellite.bookorbit_sync_job_runner",
+    "booksatellite.bookorbit_menu_pin" }) do
     package.loaded[name] = {}
 end
 package.loaded["logger"] = { dbg = function() end, err = function() end }
@@ -20,23 +20,23 @@ package.loaded["ffi/util"] = { template = function(text) return text end }
 package.loaded["ui/widget/notification"] = { notify = function() end }
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ui/widget/container/widgetcontainer"] = { extend = function(_, value) return value end }
-for _, name in ipairs({ "bookorbit_edge.bookorbit_main_menu", "bookorbit_edge.bookorbit_progress_sync", "bookorbit_edge.bookorbit_updater", "bookorbit_edge.bookorbit_activity" }) do
+for _, name in ipairs({ "booksatellite.bookorbit_main_menu", "booksatellite.bookorbit_progress_sync", "booksatellite.bookorbit_updater", "booksatellite.bookorbit_activity" }) do
     package.loaded[name] = { install = function() end }
 end
-package.loaded["bookorbit_edge.bookorbit_book_sync"] = { isRunning = function() return false end }
-package.loaded["bookorbit_edge.bookorbit_sweep"] = { isRunning = function() return false end }
-package.loaded["bookorbit_edge.bookorbit_state_manager"] = {
+package.loaded["booksatellite.bookorbit_book_sync"] = { isRunning = function() return false end }
+package.loaded["booksatellite.bookorbit_sweep"] = { isRunning = function() return false end }
+package.loaded["booksatellite.bookorbit_state_manager"] = {
     session = function()
         return { getBook = function() return {} end, flush = function() end }
     end,
 }
-package.loaded["bookorbit_edge.bookorbit_highlight_summary"] = {
+package.loaded["booksatellite.bookorbit_highlight_summary"] = {
     add = function(summary) return summary end,
     addBookmarks = function(summary) return summary end,
     hasRemoteChanges = function() return false end,
     hasRemoteBookmarkChanges = function() return false end,
 }
-package.loaded["bookorbit_edge.bookorbit_sidecar"] = {
+package.loaded["booksatellite.bookorbit_sidecar"] = {
     isMarked = function(doc_settings) return doc_settings.marked end,
     sidecarState = function(marked, count)
         if marked then return "known" end
@@ -48,7 +48,7 @@ package.loaded["bookorbit_edge.bookorbit_sidecar"] = {
 
 local ui = { document = { file = "/books/one.epub" }, annotation = { annotations = {} }, doc_settings = { marked = false } }
 local highlights_fail = false
-package.loaded["bookorbit_edge.bookorbit_annotations"] = {
+package.loaded["booksatellite.bookorbit_annotations"] = {
     exchangeOpenBook = function(opts)
         table.insert(calls, { kind = "highlights", sidecar_state = opts.sidecar_state })
         -- What applying the re-offered highlights does to the open book.
@@ -57,7 +57,7 @@ package.loaded["bookorbit_edge.bookorbit_annotations"] = {
         return { applied = 1, had_errors = false }
     end,
 }
-package.loaded["bookorbit_edge.bookorbit_bookmarks"] = {
+package.loaded["booksatellite.bookorbit_bookmarks"] = {
     enabled = function() return true end,
     exchangeOpenBook = function(opts)
         table.insert(calls, { kind = "dogears", sidecar_state = opts.sidecar_state })
@@ -67,7 +67,7 @@ package.loaded["bookorbit_edge.bookorbit_bookmarks"] = {
 }
 G_reader_settings = { flush = function() end }
 
-local Plugin = dofile("koreader-plugin/bookorbit-edge.koplugin/main.lua")
+local Plugin = dofile("koreader-plugin/booksatellite.koplugin/main.lua")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

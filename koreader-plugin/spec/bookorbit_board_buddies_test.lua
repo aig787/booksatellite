@@ -1,4 +1,4 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
 local widget = {}
 function widget:extend(options)
@@ -8,7 +8,7 @@ function widget:new(options) return self:extend(options) end
 for _, name in ipairs({ "ui/widget/widget", "ui/widget/container/centercontainer", "ui/geometry" }) do
     package.loaded[name] = widget
 end
-for _, name in ipairs({ "ui/font", "ui/widget/textwidget", "ui/renderimage", "logger", "bookorbit_edge.bookorbit_board_icons", "bookorbit_edge.bookorbit_board_ui" }) do
+for _, name in ipairs({ "ui/font", "ui/widget/textwidget", "ui/renderimage", "logger", "booksatellite.bookorbit_board_icons", "booksatellite.bookorbit_board_ui" }) do
     package.loaded[name] = {}
 end
 local colour_screen = false
@@ -18,24 +18,24 @@ package.loaded["ffi/blitbuffer"] = {
     Color8 = function(v) return { grey = v } end,
     ColorRGB32 = function(r, g, b, a) return { r = r, g = g, b = b, a = a } end,
 }
-package.loaded["bookorbit_edge.bookorbit_board_metrics"] = {
+package.loaded["booksatellite.bookorbit_board_metrics"] = {
     INK = { black = 0, g4 = 68, g5 = 85, g9 = 153, gc = 204, white = 255 },
 }
-package.loaded["bookorbit_edge.bookorbit_board_data"] = { formatDuration = function() return "30 min" end }
+package.loaded["booksatellite.bookorbit_board_data"] = { formatDuration = function() return "30 min" end }
 package.loaded["gettext"] = function(value) return value end
 package.loaded["ffi/util"] = { template = function(value) return value end }
 package.loaded["ui/uimanager"] = {}
 package.loaded["ui/widget/infomessage"] = widget
 
-local Art = require("bookorbit_edge.bookorbit_board_art")
-local Decor = require("bookorbit_edge.bookorbit_board_decor")
-local Edit = require("bookorbit_edge.bookorbit_board_edit")
-local Store = require("bookorbit_edge.bookorbit_board_store")
+local Art = require("booksatellite.bookorbit_board_art")
+local Decor = require("booksatellite.bookorbit_board_decor")
+local Edit = require("booksatellite.bookorbit_board_edit")
+local Store = require("booksatellite.bookorbit_board_store")
 local poses = { "read", "sleep", "party", "ribbon", "yawn", "wait" }
 
 -- Every generated module is a known pet and every known pet has a module.
 local listed = {}
-for name in io.popen("ls koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_pets"):lines() do
+for name in io.popen("ls koreader-plugin/booksatellite.koplugin/booksatellite/bookorbit_pets"):lines() do
     listed[name:gsub("%.lua$", "")] = true
 end
 for _, name in ipairs(Decor.PETS) do
@@ -170,13 +170,13 @@ for _, animal in ipairs(Decor.PETS) do
 end
 
 -- Capture the sprite selected by the production widget without a font dependency.
-local UI = package.loaded["bookorbit_edge.bookorbit_board_ui"]
+local UI = package.loaded["booksatellite.bookorbit_board_ui"]
 UI.text = function() return {} end
 UI.space = function() return {} end
 UI.flex = function() return {} end
 UI.vstack = function() return {} end
 UI.pick = function(variants) return variants[#variants]() end
-local metrics = package.loaded["bookorbit_edge.bookorbit_board_metrics"]
+local metrics = package.loaded["booksatellite.bookorbit_board_metrics"]
 metrics.px = function(value) return value end
 metrics.lh1 = function() return 12 end
 local selected, selected_palette, selected_scale
@@ -187,8 +187,8 @@ Art.sprite = function(rows, scale, palette)
     assert(edge(#rows[1], scale) <= 136 and edge(#rows, scale) <= 136, "small tile fits")
     return {}
 end
-package.loaded["bookorbit_edge.bookorbit_board_decor"] = nil
-Decor = require("bookorbit_edge.bookorbit_board_decor")
+package.loaded["booksatellite.bookorbit_board_decor"] = nil
+Decor = require("booksatellite.bookorbit_board_decor")
 local companions = { "unknown" }
 for _, animal in ipairs(Decor.PETS) do table.insert(companions, animal) end
 for _, animal in ipairs(companions) do
@@ -208,9 +208,9 @@ for _, name in ipairs({ "ui/event", "ui/gesturerange", "ui/widget/container/inpu
     package.loaded[name] = widget
 end
 package.loaded["ui/network/manager"] = {}
-package.loaded["bookorbit_edge.bookorbit_catalog_widgets"] = {}
+package.loaded["booksatellite.bookorbit_catalog_widgets"] = {}
 local rendered, snapshots = {}, {}
-package.loaded["bookorbit_edge.bookorbit_board_widgets"] = { tile = function(_, item)
+package.loaded["booksatellite.bookorbit_board_widgets"] = { tile = function(_, item)
     local animal = item.props and item.props.animal or "cat"
     rendered[animal] = (rendered[animal] or 0) + 1
     return { animal = animal }
@@ -221,7 +221,7 @@ UI.snapshot = function(key, _, _, _, _, render)
 end
 UI.box = function(_, child) return child end
 UI.hstack = function(_, children) return children[2] end
-local CatalogBoard = require("bookorbit_edge.bookorbit_catalog_board")
+local CatalogBoard = require("booksatellite.bookorbit_catalog_board")
 for _, animal in ipairs(companions) do
     if animal ~= "unknown" then
         local entry = Edit.entryFor({ type = "buddy", props = { animal = animal } })

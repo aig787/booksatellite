@@ -40,7 +40,7 @@ package.loaded["util"] = {
 
 local auth_result = { authorized = "OK" }
 local created_clients = {}
-package.loaded["bookorbit_edge.bookorbit_api"] = {
+package.loaded["booksatellite.bookorbit_api"] = {
     new = function(opts)
         table.insert(created_clients, opts)
         return {
@@ -51,16 +51,16 @@ package.loaded["bookorbit_edge.bookorbit_api"] = {
         }
     end,
 }
-package.loaded["bookorbit_edge.bookorbit_highlight_diagnostics"] = {}
-package.loaded["bookorbit_edge.bookorbit_sweep"] = {
+package.loaded["booksatellite.bookorbit_highlight_diagnostics"] = {}
+package.loaded["booksatellite.bookorbit_sweep"] = {
     syncStatus = function()
         return { lastSweepAt = 0, matched = 0, unmatched = 0 }
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local MainMenu = require("bookorbit_edge.bookorbit_main_menu")
+local MainMenu = require("booksatellite.bookorbit_main_menu")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

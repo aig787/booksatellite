@@ -11,8 +11,8 @@ package.loaded["ui/uimanager"] = {
 }
 
 local directories = {
-    ["/.bookorbit-edge-tmp"] = true,
-    ["/downloads/.bookorbit-edge-tmp"] = true,
+    ["/.booksatellite-tmp"] = true,
+    ["/downloads/.booksatellite-tmp"] = true,
 }
 local files = {}
 local now = 1000
@@ -59,10 +59,10 @@ package.loaded["util"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local Transfer = require("bookorbit_edge.bookorbit_download_transfer")
-local TransferProgress = require("bookorbit_edge.bookorbit_transfer_progress")
+local Transfer = require("booksatellite.bookorbit_download_transfer")
+local TransferProgress = require("booksatellite.bookorbit_transfer_progress")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -78,11 +78,11 @@ assertEqual(Transfer.isInsideRoot("/downloads", "/downloads/The Shards.epub"), t
 assertEqual(Transfer.isInsideRoot("/downloads", "/elsewhere/a.epub"), false, "a path outside the root is rejected")
 assertEqual(Transfer.isInsideRoot("/downloads", "/downloads/../etc/passwd"), false, "traversal is rejected")
 assertEqual(Transfer.isInsideRoot("/downloads", "/downloads"), false, "the root itself is not a destination")
-assertEqual(Transfer.tempDir("/downloads"), "/downloads/.bookorbit-edge-tmp", "temporaries live under the destination root")
+assertEqual(Transfer.tempDir("/downloads"), "/downloads/.booksatellite-tmp", "temporaries live under the destination root")
 assertEqual(Transfer.isInsideRoot("/", "/The Shards.epub"), true, "the filesystem root supports a direct book destination")
 assertEqual(Transfer.isInsideRoot("/", "/Standalone/The Shards.epub"), true, "the filesystem root supports nested destinations")
 assertEqual(Transfer.isInsideRoot("/", "/../etc/passwd"), false, "the filesystem root still rejects traversal")
-assertEqual(Transfer.tempDir("/"), "/.bookorbit-edge-tmp", "the filesystem root gets one temporary directory separator")
+assertEqual(Transfer.tempDir("/"), "/.booksatellite-tmp", "the filesystem root gets one temporary directory separator")
 
 links["/downloads/Books"] = true
 assertEqual(Transfer.isInsideRoot("/downloads", "/downloads/Books/a.epub"), false,
@@ -92,17 +92,17 @@ links["/downloads/Books/a.epub"] = true
 assertEqual(Transfer.isInsideRoot("/downloads", "/downloads/Books/a.epub"), false,
     "a linked destination file is rejected")
 links["/downloads/Books/a.epub"] = nil
-links["/downloads/.bookorbit-edge-tmp"] = true
+links["/downloads/.booksatellite-tmp"] = true
 assertEqual(Transfer.ensureTempDir("/downloads"), nil, "linked staging is rejected")
 assertEqual(Transfer.sweepStale("/downloads"), 0, "cleanup never follows linked staging")
-links["/downloads/.bookorbit-edge-tmp"] = nil
+links["/downloads/.booksatellite-tmp"] = nil
 
 -- Leftovers from a killed run are removed, and the sweep stays bounded.
-files["/downloads/.bookorbit-edge-tmp/bo_1_1.part"] = { size = 10, modified = 1 }
-files["/downloads/.bookorbit-edge-tmp/bo_2_2.part"] = { size = 10, modified = now }
+files["/downloads/.booksatellite-tmp/bo_1_1.part"] = { size = 10, modified = 1 }
+files["/downloads/.booksatellite-tmp/bo_2_2.part"] = { size = 10, modified = now }
 assertEqual(Transfer.sweepStale("/downloads", { now = now, max_age = 100 }), 1, "only stale temporaries are removed")
-assertEqual(files["/downloads/.bookorbit-edge-tmp/bo_2_2.part"] ~= nil, true, "a fresh temporary survives")
-files["/downloads/.bookorbit-edge-tmp/bo_2_2.part"] = nil
+assertEqual(files["/downloads/.booksatellite-tmp/bo_2_2.part"] ~= nil, true, "a fresh temporary survives")
+files["/downloads/.booksatellite-tmp/bo_2_2.part"] = nil
 
 local renames = {}
 local real_rename = os.rename
@@ -148,7 +148,7 @@ local completed = Transfer.run{
         assertEqual(download_opts.hash, "partial_md5", "the child hashes what it wrote")
         assertEqual(download_opts.block_timeout, 30, "the block timeout is the stall detector")
         assertEqual(download_opts.total_timeout > 60, true, "the total budget scales past the inherited file timeout")
-        assertEqual(download_opts.temp_path:find("/downloads/.bookorbit%-edge%-tmp/") == 1, true,
+        assertEqual(download_opts.temp_path:find("/downloads/.booksatellite%-tmp/") == 1, true,
             "the child writes inside the authorized temporary directory")
         snapshots[download_opts.progress_path] =
             TransferProgress.encode({ generation = 4, received = 450, total = 900 })
@@ -252,7 +252,7 @@ links["/downloads/Books"] = nil
 
 local real_time = os.time
 os.time = function() return 1000 end
-local part_link = "/downloads/.bookorbit-edge-tmp/bo_9_1000.part"
+local part_link = "/downloads/.booksatellite-tmp/bo_9_1000.part"
 links[part_link] = true
 requested = false
 local linked_part, linked_part_err = Transfer.run{

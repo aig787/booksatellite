@@ -13,11 +13,11 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PLUGIN = "bookorbit-edge.koplugin"
+PLUGIN = "booksatellite.koplugin"
 PLUGIN_PATH = f"koreader-plugin/{PLUGIN}"
 NOTICES = ("LICENSE", "ADDITIONAL_TERMS.md", "NOTICE", "README.md")
 VERSION = r"([0-9]+\.[0-9]+\.[0-9]+)"
-BUILD_INFO = f"{PLUGIN}/bookorbit_edge/build_info.lua"
+BUILD_INFO = f"{PLUGIN}/booksatellite/build_info.lua"
 
 
 def git(*args):
@@ -95,7 +95,7 @@ def main():
     try:
         print(build(args.ref, args.output_dir))
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
-        parser.exit(1, f"Could not package Edge: {error}\n")
+        parser.exit(1, f"Could not package BookSatellite: {error}\n")
 
 
 if __name__ == "__main__":

@@ -8,8 +8,8 @@
 
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ffi/util"] = { template = function(text) return text end }
-package.loaded["bookorbit_edge.bookorbit_book_sheet"] = { openPrompt = function() end }
-package.loaded["bookorbit_edge.bookorbit_toast"] = { show = function() end, error = function() end }
+package.loaded["booksatellite.bookorbit_book_sheet"] = { openPrompt = function() end }
+package.loaded["booksatellite.bookorbit_toast"] = { show = function() end, error = function() end }
 package.loaded["device"] = { model = "Kindle" }
 package.loaded["ui/event"] = { new = function(_, name, value) return { name = name, value = value } end }
 package.loaded["optmath"] = { roundPercent = function(value) return value end, round = function(value) return value end }
@@ -24,11 +24,11 @@ package.loaded["ui/uimanager"] = {
 package.loaded["logger"] = { dbg = function() end, warn = function() end }
 package.loaded["ui/time"] = { s = function(value) return value end }
 package.loaded["util"] = { partialMD5 = function(file) return "digest:" .. tostring(file) end }
-package.loaded["bookorbit_edge.bookorbit_state_manager"] = { repairFileIdentity = function() end }
+package.loaded["booksatellite.bookorbit_state_manager"] = { repairFileIdentity = function() end }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local ProgressSync = require("bookorbit_edge.bookorbit_progress_sync")
+local ProgressSync = require("booksatellite.bookorbit_progress_sync")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -86,7 +86,7 @@ assertEqual(reload_book:continuesReloadedBook(true), false, "a different book's 
 
 -- The wiring in main.lua: the reader's flag is read before it is cleared, and a
 -- reload that carries on skips the open-time pull but still matches the book.
-local file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/main.lua"))
+local file = assert(io.open("koreader-plugin/booksatellite.koplugin/main.lua"))
 local main = file:read("*a")
 file:close()
 

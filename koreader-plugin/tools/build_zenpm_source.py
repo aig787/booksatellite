@@ -9,8 +9,8 @@ import re
 import sys
 
 
-PACKAGE_ID = "bookorbit-edge"
-PACKAGE_NAME = "BookOrbit Edge"
+PACKAGE_ID = "booksatellite"
+PACKAGE_NAME = "BookSatellite"
 ASSET_NAME = f"{PACKAGE_ID}.koplugin.zip"
 RELEASE_TAG = re.compile(r"v([0-9]+)\.([0-9]+)\.([0-9]+)")
 
@@ -56,7 +56,7 @@ def write_source(pages, repository, base_url, output):
         packages.append({
             "id": PACKAGE_ID,
             "name": PACKAGE_NAME,
-            "description": "Browse and sync your BookOrbit library from KOReader.",
+            "description": "An unofficial fork of the BookOrbit plugin for KOReader. Download books and sync progress and highlights both ways.",
             "author": repository.split("/")[0],
             "version": latest["tag_name"][1:],
             "published_at": latest["published_at"],

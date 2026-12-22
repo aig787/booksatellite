@@ -4,7 +4,7 @@
 -- guaranteed to exist: a build that has no extraction support at all must
 -- surface an error rather than crash the reader (bookorbit/bookorbit#827).
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
 local runShell = require("run_shell")
 
 local function assertEqual(actual, expected, label)
@@ -93,12 +93,12 @@ package.loaded["libs/libkoreader-lfs"] = lfs
 package.loaded["logger"] = { dbg = function() end, info = function() end, warn = function() end }
 package.loaded["ffi/util"] = { template = function(text) return text end }
 package.loaded["gettext"] = function(text) return text end
-package.loaded["bookorbit_edge.bookorbit_book_sync"] = {}
-package.loaded["bookorbit_edge.bookorbit_api"] = {}
-package.loaded["bookorbit_edge.bookorbit_sweep"] = {}
-package.loaded["bookorbit_edge.bookorbit_download_transfer"] = Transfer
+package.loaded["booksatellite.bookorbit_book_sync"] = {}
+package.loaded["booksatellite.bookorbit_api"] = {}
+package.loaded["booksatellite.bookorbit_sweep"] = {}
+package.loaded["booksatellite.bookorbit_download_transfer"] = Transfer
 
-local BookOrbitUpdater = require("bookorbit_edge.bookorbit_updater")
+local BookOrbitUpdater = require("booksatellite.bookorbit_updater")
 
 do
     local plugin = {
@@ -107,9 +107,9 @@ do
         settings = { update_latest_version = "2.6.2" },
     }
     BookOrbitUpdater.install(plugin)
-    assertEqual(plugin:hasKnownUpdate(), false, "Edge ignores cached upstream updates")
+    assertEqual(plugin:hasKnownUpdate(), false, "BookSatellite ignores cached upstream updates")
     plugin:applyUpdate("2.6.2")
-    assertEqual(plugin._updating, nil, "Edge does not start a server update")
+    assertEqual(plugin._updating, nil, "BookSatellite does not start a server update")
 end
 
 -- Stands in for KOReader's `ffi/archiver`: walks the declared entries and
@@ -233,7 +233,7 @@ do -- the Archiver path strips the zip's single root directory
     assertEqual(pathMode(root .. "/bookorbit.koplugin.unpack"), nil, "the raw extraction dir is removed")
     assertEqual(pathMode(root .. "/bookorbit.koplugin.update"), nil, "the staging dir is removed")
     assertEqual(pathMode(root .. "/bookorbit.koplugin.bak"), nil, "the backup is removed")
-    assertEqual(pathMode(root .. "/bookorbit-edge-update.zip"), nil, "the downloaded zip is removed")
+    assertEqual(pathMode(root .. "/booksatellite-update.zip"), nil, "the downloaded zip is removed")
     cleanup(root)
 end
 
@@ -263,7 +263,7 @@ do -- older readers without ffi/archiver still use Device:unpackArchive
     local ok = BookOrbitUpdater.apply({}, plugin_dir)
 
     assertEqual(ok, true, "the legacy extraction path applies the update")
-    assertEqual(seen.archive, root .. "/bookorbit-edge-update.zip", "the downloaded zip is unpacked")
+    assertEqual(seen.archive, root .. "/booksatellite-update.zip", "the downloaded zip is unpacked")
     assertEqual(seen.extract_to, root .. "/bookorbit.koplugin.update", "extraction targets the staging dir")
     assertEqual(seen.stripped, true, "the legacy helper is asked to strip the archive root")
     assertEqual(readFile(plugin_dir .. "/main.lua"), "-- updated main\n", "the new main.lua is installed")

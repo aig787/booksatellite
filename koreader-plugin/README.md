@@ -1,6 +1,6 @@
-# BookOrbit Sync plugin for KOReader
+# BookSatellite
 
-Syncs your KOReader reading life into BookOrbit:
+BookSatellite is an unofficial fork of the BookOrbit plugin for KOReader. It syncs your KOReader reading activity with BookOrbit.
 
 - **Catalog browsing**: a reading-first dashboard on the device with libraries, collections, SmartScopes, authors, series and search, built from four configurable sections you choose the sources of. Mosaic or list view, read-status/format filters, downloads and bulk downloads, "On device" indicators, and a "Read" action for books already on the device.
 - **Progress sync**: pulls progress on book open (with a conflict prompt), pushes periodically and on close/suspend.
@@ -12,27 +12,27 @@ Only books BookOrbit already knows about are synced, matched by the same partial
 
 ## Install
 
-1. Copy `bookorbit-edge.koplugin/` from this repository into `koreader/plugins/` on your device and restart KOReader.
+1. Copy `booksatellite.koplugin/` from this repository into `koreader/plugins/` on your device and restart KOReader.
 2. If you need credentials, create them in the BookOrbit web settings under **KOReader**. Your account needs permission to use KOReader sync.
-3. In KOReader, open **Tools → BookOrbit Edge**. Enter your server address and KOReader credentials if you are signed out.
+3. In KOReader, open **Tools → BookSatellite**. Enter your server address and KOReader credentials if you are signed out.
 
-Edge and the official plugin can both be enabled. Their logins, settings, download folders, caches, and queues are separate. Both still use KOReader's reading position, annotations, and statistics for the same local book. If you use different servers and want to keep their reading data separate, use separate copies of the book or enable auto-sync for only one of them.
+BookSatellite and the official plugin can both be enabled. Their logins, settings, download folders, caches, and queues are separate. Both still use KOReader's reading position, annotations, and statistics for the same local book. If you use different servers and want to keep their reading data separate, use separate copies of the book or enable auto-sync for only one of them.
 
 ## Import an existing BookOrbit setup
 
-Open **Tools → BookOrbit Edge → Settings → Account → Import from BookOrbit** and choose **Import and restart**. Edge copies the saved BookOrbit preferences, sign-in, and sync state for that account from this reader. This also works for earlier Edge builds that stored their data under `bookorbit`.
+Open **Tools → BookSatellite → Settings → Account → Import from BookOrbit** and choose **Import and restart**. BookSatellite copies the saved BookOrbit preferences, sign-in, and sync state for that account from this reader.
 
-The import replaces the corresponding Edge preferences and same-account sync state. If BookOrbit is signed out, Edge imports preferences and keeps its current login. Gestures, KOReader settings, and queued uploads and downloads stay with their original installation.
+The import replaces the corresponding BookSatellite preferences and same-account sync state. If BookOrbit is signed out, BookSatellite imports preferences and keeps its current login. Gestures, KOReader settings, and queued uploads and downloads stay with their original installation.
 
 ## Setup
 
-Inside BookOrbit, the menu button (or a swipe down from the top edge, on any BookOrbit page) opens the BookOrbit menu: Sync now, Customize or Home, Files (close BookOrbit), every place in your library, Settings, Sync status and Help & about. In a book, the BookOrbit icon opens This book instead: this device's position beside BookOrbit's, Sync now, Open BookOrbit, and Jump or Stay when BookOrbit is further ahead. Sync now, Test connection and Recheck all books run in place: the sheet or page stays open and shows the progress, then how it went.
+Inside BookSatellite, the menu button (or a swipe down from the top edge, on any BookSatellite page) opens the BookSatellite menu: Sync now, Customize or Home, Files (close BookSatellite), every place in your library, Settings, Sync status and Help & about. In a book, the BookSatellite icon opens This book instead: this device's position beside BookOrbit's, Sync now, Open BookSatellite, and Jump or Stay when BookOrbit is further ahead. Sync now, Test connection and Recheck all books run in place: the sheet or page stays open and shows the progress, then how it went.
 
 1. Settings > Sync > Auto-sync to sync books automatically. Leave the stock "Progress sync" plugin unconfigured to avoid double syncing.
 2. Optional: Settings > Sync > Push while reading (default every 3 page turns, 0 disables mid-session pushes).
-3. Optional: Settings > Opening BookOrbit: show the file browser, open BookOrbit when KOReader starts, or make BookOrbit home (at startup and whenever you close a book). The same page sets a one-tap gesture shortcut (it names anything a gesture already does before replacing it) and turns the menu bar icon off.
-4. Optional: customize Home. It is a board of widgets over four pages (Home, Insights, Library, Decor): the first time it opens, pick a starting layout (Reader, Stats or Library), which only changes which of the first three comes first. Hold any widget, or use Customize in the BookOrbit menu, to move, resize, remove and add widgets; changes are kept per screen layout, so portrait and landscape can differ. Settings > Home also changes the starting layout, tile style and BookOrbit interface size (1.0x to 1.2x in 0.05x steps), or resets the board. Interface size scales text, controls, spacing and tap targets together; every screen keeps its device's layout (columns, margins, one or two column pages) at each size. A Home page that runs out of room hides its last widgets until a smaller size, and Edit Home says how many. Want to read and Up next in series need a server that advertises the dashboard-section capability, and A year ago needs a server that sends it; against an older server they show as empty, and Year in reading counts only this device's reading. "Tap Continue reading" (on by default) resumes an on-device book in one tap; hold for its actions. The Decor page holds the picture widgets: a reading buddy that reacts to your reading, the Chapter line (your current book as a metro line, with the time to each chapter; it appears after the book has been opened and closed once on this device), Next badge (needs a server that sends achievements, and achievements turned on), Gathering dust (one never-opened book on this device a day), Pages turned, Tree rings, Glyph of the day, an analog clock and the moon.
-5. Optional: assign one of the **BookOrbit Edge** actions to a gesture.
+3. Optional: Settings > Opening BookSatellite: show the file browser, open BookSatellite when KOReader starts, or make BookSatellite home (at startup and whenever you close a book). The same page sets a one-tap gesture shortcut (it names anything a gesture already does before replacing it) and turns the menu bar icon off.
+4. Optional: customize Home. It is a board of widgets over four pages (Home, Insights, Library, Decor): the first time it opens, pick a starting layout (Reader, Stats or Library), which only changes which of the first three comes first. Hold any widget, or use Customize in the BookSatellite menu, to move, resize, remove and add widgets; changes are kept per screen layout, so portrait and landscape can differ. Settings > Home also changes the starting layout, tile style and BookSatellite interface size (1.0x to 1.2x in 0.05x steps), or resets the board. Interface size scales text, controls, spacing and tap targets together; every screen keeps its device's layout (columns, margins, one or two column pages) at each size. A Home page that runs out of room hides its last widgets until a smaller size, and Edit Home says how many. Want to read and Up next in series need a server that advertises the dashboard-section capability, and A year ago needs a server that sends it; against an older server they show as empty, and Year in reading counts only this device's reading. "Tap Continue reading" (on by default) resumes an on-device book in one tap; hold for its actions. The Decor page holds the picture widgets: a reading buddy that reacts to your reading, the Chapter line (your current book as a metro line, with the time to each chapter; it appears after the book has been opened and closed once on this device), Next badge (needs a server that sends achievements, and achievements turned on), Gathering dust (one never-opened book on this device a day), Pages turned, Tree rings, Glyph of the day, an analog clock and the moon.
+5. Optional: assign one of the **BookSatellite** actions to a gesture.
 
 Interface size defaults to 1.05x when no preference is saved. Existing scale choices are preserved.
 
@@ -40,15 +40,15 @@ To add a companion, choose Customize > Add widget > Decor: Reading dog, Reading 
 
 The plugin extends KOReader's live menu order to keep its Tools entry below Calibre and its icon just before the main menu without replacing tabs or tools added by other plugins. Older BookOrbit-generated menu-order files are removed automatically; hand-maintained menu-order files keep their other entries.
 
-Settings > About & updates shows the installed version. Update Edge from its GitHub repository or the plugin store that installed it. Sync status shows recent sync activity and includes Technical details for bug reports.
+Settings > About & updates shows the installed version. Update BookSatellite from its GitHub repository or the plugin store that installed it. Sync status shows recent sync activity and includes Technical details for bug reports.
 
 ## How syncing works
 
 - With auto sync on: progress pulls on open (with conflict prompts), pushes every N page turns (debounced, skipped offline), and the whole book state (progress, highlights, status, rating, reading time) uploads from live memory on close and suspend.
 - Sync now on This book: checks BookOrbit for newer progress first, then does the same snapshot on demand.
-- Sync now in the BookOrbit menu (manual only): a full-library sweep - matches new books, then uploads reading time, highlights, statuses and progress for everything.
+- Sync now in the BookSatellite menu (manual only): a full-library sweep - matches new books, then uploads reading time, highlights, statuses and progress for everything.
 - Everything is incremental and resumable: watermarks, modification-time checks and change detection mean an interrupted sync just resumes, and resends are server-side no-ops.
-- Edge keeps its sync state in `settings/bookorbit_edge_sync_state.lua` and account-specific files with the same prefix.
+- BookSatellite keeps its sync state in `settings/booksatellite_sync_state.lua` and account-specific files with the same prefix.
 
 A first sync on a device with years of history uploads in batches of 500 events (roughly 400 requests per 200k events, a few minutes of background work), and is safe to interrupt.
 
@@ -82,7 +82,7 @@ New bookmarks retain their source file. Mapping into a structurally different si
 
 ## Translations
 
-The plugin follows KOReader's interface language. Its translations live in this repository as one gettext catalog per language under `bookorbit-edge.koplugin/l10n/`, contributed by pull request; Spanish and Russian ship today. Text a catalog lacks falls back to KOReader's own translation, then to English. To translate the plugin or add a language, see the [translator guide](l10n/README.md).
+The plugin follows KOReader's interface language. Its translations live in this repository as one gettext catalog per language under `booksatellite.koplugin/l10n/`, contributed by pull request; Spanish and Russian ship today. Text a catalog lacks falls back to KOReader's own translation, then to English. To translate the plugin or add a language, see the [translator guide](l10n/README.md).
 
 ## Limitations
 
@@ -96,4 +96,4 @@ The plugin follows KOReader's interface language. Its translations live in this 
 
 ### EPUB delivery defaults
 
-With plugin 1.7.0 and a supported server, set the default in BookOrbit web Settings > KOReader > Sync Settings > KOReader EPUB delivery. Devices can override the credential default. In KOReader, BookOrbit > Download > Settings > Read-aloud EPUB delivery edits the same server device setting. The single-download dialog offers Use BookOrbit default and an override to the other EPUB variant. Existing local preferences are imported once when the server has no configured default, and interrupted transfers keep their captured variant.
+With plugin 1.7.0 and a supported server, set the default in BookOrbit web Settings > KOReader > Sync Settings > KOReader EPUB delivery. Devices can override the credential default. In KOReader, BookSatellite > Download > Settings > Read-aloud EPUB delivery edits the same server device setting. The single-download dialog offers Use BookOrbit default and an override to the other EPUB variant. Existing local preferences are imported once when the server has no configured default, and interrupted transfers keep their captured variant.

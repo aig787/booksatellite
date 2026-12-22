@@ -12,10 +12,10 @@ error, because it stays English on the device.
 ]]
 
 local here = (arg and arg[0] or ""):match("^(.*[/\\])") or "./"
-local plugin = here .. "../bookorbit-edge.koplugin/"
+local plugin = here .. "../booksatellite.koplugin/"
 package.path = plugin .. "?.lua;" .. package.path
 
-local Po = require("bookorbit_edge.bookorbit_po")
+local Po = require("booksatellite.bookorbit_po")
 local LANGUAGES = dofile(plugin .. "l10n/languages.lua")
 
 local problems = {}
@@ -122,7 +122,7 @@ for _i, lang in ipairs(catalogs()) do
     local content = read(plugin .. "l10n/" .. lang .. ".po")
     local ok, entries, header = pcall(Po.parse, content)
     if not language then
-        problem("%s.po: add a %s row to bookorbit-edge.koplugin/l10n/languages.lua (see the translator guide)", lang, lang)
+        problem("%s.po: add a %s row to booksatellite.koplugin/l10n/languages.lua (see the translator guide)", lang, lang)
     elseif not ok then
         problem("%s.po: cannot be read: %s", lang, tostring(entries))
     else

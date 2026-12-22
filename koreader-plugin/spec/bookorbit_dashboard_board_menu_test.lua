@@ -44,15 +44,15 @@ package.loaded["util"] = {
         return tostring(value or ""):match("^%s*(.-)%s*$")
     end,
 }
-package.loaded["bookorbit_edge.bookorbit_api"] = {}
-package.loaded["bookorbit_edge.bookorbit_highlight_diagnostics"] = {}
-package.loaded["bookorbit_edge.bookorbit_sweep"] = {
+package.loaded["booksatellite.bookorbit_api"] = {}
+package.loaded["booksatellite.bookorbit_highlight_diagnostics"] = {}
+package.loaded["booksatellite.bookorbit_sweep"] = {
     syncStatus = function()
         return { lastSweepAt = 0, matched = 0, unmatched = 0 }
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
 local flushes = 0
 G_reader_settings = {
@@ -61,8 +61,8 @@ G_reader_settings = {
     end,
 }
 
-local MainMenu = require("bookorbit_edge.bookorbit_main_menu")
-local BoardStore = require("bookorbit_edge.bookorbit_board_store")
+local MainMenu = require("booksatellite.bookorbit_main_menu")
+local BoardStore = require("booksatellite.bookorbit_board_store")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

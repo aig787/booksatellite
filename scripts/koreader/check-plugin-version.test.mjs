@@ -7,7 +7,7 @@ import test from "node:test";
 
 import { checkPluginVersion, isNewer, readVersion } from "./check-plugin-version.mjs";
 
-const pluginDir = "koreader-plugin/bookorbit-edge.koplugin";
+const pluginDir = "koreader-plugin/booksatellite.koplugin";
 
 const makeRepo = (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), "plugin-version-"));

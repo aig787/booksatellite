@@ -1,4 +1,6 @@
-# BookOrbit Edge
+# BookSatellite
+
+BookSatellite is an unofficial fork of the BookOrbit plugin for KOReader. It downloads books from your BookOrbit library and synchronizes reading progress and highlights both ways.
 
 This is a modified version of BookOrbit and is not an official BookOrbit release.
 
@@ -6,32 +8,32 @@ This is a modified version of BookOrbit and is not an official BookOrbit release
 
 ### AppStore
 
-Once a release is published, open **Tools → App Store → Plugins** and search for `bookorbit-edge`. Select the entry from `aig787`, choose `bookorbit-edge.koplugin.zip` from the install options, and restart KOReader. [AppStore installation and usage](https://github.com/omer-faruq/appstore.koplugin#installation)
+Once a release is published, open **Tools → App Store → Plugins** and search for `booksatellite`. Select the entry from `aig787`, choose `booksatellite.koplugin.zip` from the install options, and restart KOReader. [AppStore installation and usage](https://github.com/omer-faruq/appstore.koplugin#installation)
 
-You can also use **Settings → Install plugin from URL** in AppStore. Enter `aig787` as the repository owner and `bookorbit-edge` as the repository name, then choose the release ZIP. Use **Check plugin updates** in AppStore for later releases. [AppStore plugin browser](https://github.com/omer-faruq/appstore.koplugin#navigating-the-four-appstore-sections)
+You can also use **Settings → Install plugin from URL** in AppStore. Enter `aig787` as the repository owner and `booksatellite` as the repository name, then choose the release ZIP. Use **Check plugin updates** in AppStore for later releases. [AppStore plugin browser](https://github.com/omer-faruq/appstore.koplugin#navigating-the-four-appstore-sections)
 
 ### Storefront
 
-Once Edge appears in Storefront’s catalog, open **Tools → Storefront → Plugins** and search for `bookorbit-edge`. Select the entry from `aig787`, tap **Install**, and restart KOReader. Use the **Updates** tab for later releases. [Storefront installation](https://github.com/ultimatejimmy/storefront.koplugin/wiki/1.-Installation) · [Storefront usage](https://github.com/ultimatejimmy/storefront.koplugin/wiki/2.-Usage)
+Once BookSatellite appears in Storefront’s catalog, open **Tools → Storefront → Plugins** and search for `booksatellite` or `bookorbit`. Select `booksatellite` from `aig787`, tap **Install**, and restart KOReader. Use the **Updates** tab for later releases. [Storefront installation](https://github.com/ultimatejimmy/storefront.koplugin/wiki/1.-Installation) · [Storefront usage](https://github.com/ultimatejimmy/storefront.koplugin/wiki/2.-Usage)
 
 If a recent release has yet to appear, use **Settings → Refresh catalog** in Storefront and search again. [Storefront catalog refresh](https://github.com/ultimatejimmy/storefront.koplugin/wiki/6.-Settings#top-level-action-refresh-catalog)
 
 ### ZenPM custom source
 
-Once the source is deployed, open **ZenPM → Sources → Add Source** and enter `https://aig787.github.io/bookorbit-edge/`. Find **BookOrbit Edge** in that source, install it, and restart KOReader.
+Once the source is deployed, open **ZenPM → Sources → Add Source** and enter `https://aig787.github.io/booksatellite/`. Find **BookSatellite** in that source, install it, and restart KOReader.
 
 ### Manual installation
 
-1. Extract `bookorbit-edge.koplugin/` from the release ZIP, or copy it from `koreader-plugin/` in this repository.
+1. Extract `booksatellite.koplugin/` from the release ZIP, or copy it from `koreader-plugin/` in this repository.
 2. Place the folder in `koreader/plugins/` on your device and restart KOReader.
 
 ### Set up and update
 
-Open **Tools → BookOrbit Edge** and enter your BookOrbit server address and KOReader credentials. To copy an existing BookOrbit setup, open **Settings → Account → Import from BookOrbit** in Edge. This also works for earlier Edge builds that stored their data under `bookorbit`. [Plugin setup and usage](koreader-plugin/README.md#install) · [Import details](koreader-plugin/README.md#import-an-existing-bookorbit-setup)
+Open **Tools → BookSatellite** and enter your BookOrbit server address and KOReader credentials. To copy an existing official plugin setup, open **Settings → Account → Import from BookOrbit**. [Plugin setup and usage](koreader-plugin/README.md#install) · [Import details](koreader-plugin/README.md#import-an-existing-bookorbit-setup)
 
-You can enable Edge and the official plugin together. Each keeps its own login, preferences, sync state, and queued work.
+You can enable BookSatellite and the official plugin together. Each keeps its own login, preferences, sync state, and queued work.
 
-Update Edge through the store that installed it or replace the Edge plugin folder with a newer release. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
+Update BookSatellite through the store that installed it or replace its plugin folder with a newer release. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
 
 ## Changes from the official plugin
 
@@ -65,22 +67,22 @@ For contribution and on-device testing guidance, see [CONTRIBUTING.md](CONTRIBUT
 python3 koreader-plugin/tools/package_plugin.py HEAD
 ```
 
-The builder reads committed files and writes `dist/bookorbit-edge.koplugin.zip`. The archive contains a single `bookorbit-edge.koplugin/` folder with the plugin and its notices. **About & updates** links to the exact Git revision used for the build.
+The builder reads committed files and writes `dist/booksatellite.koplugin.zip`. The archive contains a single `booksatellite.koplugin/` folder with the plugin and its notices. **About & updates** links to the exact Git revision used for the build.
 
 ### Publish a release
 
 1. Set the release version in `main.lua` and `_meta.lua`, then push a matching `vX.Y.Z` tag. **KOReader CI** runs the checks and verifies that plugin changes since the previous stable tag have a higher version.
-2. Download the CI run’s `koreader-plugin` artifact and attach the `bookorbit-edge.koplugin.zip` inside it to the GitHub release. To build the same ZIP locally, pass the tag to `package_plugin.py` in place of `HEAD`.
+2. Download the CI run’s `koreader-plugin` artifact and attach the `booksatellite.koplugin.zip` inside it to the GitHub release. To build the same ZIP locally, pass the tag to `package_plugin.py` in place of `HEAD`.
 
 The upstream terms cover the public name, branding, and attribution. [Additional terms](ADDITIONAL_TERMS.md)
 
 ### List the release in AppStore and Storefront
 
-Add the `koreader-plugin` topic to the public GitHub repository and publish the release with `bookorbit-edge.koplugin.zip` attached. AppStore discovers the repository through GitHub search, and Storefront picks it up when its hosted catalog refreshes. ZenPM uses the same ZIP through the custom source. [AppStore discovery](https://github.com/omer-faruq/appstore.koplugin) · [Storefront catalog builder](https://github.com/ultimatejimmy/storefront.koplugin/blob/main/tools/build_catalog.py)
+Set the GitHub repository description to “An unofficial fork of the BookOrbit plugin for KOReader” so Storefront users can find BookSatellite by searching for BookOrbit. Add the `koreader-plugin` topic and publish the release with `booksatellite.koplugin.zip` attached. AppStore discovers the repository through GitHub search, and Storefront picks it up when its hosted catalog refreshes. ZenPM uses the same ZIP through the custom source. [AppStore discovery](https://github.com/omer-faruq/appstore.koplugin) · [Storefront search](https://github.com/ultimatejimmy/storefront.koplugin/blob/26.12.18/storefront.koplugin/main.lua#L6067-L6108)
 
 ### Deploy the ZenPM source
 
-Select **GitHub Actions** under the repository’s **Settings → Pages → Build and deployment → Source**. The **Publish ZenPM source** workflow indexes published stable `vX.Y.Z` releases that include `bookorbit-edge.koplugin.zip`. Attach the ZIP before publishing the release. Run the workflow manually after changing an already-published release or its assets.
+Select **GitHub Actions** under the repository’s **Settings → Pages → Build and deployment → Source**. The **Publish ZenPM source** workflow indexes published stable `vX.Y.Z` releases that include `booksatellite.koplugin.zip`. Attach the ZIP before publishing the release. Run the workflow manually after changing an already-published release or its assets.
 
 ### Track upstream
 

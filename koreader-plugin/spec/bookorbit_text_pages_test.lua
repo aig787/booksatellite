@@ -1,18 +1,18 @@
 -- Long text turns page by page: highlights are packed whole onto pages, and
 -- the back button names the book without its subtitle.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
 local function identity(value) return value end
-for _, name in ipairs({ "device", "ui/widget/textboxwidget", "ui/uimanager", "datetime", "bookorbit_edge.bookorbit_board_ui",
-    "bookorbit_edge.bookorbit_detail_data", "bookorbit_edge.bookorbit_dialog_ui", "bookorbit_edge.bookorbit_menu_page", "bookorbit_edge.bookorbit_menu_ui" }) do
+for _, name in ipairs({ "device", "ui/widget/textboxwidget", "ui/uimanager", "datetime", "booksatellite.bookorbit_board_ui",
+    "booksatellite.bookorbit_detail_data", "booksatellite.bookorbit_dialog_ui", "booksatellite.bookorbit_menu_page", "booksatellite.bookorbit_menu_ui" }) do
     package.loaded[name] = {}
 end
 package.loaded["gettext"] = identity
 package.loaded["ffi/util"] = { template = identity }
-package.loaded["bookorbit_edge.bookorbit_board_metrics"] = { INK = {}, px = identity, lh = identity }
+package.loaded["booksatellite.bookorbit_board_metrics"] = { INK = {}, px = identity, lh = identity }
 
-local TextPages = require("bookorbit_edge.bookorbit_text_pages")
+local TextPages = require("booksatellite.bookorbit_text_pages")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then error(string.format("%s: expected %s, got %s", label, tostring(expected), tostring(actual))) end

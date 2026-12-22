@@ -56,11 +56,11 @@ package.loaded["luasettings"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local BookOrbitState = require("bookorbit_edge.bookorbit_state")
+local BookOrbitState = require("booksatellite.bookorbit_state")
 local state = BookOrbitState.open()
-local state_path = temp_root .. "/bookorbit_edge_sync_state.lua"
+local state_path = temp_root .. "/booksatellite_sync_state.lua"
 
 state.global.marker = "first"
 state:flush()

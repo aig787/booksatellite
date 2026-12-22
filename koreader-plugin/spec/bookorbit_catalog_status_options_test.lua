@@ -1,7 +1,7 @@
 -- The detail page's status sheet is the only place a device can undo its own
 -- status write, so Unread has to be among the statuses a device may set.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 local function identity(value) return value end
 
@@ -66,12 +66,12 @@ package.loaded["ffi/util"] = {
     end,
 }
 package.loaded["gettext"] = setmetatable({}, { __call = function(_, value) return value end })
-package.loaded["bookorbit_edge.bookorbit_catalog_widgets"] = { focusable = identity }
+package.loaded["booksatellite.bookorbit_catalog_widgets"] = { focusable = identity }
 -- The page itself is drawn by bookorbit_detail_view; the dialog never touches it.
-package.loaded["bookorbit_edge.bookorbit_detail_view"] = {}
+package.loaded["booksatellite.bookorbit_detail_view"] = {}
 
-local CatalogUtil = require("bookorbit_edge.bookorbit_catalog_util")
-local CatalogDetail = require("bookorbit_edge.bookorbit_catalog_detail")
+local CatalogUtil = require("booksatellite.bookorbit_catalog_util")
+local CatalogDetail = require("booksatellite.bookorbit_catalog_detail")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

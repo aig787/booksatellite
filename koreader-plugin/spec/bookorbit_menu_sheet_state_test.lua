@@ -1,17 +1,17 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ffi/util"] = { template = function(text) return text end }
 package.loaded["ui/network/manager"] = { isConnected = function() return true end }
 package.loaded["datetime"] = { secondsToHour = function() return "12:00" end }
-package.loaded["bookorbit_edge.bookorbit_board_metrics"] = { INK = {}, px = function(value) return value end }
-package.loaded["bookorbit_edge.bookorbit_board_ui"] = {}
-package.loaded["bookorbit_edge.bookorbit_menu_page"] = {}
-package.loaded["bookorbit_edge.bookorbit_menu_ui"] = {
+package.loaded["booksatellite.bookorbit_board_metrics"] = { INK = {}, px = function(value) return value end }
+package.loaded["booksatellite.bookorbit_board_ui"] = {}
+package.loaded["booksatellite.bookorbit_menu_page"] = {}
+package.loaded["booksatellite.bookorbit_menu_ui"] = {
     serverHost = function() return "localhost" end,
     ago = function(value) return value and "recently" or nil end,
 }
 G_reader_settings = { isTrue = function() return false end }
-local Sheet = require("bookorbit_edge.bookorbit_menu_sheet")
+local Sheet = require("booksatellite.bookorbit_menu_sheet")
 local plugin = { settings = {}, isLoggedIn = function() return true end }
 local catalog = { current_context = {} }
 local function check(context, expected)

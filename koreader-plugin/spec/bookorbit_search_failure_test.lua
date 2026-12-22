@@ -1,13 +1,13 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ffi/util"] = { template = function(text, value) return (text:gsub("%%1", value or "")) end }
 package.loaded["document/documentregistry"] = {}
 package.loaded["util"] = { trim = function(text) return text:match("^%s*(.-)%s*$") end }
 for _, name in ipairs({ "device", "ui/widget/infomessage", "ui/network/manager", "ui/uimanager",
-    "datetime", "logger", "bookorbit_edge.bookorbit_board_data", "bookorbit_edge.bookorbit_board_metrics",
-    "bookorbit_edge.bookorbit_capabilities", "bookorbit_edge.bookorbit_list_cache", "bookorbit_edge.bookorbit_list_data",
-    "bookorbit_edge.bookorbit_list_pages", "bookorbit_edge.bookorbit_list_view" }) do package.loaded[name] = {} end
-local Lists = require("bookorbit_edge.bookorbit_catalog_lists")
+    "datetime", "logger", "booksatellite.bookorbit_board_data", "booksatellite.bookorbit_board_metrics",
+    "booksatellite.bookorbit_capabilities", "booksatellite.bookorbit_list_cache", "booksatellite.bookorbit_list_data",
+    "booksatellite.bookorbit_list_pages", "booksatellite.bookorbit_list_view" }) do package.loaded[name] = {} end
+local Lists = require("booksatellite.bookorbit_catalog_lists")
 local function run(failed_stage, failure, populated)
     local calls, retries, switched = 0, {}, nil
     local catalog = setmetatable({ client = {} }, { __index = Lists })

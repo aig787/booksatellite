@@ -57,9 +57,9 @@ package.loaded["libs/libkoreader-lfs"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local StateManager = require("bookorbit_edge.bookorbit_state_manager")
+local StateManager = require("booksatellite.bookorbit_state_manager")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

@@ -107,7 +107,7 @@ package.loaded["util"] = {
 package.loaded["gettext"] = setmetatable({
     ngettext = function(one, many, count) return count == 1 and one or many end,
 }, { __call = function(_, text) return text end })
-package.loaded["bookorbit_edge.bookorbit_catalog_util"] = {
+package.loaded["booksatellite.bookorbit_catalog_util"] = {
     cloneParams = function(value)
         local copy = {}
         for key, item in pairs(value or {}) do copy[key] = item end
@@ -133,7 +133,7 @@ package.loaded["bookorbit_edge.bookorbit_catalog_util"] = {
 local link_batches = {}
 local unmatched_batches = {}
 local applied_library_versions = {}
-package.loaded["bookorbit_edge.bookorbit_state_manager"] = {
+package.loaded["booksatellite.bookorbit_state_manager"] = {
     linkFiles = function(entries)
         table.insert(link_batches, entries)
         return #link_batches
@@ -149,7 +149,7 @@ package.loaded["bookorbit_edge.bookorbit_state_manager"] = {
 
 local transfers = {}
 local transfer_result_hash
-package.loaded["bookorbit_edge.bookorbit_download_transfer"] = {
+package.loaded["booksatellite.bookorbit_download_transfer"] = {
     sweepStale = function() return 0 end,
     run = function(opts)
         table.insert(transfers, opts.destination)
@@ -170,7 +170,7 @@ local function summaryText(summary)
     for _, note in ipairs(summary.notes) do table.insert(lines, note) end
     return table.concat(lines, "\n")
 end
-package.loaded["bookorbit_edge.bookorbit_bulk_sheet"] = {
+package.loaded["booksatellite.bookorbit_bulk_sheet"] = {
     openPlan = function(_, plan)
         table.insert(plans, plan)
         return plan
@@ -183,20 +183,20 @@ package.loaded["bookorbit_edge.bookorbit_bulk_sheet"] = {
         return sheet
     end,
 }
-package.loaded["bookorbit_edge.bookorbit_dialog_ui"] = {
+package.loaded["booksatellite.bookorbit_dialog_ui"] = {
     choose = function(o) table.insert(choices, o) end,
     actions = function(o) shown_widget = { actions = o } end,
 }
-package.loaded["bookorbit_edge.bookorbit_toast"] = {
+package.loaded["booksatellite.bookorbit_toast"] = {
     show = function(text) shown_widget = { text = text } end,
     error = function(text) shown_widget = { text = text } end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local BulkDownload = require("bookorbit_edge.bookorbit_catalog_bulk_download")
-local CatalogDownload = require("bookorbit_edge.bookorbit_catalog_download")
-local Capabilities = require("bookorbit_edge.bookorbit_capabilities")
+local BulkDownload = require("booksatellite.bookorbit_catalog_bulk_download")
+local CatalogDownload = require("booksatellite.bookorbit_catalog_download")
+local Capabilities = require("booksatellite.bookorbit_capabilities")
 
 local Catalog = {}
 BulkDownload.install(Catalog)
@@ -640,8 +640,8 @@ local cancel_ctx = {
 }
 Catalog.bulk_running = true
 Catalog.bulk_ctx = cancel_ctx
-local original_transfer = package.loaded["bookorbit_edge.bookorbit_download_transfer"].run
-package.loaded["bookorbit_edge.bookorbit_download_transfer"].run = function(opts)
+local original_transfer = package.loaded["booksatellite.bookorbit_download_transfer"].run
+package.loaded["booksatellite.bookorbit_download_transfer"].run = function(opts)
     cancel_ctx.cancel_requested = true
     assertEqual(opts.is_current(), true, "stop after current still publishes the current file")
     Catalog.bulk_ctx = {}
@@ -653,7 +653,7 @@ local kept_current = Catalog:bulkDownloadFile(cancel_ctx, { id = 1, title = "Cur
     { id = 101, sizeBytes = 42, fileHash = "current-file-hash" }, "/downloads/current.epub", 1)
 assertEqual(kept_current, true, "the completed current file is not counted as a failure")
 assertEqual(#cancel_ctx.pending_links, 1, "the completed current file is queued for linking")
-package.loaded["bookorbit_edge.bookorbit_download_transfer"].run = original_transfer
+package.loaded["booksatellite.bookorbit_download_transfer"].run = original_transfer
 cancel_ctx.cancel_requested = false
 cancel_ctx.pending_links = {}
 local realBulkProcessBook = Catalog.bulkProcessBook
@@ -678,7 +678,7 @@ Catalog.client = makeClient{
         return { items = { manifestBook(1, "hash1001"), manifestBook(2, "hash1002") }, hasNext = false }
     end,
 }
-local transfer = package.loaded["bookorbit_edge.bookorbit_download_transfer"]
+local transfer = package.loaded["booksatellite.bookorbit_download_transfer"]
 local realTransferRun = transfer.run
 transfer.run = function(opts)
     local active = Catalog.bulk_ctx
@@ -861,7 +861,7 @@ assertEqual(fetched.variant, "audioless_epub", "book details use the refreshed p
 assertEqual(Catalog.client.delivery_settings.readAloudDelivery, "audioless_epub", "book detail fetch retains parent preference state")
 assertEqual(persisted.catalog_delivery_server_profiles[key], "audioless_epub", "book detail preference survives restart")
 Capabilities.remember(Catalog.client, { capabilities = {} })
-assertEqual(require("bookorbit_edge.bookorbit_delivery").preference(Catalog.settings, Catalog.client), "audioless_epub", "downgrade preserves the cached server preference")
+assertEqual(require("booksatellite.bookorbit_delivery").preference(Catalog.settings, Catalog.client), "audioless_epub", "downgrade preserves the cached server preference")
 print("catalog delivery fork isolation: ok")
 
 resetRun()
@@ -909,7 +909,7 @@ Catalog.client = makeClient{
 function Catalog.client:getDeliverySettings()
     return { readAloudDelivery = configured_variant, credentialDefault = configured_variant, deviceConfigured = true }
 end
-local account_key = require("bookorbit_edge.bookorbit_delivery").key(Catalog.client)
+local account_key = require("booksatellite.bookorbit_delivery").key(Catalog.client)
 checkpoint_store.record = { source_key = account_key .. "|" .. configured_variant .. "|filter|", cursor = "old-cursor" }
 local source = { kind = "filter", label = "All", total = 3, params = {} }
 Catalog:startBulkSource(source)

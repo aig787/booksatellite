@@ -3,7 +3,7 @@
 -- assertions pin the binding order, the one-connection-per-call lifecycle and
 -- the single reopen a busy database gets before the query is given up on.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 local FakeSqlite = require("helpers/fake_sqlite")
 
@@ -18,8 +18,8 @@ end
 
 local function load(respond, opts)
     local stats = FakeSqlite.install(respond, opts)
-    package.loaded["bookorbit_edge.bookorbit_stats_reader"] = nil
-    return require("bookorbit_edge.bookorbit_stats_reader"), stats
+    package.loaded["booksatellite.bookorbit_stats_reader"] = nil
+    return require("booksatellite.bookorbit_stats_reader"), stats
 end
 
 -- Row ids and the digest guard.

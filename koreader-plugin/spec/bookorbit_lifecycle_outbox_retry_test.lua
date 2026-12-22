@@ -1,4 +1,4 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
 
 package.loaded["datastorage"] = { getSettingsDir = function() return "/unused" end }
 package.loaded["dump"] = function() return "{}" end
@@ -11,7 +11,7 @@ package.loaded["util"] = {
     writeToFile = function() return false end,
 }
 
-local Outbox = require("bookorbit_edge.bookorbit_lifecycle_outbox")
+local Outbox = require("booksatellite.bookorbit_lifecycle_outbox")
 local TempFilesystem = require("helpers/temp_filesystem")
 
 local function assertEqual(actual, expected, label)

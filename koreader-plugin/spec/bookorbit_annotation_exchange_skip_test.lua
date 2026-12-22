@@ -43,10 +43,10 @@ package.loaded["libs/libkoreader-lfs"] = {
     attributes = function() return nil end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local BookOrbitAnnotations = require("bookorbit_edge.bookorbit_annotations")
-local BookOrbitSidecar = require("bookorbit_edge.bookorbit_sidecar")
+local BookOrbitAnnotations = require("booksatellite.bookorbit_annotations")
+local BookOrbitSidecar = require("booksatellite.bookorbit_sidecar")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -307,9 +307,9 @@ local function read(path)
     return content
 end
 
-local plugin_dir = "koreader-plugin/bookorbit-edge.koplugin/"
-local annotations_source = read(plugin_dir .. "bookorbit_edge/bookorbit_annotations.lua")
-local book_sync_source = read(plugin_dir .. "bookorbit_edge/bookorbit_book_sync.lua")
+local plugin_dir = "koreader-plugin/booksatellite.koplugin/"
+local annotations_source = read(plugin_dir .. "booksatellite/bookorbit_annotations.lua")
+local book_sync_source = read(plugin_dir .. "booksatellite/bookorbit_book_sync.lua")
 assert(not annotations_source:find("table.remove(delta, 1)", 1, true),
     "the exchange delta must not be drained from the front")
 assert(not book_sync_source:find("table.remove(ctx.ann_delta, 1)", 1, true),

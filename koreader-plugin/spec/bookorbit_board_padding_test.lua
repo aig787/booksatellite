@@ -1,4 +1,4 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
 local widget = {}
 function widget:new(options) return options or {} end
@@ -15,10 +15,10 @@ end
 package.loaded["ui/bidi"] = {}
 package.loaded["ui/renderimage"] = {}
 package.loaded["device"] = { screen = {} }
-package.loaded["bookorbit_edge.bookorbit_board_icons"] = {}
-package.loaded["bookorbit_edge.bookorbit_board_metrics"] = { INK = {}, px = function(n) return n end }
+package.loaded["booksatellite.bookorbit_board_icons"] = {}
+package.loaded["booksatellite.bookorbit_board_metrics"] = { INK = {}, px = function(n) return n end }
 
-local BoardUI = require("bookorbit_edge.bookorbit_board_ui")
+local BoardUI = require("booksatellite.bookorbit_board_ui")
 local function child(height)
     return { getSize = function() return { w = 50, h = height } end }
 end

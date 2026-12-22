@@ -5,9 +5,9 @@
 -- counters rather than the array length, and everything that walks the queue
 -- starts at the head.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local BookOrbitQueue = require("bookorbit_edge.bookorbit_queue")
+local BookOrbitQueue = require("booksatellite.bookorbit_queue")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

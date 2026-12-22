@@ -2,7 +2,7 @@
 -- and ack loop, the skip stamp and the error classification the call sites
 -- branch on.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 local sidecar_annotations = {}
 package.loaded["docsettings"] = {
@@ -29,12 +29,12 @@ package.loaded["ffi/util"] = { template = function(pattern, a) return (pattern:g
 package.loaded["gettext"] = function(value) return value end
 package.loaded["libs/libkoreader-lfs"] = { attributes = function() return nil end }
 package.loaded["ui/widget/booklist"] = { setBookInfoCacheProperty = function() end }
-package.loaded["bookorbit_edge.bookorbit_capabilities"] = {
+package.loaded["booksatellite.bookorbit_capabilities"] = {
     supports = function() return true end,
     markUnsupported = function() end,
 }
 
-local BookOrbitBookmarks = require("bookorbit_edge.bookorbit_bookmarks")
+local BookOrbitBookmarks = require("booksatellite.bookorbit_bookmarks")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

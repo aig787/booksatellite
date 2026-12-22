@@ -16,9 +16,9 @@ package.loaded["ffi/util"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local Shortcut = require("bookorbit_edge.bookorbit_shortcut")
+local Shortcut = require("booksatellite.bookorbit_shortcut")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -60,7 +60,7 @@ assertEqual(data.gesture_fm.hold_top_left_corner, nil, "reader-only gesture is n
 assertEqual(data.gesture_reader.hold_top_left_corner[Shortcut.ACTION], true, "bound in books")
 assertEqual(Shortcut.current(data), "hold_top_left_corner", "the bound gesture is the current one")
 text = Shortcut.describe(data, "hold_top_left_corner", name_of)
-assertEqual(text, "Opens BookOrbit", "the current gesture says so")
+assertEqual(text, "Opens BookSatellite", "the current gesture says so")
 
 -- Picking a shared gesture releases the first and binds both contexts.
 Shortcut.bind(data, "tap_right_bottom_corner")

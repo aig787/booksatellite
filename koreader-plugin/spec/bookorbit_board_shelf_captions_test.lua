@@ -1,4 +1,4 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 package.loaded["gettext"] = function(value) return value end
 package.loaded["datetime"] = {}
 package.loaded["ffi/util"] = { template = function(value, replacement) return (value:gsub("%%1", tostring(replacement))) end }
@@ -9,9 +9,9 @@ package.loaded["device"] = { screen = {
     getHeight = function() return 1680 end,
     getDPI = function() return 300 end,
 } }
-package.loaded["bookorbit_edge.bookorbit_board_store"] = { shelfKey = function(props) return props.source end }
-package.loaded["bookorbit_edge.bookorbit_board_data"] = {}
-local Metrics = require("bookorbit_edge.bookorbit_board_metrics")
+package.loaded["booksatellite.bookorbit_board_store"] = { shelfKey = function(props) return props.source end }
+package.loaded["booksatellite.bookorbit_board_data"] = {}
+local Metrics = require("booksatellite.bookorbit_board_metrics")
 local function node(w, h, children, label)
     return { w = w, h = h, children = children, label = label,
         getSize = function() return { w = w, h = h } end }
@@ -33,7 +33,7 @@ local function stack(options, items, vertical)
     assert(not options.h or h <= options.h, "captions must fit above the bottom padding")
     return node(options.w or w, options.h or h, items)
 end
-package.loaded["bookorbit_edge.bookorbit_board_ui"] = {
+package.loaded["booksatellite.bookorbit_board_ui"] = {
     text = function(value, options) return node(options.w or Metrics.px(#value * 6), Metrics.lh1(options.s), nil, value) end,
     icon = function(_, size) return node(size, size) end,
     space = function(w, h) return node(w or 0, h or 0) end,
@@ -44,7 +44,7 @@ package.loaded["bookorbit_edge.bookorbit_board_ui"] = {
     vstack = function(options, items) return stack(options, items, true) end,
     hstack = function(options, items) return stack(options, items, false) end,
 }
-local Widgets = require("bookorbit_edge.bookorbit_board_widgets")
+local Widgets = require("booksatellite.bookorbit_board_widgets")
 local sources = { "random", "recently-added", "want-to-read", "up-next-in-series", "pick-back-up", "finished", "in-progress" }
 local book = { id = "book", title = "A visible book title", authors = { "An author" }, seriesName = "A series", seriesIndex = 2 }
 for _, scale in ipairs(Metrics.UI_SCALES) do

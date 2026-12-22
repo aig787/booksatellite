@@ -47,9 +47,9 @@ package.loaded["luasettings"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local ListCache = require("bookorbit_edge.bookorbit_list_cache")
+local ListCache = require("booksatellite.bookorbit_list_cache")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -73,13 +73,13 @@ assertEqual(ListCache.get(ListCache.key(account, { sort = "title", page = 2, siz
 -- Two keys whose hashes collide: the stored key decides.
 local stub_md5 = package.loaded["ffi/sha2"].md5
 package.loaded["ffi/sha2"].md5 = function() return "same" end
-package.loaded["bookorbit_edge.bookorbit_list_cache"] = nil
-local Colliding = require("bookorbit_edge.bookorbit_list_cache")
+package.loaded["booksatellite.bookorbit_list_cache"] = nil
+local Colliding = require("booksatellite.bookorbit_list_cache")
 Colliding.put("first", { items = {} }, 1)
 assertEqual(Colliding.get("second"), nil, "a colliding key never serves another page")
 package.loaded["ffi/sha2"].md5 = stub_md5
-package.loaded["bookorbit_edge.bookorbit_list_cache"] = nil
-ListCache = require("bookorbit_edge.bookorbit_list_cache")
+package.loaded["booksatellite.bookorbit_list_cache"] = nil
+ListCache = require("booksatellite.bookorbit_list_cache")
 
 ListCache.MAX = 3
 for page = 1, 5 do ListCache.put(ListCache.key(account, { page = page }), { items = {} }, page) end

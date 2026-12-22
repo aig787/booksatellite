@@ -64,12 +64,12 @@ package.loaded["device"] = {
     isTouchDevice = function() return touch end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
 local function loadWidgets()
-    package.loaded["bookorbit_edge.bookorbit_catalog_widgets"] = nil
-    package.loaded["bookorbit_edge.bookorbit_catalog_util"] = nil
-    return require("bookorbit_edge.bookorbit_catalog_widgets")
+    package.loaded["booksatellite.bookorbit_catalog_widgets"] = nil
+    package.loaded["booksatellite.bookorbit_catalog_util"] = nil
+    return require("booksatellite.bookorbit_catalog_widgets")
 end
 
 local function assertEqual(actual, expected, label)
@@ -113,9 +113,9 @@ local function read(path)
     return content
 end
 
-local plugin_dir = "koreader-plugin/bookorbit-edge.koplugin/"
+local plugin_dir = "koreader-plugin/booksatellite.koplugin/"
 for _, name in ipairs({ "bookorbit_catalog_widgets.lua" }) do
-    local source = read(plugin_dir .. "bookorbit_edge/" .. name)
+    local source = read(plugin_dir .. "booksatellite/" .. name)
     local roots, wrapped = 0, 0
     for assignment in source:gmatch("self%[1%] = ([%w_.]+)") do
         roots = roots + 1
@@ -130,7 +130,7 @@ end
 -- The detail page builds every control through one helper, region(), which
 -- must wrap what it draws in the focus frame; the only other region is the
 -- device status in the header, which takes no taps and joins no focus row.
-local view = read(plugin_dir .. "bookorbit_edge/bookorbit_detail_view.lua")
+local view = read(plugin_dir .. "booksatellite/bookorbit_detail_view.lua")
 local regions, focusable_regions = 0, 0
 for line in view:gmatch("[^\n]+") do
     if line:find("Region:new{", 1, true) then

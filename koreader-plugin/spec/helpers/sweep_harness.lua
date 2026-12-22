@@ -150,7 +150,7 @@ function SweepHarness.install(opts)
     -- the same process has to make them resolve again or it silently keeps
     -- talking to the previous fixture.
     for name in pairs(package.loaded) do
-        if type(name) == "string" and name:match("^bookorbit_") then
+        if type(name) == "string" and name:match("^booksatellite%.") then
             package.loaded[name] = nil
         end
     end
@@ -268,7 +268,7 @@ function SweepHarness.install(opts)
         for _i, note in ipairs(result.notes or {}) do table.insert(lines, note) end
         return table.concat(lines, "\n")
     end
-    package.loaded["bookorbit_edge.bookorbit_sync_sheet"] = {
+    package.loaded["booksatellite.bookorbit_sync_sheet"] = {
         open = function()
             local sheet = { progress = nil }
             handle.dialog = sheet
@@ -277,7 +277,7 @@ function SweepHarness.install(opts)
             return sheet
         end,
     }
-    package.loaded["bookorbit_edge.bookorbit_toast"] = {
+    package.loaded["booksatellite.bookorbit_toast"] = {
         show = function(text) handle.shown = { text = text } end,
         error = function(text) handle.shown = { text = text } end,
     }
@@ -298,9 +298,9 @@ function SweepHarness.install(opts)
         sidecar[key] = value
     end
     handle.sidecar = sidecar
-    package.loaded["bookorbit_edge.bookorbit_sidecar"] = sidecar
+    package.loaded["booksatellite.bookorbit_sidecar"] = sidecar
 
-    package.loaded["bookorbit_edge.bookorbit_annotations"] = {
+    package.loaded["booksatellite.bookorbit_annotations"] = {
         exchangeBook = function(exchange_opts)
             table.insert(handle.calls.annotation_exchanges, exchange_opts)
             return { uploaded = #(exchange_opts.annotations or {}), applied = 0, deleted = 0, failed = 0, had_errors = false }
@@ -308,7 +308,7 @@ function SweepHarness.install(opts)
         readWatermark = function() return "" end,
         advanceWatermark = function() end,
     }
-    package.loaded["bookorbit_edge.bookorbit_bookmarks"] = {
+    package.loaded["booksatellite.bookorbit_bookmarks"] = {
         enabled = function() return opts.bookmark_sync == true end,
         markUnsupported = function() end,
         canSkipExchange = function() return false end,
@@ -318,17 +318,17 @@ function SweepHarness.install(opts)
             return { uploaded = 0, applied = 0, deleted = 0, failed = 0, had_errors = false }
         end,
     }
-    package.loaded["bookorbit_edge.bookorbit_highlight_summary"] = {
+    package.loaded["booksatellite.bookorbit_highlight_summary"] = {
         normalize = function(value) return value end,
         add = function(value) return value end,
         addBookmarks = function(value) return value end,
         hasCounts = function() return false end,
         hasRemoteChanges = function() return false end,
     }
-    package.loaded["bookorbit_edge.bookorbit_api"] = { new = function() return installClient(handle) end }
-    package.loaded["bookorbit_edge.bookorbit_book_sync"] = { isRunning = function() return false end }
+    package.loaded["booksatellite.bookorbit_api"] = { new = function() return installClient(handle) end }
+    package.loaded["booksatellite.bookorbit_book_sync"] = { isRunning = function() return false end }
 
-    local BookOrbitState = require("bookorbit_edge.bookorbit_state")
+    local BookOrbitState = require("booksatellite.bookorbit_state")
     local initial = opts.state or {}
     handle.state = BookOrbitState.snapshot({
         books = initial.books or {},
@@ -339,7 +339,7 @@ function SweepHarness.install(opts)
     }, function()
         handle.flushes = handle.flushes + 1
     end)
-    package.loaded["bookorbit_edge.bookorbit_state_manager"] = {
+    package.loaded["booksatellite.bookorbit_state_manager"] = {
         session = function() return handle.state end,
         summary = function() return {} end,
     }

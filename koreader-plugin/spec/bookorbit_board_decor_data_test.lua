@@ -30,7 +30,7 @@ package.loaded["datetime"] = {
 }
 package.loaded["device"] = { hasFrontlight = function() return false end }
 package.loaded["ui/network/manager"] = { isConnected = function() return true end }
-package.loaded["bookorbit_edge.bookorbit_stats_reader"] = {}
+package.loaded["booksatellite.bookorbit_stats_reader"] = {}
 package.loaded["lua-ljsqlite3/init"] = false
 package.loaded["datastorage"] = { getSettingsDir = function() return "/nonexistent" end, getDataDir = function() return "/nonexistent" end }
 
@@ -51,10 +51,10 @@ package.loaded["docsettings"] = {
     hasSidecarFile = function(_, path) return files[path] and files[path].sidecar == true end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local BoardData = require("bookorbit_edge.bookorbit_board_data")
-local ChapterMap = require("bookorbit_edge.bookorbit_chapter_map")
+local BoardData = require("booksatellite.bookorbit_board_data")
+local ChapterMap = require("booksatellite.bookorbit_chapter_map")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

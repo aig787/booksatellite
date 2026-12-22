@@ -1,4 +1,4 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
 local widget = {}
 function widget:extend(options)
@@ -37,8 +37,8 @@ package.loaded["ui/renderimage"] = {
     end,
 }
 package.loaded["ui/bidi"] = {}
-package.loaded["bookorbit_edge.bookorbit_board_icons"] = {}
-package.loaded["bookorbit_edge.bookorbit_board_metrics"] = {
+package.loaded["booksatellite.bookorbit_board_icons"] = {}
+package.loaded["booksatellite.bookorbit_board_metrics"] = {
     INK = { white = 255 },
     px = function(value) return value end,
 }
@@ -47,7 +47,7 @@ local screen_type
 local Screen = { bb = { getType = function() return screen_type end } }
 package.loaded["device"] = { screen = Screen }
 
-local BoardUI = require("bookorbit_edge.bookorbit_board_ui")
+local BoardUI = require("booksatellite.bookorbit_board_ui")
 
 local function snapshotOn(bb_type, key)
     screen_type = bb_type

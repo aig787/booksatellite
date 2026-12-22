@@ -11,9 +11,9 @@ package.loaded["ffi/util"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local HighlightSummary = require("bookorbit_edge.bookorbit_highlight_summary")
+local HighlightSummary = require("booksatellite.bookorbit_highlight_summary")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

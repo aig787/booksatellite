@@ -2,9 +2,9 @@
 -- people know it: by the name it was given in BookOrbit, else by the name on
 -- the box, never by the model id KOReader reports.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local DeviceNames = require("bookorbit_edge.bookorbit_device_names")
+local DeviceNames = require("booksatellite.bookorbit_device_names")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then error(string.format("%s: expected %s, got %s", label, tostring(expected), tostring(actual))) end

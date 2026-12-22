@@ -9,7 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const PLUGIN_DIR = "koreader-plugin/bookorbit-edge.koplugin";
+const PLUGIN_DIR = "koreader-plugin/booksatellite.koplugin";
 const MAIN_LUA = `${PLUGIN_DIR}/main.lua`;
 const STABLE_TAG = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 

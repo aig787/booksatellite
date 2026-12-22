@@ -4,7 +4,7 @@
 -- chunk actually runs. A ReadHistory reorder mid-sweep must therefore neither
 -- skip nor double-process an entry.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 local SweepHarness = require("helpers/sweep_harness")
 
@@ -72,7 +72,7 @@ do
         return "md5-" .. file
     end
 
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
     assertEqual(Sweep.run{ api = {}, interactive = true, annotation_sync = false }, true, "the sweep starts")
 
     local slices = drainMeasuring(harness, function() return total end)
@@ -123,7 +123,7 @@ do
         },
     }
 
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
     assertEqual(Sweep.run{ api = {}, interactive = true, annotation_sync = false }, true, "the sweep starts")
 
     local slices = drainMeasuring(harness, function() return total end)

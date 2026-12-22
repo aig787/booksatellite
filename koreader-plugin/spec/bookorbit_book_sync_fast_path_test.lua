@@ -2,7 +2,7 @@
 -- annotation requests when local state says nothing changed, while still
 -- acknowledging every phase so the outbox entry can complete.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 local FakeScheduler = require("helpers/fake_scheduler")
 local scheduler
@@ -17,8 +17,8 @@ local stored_stats_row
 local match_fresh = false
 local exchange_skippable = false
 
-package.loaded["bookorbit_edge.bookorbit_toast"] = { show = function() end, error = function() end }
-package.loaded["bookorbit_edge.bookorbit_dialog_ui"] = { notice = function() end }
+package.loaded["booksatellite.bookorbit_toast"] = { show = function() end, error = function() end }
+package.loaded["booksatellite.bookorbit_dialog_ui"] = { notice = function() end }
 package.loaded["ui/trapper"] = { wrap = function(_, callback) callback() end }
 package.loaded["ui/uimanager"] = {
     scheduleIn = function(_, delay, callback) scheduler:scheduleIn(delay, callback) end,
@@ -36,14 +36,14 @@ package.loaded["libs/libkoreader-lfs"] = {
 package.loaded["ffi/util"] = { template = function(value) return value end }
 package.loaded["gettext"] = function(value) return value end
 
-package.loaded["bookorbit_edge.bookorbit_bookmarks"] = {
+package.loaded["booksatellite.bookorbit_bookmarks"] = {
     enabled = function() return false end,
     markUnsupported = function() end,
     canSkipExchange = function() return false end,
     rememberExchanged = function() end,
     exchangeBook = function() error("bookmark sync is off in this fixture") end,
 }
-package.loaded["bookorbit_edge.bookorbit_annotations"] = {
+package.loaded["booksatellite.bookorbit_annotations"] = {
     exchangeBook = function()
         table.insert(calls, "annotations")
         return { uploaded = 0, applied = 0, deleted = 0, failed = 0, had_errors = false }
@@ -51,7 +51,7 @@ package.loaded["bookorbit_edge.bookorbit_annotations"] = {
     canSkipExchange = function() return exchange_skippable end,
     rememberExchanged = function() end,
 }
-package.loaded["bookorbit_edge.bookorbit_api"] = {
+package.loaded["booksatellite.bookorbit_api"] = {
     new = function()
         return {
             isConfigured = function() return true end,
@@ -83,14 +83,14 @@ package.loaded["bookorbit_edge.bookorbit_api"] = {
         }
     end,
 }
-package.loaded["bookorbit_edge.bookorbit_highlight_summary"] = {
+package.loaded["booksatellite.bookorbit_highlight_summary"] = {
     normalize = function(value) return value end,
     add = function(value) return value end,
     hasCounts = function() return false end,
 }
 
 local state_payload
-package.loaded["bookorbit_edge.bookorbit_sidecar"] = {
+package.loaded["booksatellite.bookorbit_sidecar"] = {
     extract = function() return nil end,
     -- Mirrors the real contract: a bare hash payload is the pull request, and
     -- nothing at all goes out when neither side changed and no pull is forced.
@@ -139,23 +139,23 @@ local state = {
     end,
     flush = function() end,
 }
-package.loaded["bookorbit_edge.bookorbit_state_manager"] = { session = function() return state end }
-package.loaded["bookorbit_edge.bookorbit_state"] = {
+package.loaded["booksatellite.bookorbit_state_manager"] = { session = function() return state end }
+package.loaded["booksatellite.bookorbit_state"] = {
     open = function() return state end,
     applyStatsAck = function() return false end,
     isMatchFresh = function() return match_fresh end,
     applyLibraryVersion = function() return false end,
 }
-package.loaded["bookorbit_edge.bookorbit_stats_reader"] = {
+package.loaded["booksatellite.bookorbit_stats_reader"] = {
     getBookIds = function() return {} end,
     getEventsAfter = function(_, watermark)
         table.insert(stats_watermarks, watermark)
         return page_stat_events
     end,
 }
-package.loaded["bookorbit_edge.bookorbit_sweep"] = { isRunning = function() return false end }
+package.loaded["booksatellite.bookorbit_sweep"] = { isRunning = function() return false end }
 
-local BookSync = require("bookorbit_edge.bookorbit_book_sync")
+local BookSync = require("booksatellite.bookorbit_book_sync")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

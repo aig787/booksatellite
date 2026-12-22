@@ -18,7 +18,7 @@ SIZE = 64
 POSES = ("read", "sleep", "party", "ribbon", "yawn", "wait")
 PETS = ("cat", "dog", "rabbit", "owl", "penguin", "robot", "vampire", "dragon", "ghost",
         "mimic", "mummy", "witch", "skeleton", "candle", "alien")
-OUT = Path(__file__).resolve().parents[1] / "bookorbit-edge.koplugin/bookorbit_edge/bookorbit_pets"
+OUT = Path(__file__).resolve().parents[1] / "booksatellite.koplugin/booksatellite/bookorbit_pets"
 
 
 def _norm(x, y, z):

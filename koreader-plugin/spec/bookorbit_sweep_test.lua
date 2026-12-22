@@ -4,7 +4,7 @@
 -- cancelled run stops at its next yield without letting an already-scheduled
 -- step write anything.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 local SweepHarness = require("helpers/sweep_harness")
 
@@ -81,7 +81,7 @@ do
         library_version = BASE.library_version,
         state = freshState(),
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     local started, result = startSweep(harness, Sweep)
     assertEqual(started, true, "the sweep starts")
@@ -114,7 +114,7 @@ do
         library_version = BASE.library_version,
         state = freshState(),
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     startSweep(harness, Sweep, { full_recheck = true })
     harness.scheduler:drain()
@@ -135,7 +135,7 @@ do
         library_version = BASE.library_version,
         state = state,
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     startSweep(harness, Sweep)
     harness.scheduler:drain()
@@ -158,7 +158,7 @@ do
         library_version = BASE.library_version,
         state = state,
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     startSweep(harness, Sweep)
     harness.scheduler:drain()
@@ -174,7 +174,7 @@ do
         books = { { md5 = "aaa", id = 1, title = "A", last_open = 100 } },
         match_error = 400,
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     local _, result = startSweep(harness, Sweep)
     harness.scheduler:drain()
@@ -233,7 +233,7 @@ do
             }
         end,
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     startSweep(harness, Sweep)
     harness.scheduler:drain()
@@ -278,7 +278,7 @@ do
             global = { libraryVersion = "v1" },
         },
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     startSweep(harness, Sweep)
     harness.scheduler:drain()
@@ -329,7 +329,7 @@ do
             }
         end,
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     startSweep(harness, Sweep)
     harness.scheduler:drain()
@@ -372,7 +372,7 @@ do
             global = { libraryVersion = "v1" },
         },
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     startSweep(harness, Sweep)
     harness.scheduler:drain()
@@ -392,7 +392,7 @@ do
         library_version = BASE.library_version,
         state = freshState(),
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     local _, result = startSweep(harness, Sweep)
     -- Enumeration, candidate conversion, history resolution and match-queue
@@ -437,7 +437,7 @@ do
     }
     -- The copies have identical bytes despite different paths.
     package.loaded["util"].partialMD5 = function() return "shared" end
-    startSweep(harness, require("bookorbit_edge.bookorbit_sweep"))
+    startSweep(harness, require("booksatellite.bookorbit_sweep"))
     harness.scheduler:drain()
     assertEqual(harness.state.books.shared.file, newer, "the most recently opened copy owns the sweep sidecar")
 end
@@ -485,7 +485,7 @@ for _, case in ipairs({
             end,
         },
     }
-    local Sweep = require("bookorbit_edge.bookorbit_sweep")
+    local Sweep = require("booksatellite.bookorbit_sweep")
 
     startSweep(harness, Sweep, { annotation_sync = true })
     harness.scheduler:drain()

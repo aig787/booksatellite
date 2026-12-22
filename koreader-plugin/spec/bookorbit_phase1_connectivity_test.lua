@@ -5,12 +5,12 @@ local function read(path)
     return content
 end
 
-local plugin_dir = "koreader-plugin/bookorbit-edge.koplugin/"
+local plugin_dir = "koreader-plugin/booksatellite.koplugin/"
 local sources = {
     read(plugin_dir .. "main.lua"),
-    read(plugin_dir .. "bookorbit_edge/bookorbit_progress_sync.lua"),
-    read(plugin_dir .. "bookorbit_edge/bookorbit_main_menu.lua"),
-    read(plugin_dir .. "bookorbit_edge/bookorbit_updater.lua"),
+    read(plugin_dir .. "booksatellite/bookorbit_progress_sync.lua"),
+    read(plugin_dir .. "booksatellite/bookorbit_main_menu.lua"),
+    read(plugin_dir .. "booksatellite/bookorbit_updater.lua"),
 }
 local updater = sources[4]
 

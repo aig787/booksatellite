@@ -1,10 +1,10 @@
-# Contributing to BookOrbit Edge
+# Contributing to BookSatellite
 
-BookOrbit Edge maintains a fork of the BookOrbit plugin for KOReader. Contributions here focus on the plugin and its documentation. If a bug also affects the official plugin, consider reporting it upstream so both projects can benefit from the fix. [Upstream BookOrbit](https://github.com/bookorbit/bookorbit)
+BookSatellite maintains a fork of the BookOrbit plugin for KOReader. Contributions here focus on the plugin and its documentation. If a bug also affects the official plugin, consider reporting it upstream so both projects can benefit from the fix. [Upstream BookOrbit](https://github.com/bookorbit/bookorbit)
 
 ## Report a bug
 
-Include the BookOrbit Edge commit or version, your KOReader and BookOrbit server versions, and your device model. Describe how to reproduce the issue, what you expected, and what happened. If you include logs or screenshots, remove credentials and personal information before posting.
+Include the BookSatellite commit or version, your KOReader and BookOrbit server versions, and your device model. Describe how to reproduce the issue, what you expected, and what happened. If you include logs or screenshots, remove credentials and personal information before posting.
 
 ## Make a change
 
@@ -17,7 +17,7 @@ For upstream imports, follow the Git subtree workflow. [Track upstream](README.m
 
 ## Test on KOReader
 
-For changes that affect device behavior, copy `koreader-plugin/bookorbit-edge.koplugin/` into `koreader/plugins/` and restart KOReader. Exercise the changed behavior and note the device, KOReader version, and BookOrbit server version in the pull request.
+For changes that affect device behavior, copy `koreader-plugin/booksatellite.koplugin/` into `koreader/plugins/` and restart KOReader. Exercise the changed behavior and note the device, KOReader version, and BookOrbit server version in the pull request.
 
 ## Update translations
 

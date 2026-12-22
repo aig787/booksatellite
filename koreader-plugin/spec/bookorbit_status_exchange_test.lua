@@ -1,4 +1,4 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 local summaries = {}
 local cached = {}
 package.loaded["docsettings"] = {
@@ -14,7 +14,7 @@ package.loaded["ui/widget/booklist"] = {
     setBookInfoCacheProperty = function(file, property, value) cached[file .. property] = value end,
 }
 package.loaded["libs/libkoreader-lfs"] = {}
-local Sidecar = require("bookorbit_edge.bookorbit_sidecar")
+local Sidecar = require("booksatellite.bookorbit_sidecar")
 local book = {}
 local complete = Sidecar.stateFromServerResult({
     status = "complete", statusSet = true, statusUpdatedAt = "2026-06-05T08:00:00.000Z",
@@ -76,8 +76,8 @@ for _, target in ipairs({ "missing", "open.epub", "closed.epub" }) do
         document = { file = "open.epub" },
         saveSettings = function() end,
     }
-    local original_new = package.loaded["bookorbit_edge.bookorbit_api"].new
-    package.loaded["bookorbit_edge.bookorbit_api"].new = function(...)
+    local original_new = package.loaded["booksatellite.bookorbit_api"].new
+    package.loaded["booksatellite.bookorbit_api"].new = function(...)
         local client = original_new(...)
         client.uploadBookStates = function(_, batch)
             assert(#batch == 1)
@@ -87,7 +87,7 @@ for _, target in ipairs({ "missing", "open.epub", "closed.epub" }) do
         return client
     end
     local finished = false
-    assert(require("bookorbit_edge.bookorbit_sweep").run{
+    assert(require("booksatellite.bookorbit_sweep").run{
         api = {}, annotation_sync = false, quiet = true,
         on_finish = function(err) assert(not err); finished = true end,
     })

@@ -2,7 +2,7 @@
 -- can be asserted without a screen: null skipping, series index trimming, size
 -- and date formatting, and the download button's size suffix.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/?.lua;" .. package.path
 
 local function identity(value) return value end
 
@@ -59,11 +59,11 @@ package.loaded["ffi/util"] = {
     end,
 }
 package.loaded["gettext"] = setmetatable({}, { __call = function(_, value) return value end })
-package.loaded["bookorbit_edge.bookorbit_catalog_widgets"] = { focusable = identity }
+package.loaded["booksatellite.bookorbit_catalog_widgets"] = { focusable = identity }
 -- The page itself is drawn by bookorbit_detail_view; these rows never touch it.
-package.loaded["bookorbit_edge.bookorbit_detail_view"] = {}
+package.loaded["booksatellite.bookorbit_detail_view"] = {}
 
-local CatalogDetail = require("bookorbit_edge.bookorbit_catalog_detail")
+local CatalogDetail = require("booksatellite.bookorbit_catalog_detail")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

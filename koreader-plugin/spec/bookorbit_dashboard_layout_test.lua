@@ -21,7 +21,7 @@ package.loaded["ui/uimanager"] = {
 }
 package.loaded["ui/widget/infomessage"] = { new = function(_, opts) return opts end }
 -- Refusals are told in BookOrbit's pill; record them like a shown widget.
-package.loaded["bookorbit_edge.bookorbit_toast"] = {
+package.loaded["booksatellite.bookorbit_toast"] = {
     show = function(text) table.insert(shown, { text = text }) end,
     error = function(text) table.insert(shown, { text = text }) end,
 }
@@ -43,13 +43,13 @@ package.loaded["device"] = {
     },
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local BoardMetrics = require("bookorbit_edge.bookorbit_board_metrics")
-local BoardLayout = require("bookorbit_edge.bookorbit_board_layout")
-local BoardStore = require("bookorbit_edge.bookorbit_board_store")
-local BoardEdit = require("bookorbit_edge.bookorbit_board_edit")
-local DashboardSections = require("bookorbit_edge.bookorbit_dashboard_sections")
+local BoardMetrics = require("booksatellite.bookorbit_board_metrics")
+local BoardLayout = require("booksatellite.bookorbit_board_layout")
+local BoardStore = require("booksatellite.bookorbit_board_store")
+local BoardEdit = require("booksatellite.bookorbit_board_edit")
+local DashboardSections = require("booksatellite.bookorbit_dashboard_sections")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

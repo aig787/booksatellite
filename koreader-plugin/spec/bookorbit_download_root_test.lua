@@ -2,7 +2,7 @@
 -- folder last browsed made that root move: fetching a book again while browsing
 -- inside "Standalone" landed it in "Standalone/Standalone".
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
 local settings = {}
 G_reader_settings = { readSetting = function(_, key) return settings[key] end }
@@ -16,8 +16,8 @@ end
 local function root(values, device_home)
     settings = values
     package.loaded["device"] = { home_dir = device_home }
-    package.loaded["bookorbit_edge.bookorbit_download_root"] = nil
-    return require("bookorbit_edge.bookorbit_download_root").get()
+    package.loaded["booksatellite.bookorbit_download_root"] = nil
+    return require("booksatellite.bookorbit_download_root").get()
 end
 
 assertEqual(root({ download_dir = "/path/to/books", home_dir = "/path/to/home", lastdir = "/path/to/books/Standalone" }, "/mnt/onboard"),

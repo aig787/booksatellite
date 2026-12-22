@@ -1,6 +1,6 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local OpenAnnotationScheduler = require("bookorbit_edge.bookorbit_open_annotation_scheduler")
+local OpenAnnotationScheduler = require("booksatellite.bookorbit_open_annotation_scheduler")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

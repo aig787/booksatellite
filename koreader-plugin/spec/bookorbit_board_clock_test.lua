@@ -1,6 +1,6 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 for _, name in ipairs({ "ui/event", "ui/geometry", "ui/gesturerange", "ui/network/manager", "logger",
-    "bookorbit_edge.bookorbit_board_edit", "bookorbit_edge.bookorbit_board_layout", "bookorbit_edge.bookorbit_board_store", "bookorbit_edge.bookorbit_board_widgets", "bookorbit_edge.bookorbit_catalog_widgets" }) do
+    "booksatellite.bookorbit_board_edit", "booksatellite.bookorbit_board_layout", "booksatellite.bookorbit_board_store", "booksatellite.bookorbit_board_widgets", "booksatellite.bookorbit_catalog_widgets" }) do
     package.loaded[name] = {}
 end
 package.loaded["device"] = { screen = {} }
@@ -8,12 +8,12 @@ package.loaded["gettext"] = function(text) return text end
 package.loaded["ffi/util"] = { template = function(text) return text end }
 package.loaded["ui/widget/container/inputcontainer"] = { extend = function(_, value) return value end }
 package.loaded["ui/widget/verticalspan"] = { extend = function(_, value) return value end }
-package.loaded["bookorbit_edge.bookorbit_board_metrics"] = { INK = {} }
+package.loaded["booksatellite.bookorbit_board_metrics"] = { INK = {} }
 local builds, paints = 0, 0
-package.loaded["bookorbit_edge.bookorbit_board_data"] = { build = function() builds = builds + 1; return { clock = "12:01" } end }
-package.loaded["bookorbit_edge.bookorbit_board_ui"] = { collectHits = function(build) return build(), { { action = "header" } } end }
+package.loaded["booksatellite.bookorbit_board_data"] = { build = function() builds = builds + 1; return { clock = "12:01" } end }
+package.loaded["booksatellite.bookorbit_board_ui"] = { collectHits = function(build) return build(), { { action = "header" } } end }
 package.loaded["ui/uimanager"] = { setDirty = function() paints = paints + 1 end }
-local Board = require("bookorbit_edge.bookorbit_catalog_board")
+local Board = require("booksatellite.bookorbit_catalog_board")
 local old_header = { dimen = { x = 0 }, hits = { "edit-done" } }
 local catalog = setmetatable({ board_edit = {}, _board_ctx = {}, _board_header = old_header,
     _board_geometry = { w = 600, cols = 4 }, _board_tiles = {}, current_context = {} }, { __index = Board })

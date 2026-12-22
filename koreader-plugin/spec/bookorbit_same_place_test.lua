@@ -9,7 +9,7 @@ local function read(path)
     return source
 end
 
-local source = read("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_progress_sync.lua")
+local source = read("koreader-plugin/booksatellite.koplugin/booksatellite/bookorbit_progress_sync.lua")
 local same = assert(source:match("(function ProgressSync:isSamePlace.-\nend)\n"))
 local chunk = assert(loadstring("local ProgressSync = {}\n" .. same .. "\nreturn ProgressSync"))
 local ProgressSync = chunk()

@@ -2,16 +2,16 @@
 -- themselves: in pick mode a tapped author, series or shelf becomes the shelf
 -- instead of opening.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ffi/util"] = { template = function(text) return text end }
 package.loaded["document/documentregistry"] = {}
 package.loaded["util"] = { trim = function(text) return text end }
 for _, name in ipairs({ "device", "ui/network/manager", "ui/uimanager", "datetime", "logger",
-    "bookorbit_edge.bookorbit_board_data", "bookorbit_edge.bookorbit_board_metrics", "bookorbit_edge.bookorbit_capabilities", "bookorbit_edge.bookorbit_list_cache",
-    "bookorbit_edge.bookorbit_list_data", "bookorbit_edge.bookorbit_list_pages", "bookorbit_edge.bookorbit_list_view" }) do package.loaded[name] = {} end
+    "booksatellite.bookorbit_board_data", "booksatellite.bookorbit_board_metrics", "booksatellite.bookorbit_capabilities", "booksatellite.bookorbit_list_cache",
+    "booksatellite.bookorbit_list_data", "booksatellite.bookorbit_list_pages", "booksatellite.bookorbit_list_view" }) do package.loaded[name] = {} end
 
-local Lists = require("bookorbit_edge.bookorbit_catalog_lists")
+local Lists = require("booksatellite.bookorbit_catalog_lists")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then error(string.format("%s: expected %s, got %s", label, tostring(expected), tostring(actual))) end

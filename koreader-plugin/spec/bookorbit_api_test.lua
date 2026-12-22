@@ -128,9 +128,9 @@ package.loaded["rapidjson"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local BookOrbitApi = require("bookorbit_edge.bookorbit_api")
+local BookOrbitApi = require("booksatellite.bookorbit_api")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

@@ -5,7 +5,7 @@ local function copy(value)
     return result
 end
 local root = "/path/to/settings"
-local legacy_path = root .. "/bookorbit_edge_sync_state.lua"
+local legacy_path = root .. "/booksatellite_sync_state.lua"
 local official_path = root .. "/bookorbit_sync_state.lua"
 local official_state = { books = { official = { bookId = 90 } } }
 local disk = {
@@ -15,7 +15,7 @@ local disk = {
 package.loaded["datastorage"] = { getSettingsDir = function() return root end }
 package.loaded["luasettings"] = {
     open = function(_, path)
-        assert(path ~= official_path, "Edge must not open the official sync state")
+        assert(path ~= official_path, "BookSatellite must not open the official sync state")
         local data = copy(disk[path] or {})
         return {
             readSetting = function(_, key, fallback)
@@ -33,8 +33,8 @@ package.loaded["ffi/util"] = {}
 package.loaded["libs/libkoreader-lfs"] = {
     attributes = function(_, attribute) return attribute == "mode" and "file" or { mode = "file" } end,
 }
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
-local Manager = require("bookorbit_edge.bookorbit_state_manager")
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
+local Manager = require("booksatellite.bookorbit_state_manager")
 local function equal(actual, expected, label)
     assert(actual == expected, label .. ": " .. tostring(actual))
 end
@@ -42,7 +42,7 @@ local a = { server_url = "https://one.example/api/v1", username = "reader", user
 local b = { server_url = a.server_url, username = "restricted", userkey = "other" }
 Manager.setAccount(a)
 equal(Manager.getBook("old").bookId, 10, "first account retains legacy matches")
-equal(Manager.getBook("official"), nil, "Edge does not inherit the official plugin's matches")
+equal(Manager.getBook("official"), nil, "BookSatellite does not inherit the official plugin's matches")
 local pending = Manager.session()
 pending.books.late = { bookId = 99 }
 Manager.setAccount(b)
@@ -67,5 +67,5 @@ Manager.setAccount(b)
 equal(Manager.getBook("new").bookId, 40, "second account persists across restart")
 Manager.setAccount(a)
 equal(Manager.getBook("old").bookId, 10, "legacy ownership persists across restart")
-equal(disk[official_path], official_state, "Edge did not update the official state")
+equal(disk[official_path], official_state, "BookSatellite did not update the official state")
 print("bookorbit_account_state_test.lua: ok")

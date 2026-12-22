@@ -17,9 +17,9 @@ package.loaded["ffi/util"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local CatalogUtil = require("bookorbit_edge.bookorbit_catalog_util")
+local CatalogUtil = require("booksatellite.bookorbit_catalog_util")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then

@@ -1,5 +1,5 @@
--- Single and bulk downloads use Edge's download folder. KOReader's download
--- folder is the default before Edge saves a choice.
+-- Single and bulk downloads use BookSatellite's download folder. KOReader's download
+-- folder is the default before BookSatellite saves a choice.
 
 local shown = {}
 local next_ticks = {}
@@ -56,10 +56,10 @@ package.loaded["ffi/util"] = {
 package.loaded["gettext"] = setmetatable({
     ngettext = function(one, many, count) return count == 1 and one or many end,
 }, { __call = function(_, text) return text end })
-package.loaded["bookorbit_edge.bookorbit_state_manager"] = {}
-package.loaded["bookorbit_edge.bookorbit_download_transfer"] = {}
-package.loaded["bookorbit_edge.bookorbit_bulk_checkpoint"] = { MAX_FAILURES = 8 }
-package.loaded["bookorbit_edge.bookorbit_capabilities"] = { has = function() return false end }
+package.loaded["booksatellite.bookorbit_state_manager"] = {}
+package.loaded["booksatellite.bookorbit_download_transfer"] = {}
+package.loaded["booksatellite.bookorbit_bulk_checkpoint"] = { MAX_FAILURES = 8 }
+package.loaded["booksatellite.bookorbit_capabilities"] = { has = function() return false end }
 
 -- The chooser is KOReader's own directory browser; the test drives its confirm
 -- callback directly rather than rendering it.
@@ -79,17 +79,17 @@ package.loaded["ui/downloadmgr"] = {
 -- The bulk sheet is drawn elsewhere; here it records what it was opened with
 -- and offers its Folder row the way the sheet does.
 local plans = {}
-package.loaded["bookorbit_edge.bookorbit_bulk_sheet"] = {
+package.loaded["booksatellite.bookorbit_bulk_sheet"] = {
     openPlan = function(catalog, plan)
         table.insert(plans, plan)
         return { catalog = catalog, plan = plan }
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 
-local BulkDownload = require("bookorbit_edge.bookorbit_catalog_bulk_download")
-local CatalogDownload = require("bookorbit_edge.bookorbit_catalog_download")
+local BulkDownload = require("booksatellite.bookorbit_catalog_bulk_download")
+local CatalogDownload = require("booksatellite.bookorbit_catalog_download")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -98,18 +98,18 @@ local function assertEqual(actual, expected, label)
 end
 
 local stored = { download_dir = "/mnt/onboard/Books" }
-local edge_settings = {}
+local satellite_settings = {}
 local persisted_dir
 G_reader_settings = {
     readSetting = function(_, key) return stored[key] end,
-    saveSetting = function() error("Edge must not write KOReader's download folder") end,
-    flush = function() persisted_dir = edge_settings.download_dir end,
+    saveSetting = function() error("BookSatellite must not write KOReader's download folder") end,
+    flush = function() persisted_dir = satellite_settings.download_dir end,
 }
 
 local Catalog = {}
 BulkDownload.install(Catalog)
 CatalogDownload.install(Catalog)
-Catalog.settings = edge_settings
+Catalog.settings = satellite_settings
 Catalog.client = { server_url = "http://localhost", username = "test" }
 Catalog:initBulkDownloadState()
 
@@ -127,9 +127,9 @@ assertEqual(chooser.opened, 1, "the chooser opened")
 assertEqual(chooser.start_dir, "/mnt/onboard/Books", "the chooser starts at the current folder")
 
 chooser.confirm("/mnt/onboard/Books/BookOrbit")
-assertEqual(edge_settings.download_dir, "/mnt/onboard/Books/BookOrbit", "the chosen path was stored in Edge")
+assertEqual(satellite_settings.download_dir, "/mnt/onboard/Books/BookOrbit", "the chosen path was stored in BookSatellite")
 assertEqual(stored.download_dir, "/mnt/onboard/Books", "KOReader keeps its download folder")
-assertEqual(persisted_dir, edge_settings.download_dir, "the chosen folder is durable before the sheet redraws")
+assertEqual(persisted_dir, satellite_settings.download_dir, "the chosen folder is durable before the sheet redraws")
 
 assertEqual(#next_ticks, 1, "the sheet was scheduled to redraw")
 next_ticks[1]()
@@ -141,7 +141,7 @@ assertEqual(Catalog:getCurrentDownloadDir(), "/mnt/onboard/Books/BookOrbit", "bu
 -- An over-long path keeps the end, which is the part that says where the files
 -- actually land; truncating the other way would leave every folder looking the
 -- same.
-local CatalogUtil = require("bookorbit_edge.bookorbit_catalog_util")
+local CatalogUtil = require("booksatellite.bookorbit_catalog_util")
 local deep = "/mnt/onboard/Books/Fiction/Science Fiction/Series/Long Name"
 local short = CatalogUtil.shortPath(deep, 24)
 assertEqual(#short, 24, "the label is bounded")
@@ -149,11 +149,11 @@ assertEqual(short:sub(1, 3), "...", "the truncation is marked")
 assertEqual(deep:sub(-10), short:sub(-10), "the tail of the path survives")
 assertEqual(CatalogUtil.shortPath("/short", 24), "/short", "a short path is left alone")
 
-local file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/bookorbit_edge/bookorbit_main_menu.lua"))
+local file = assert(io.open("koreader-plugin/booksatellite.koplugin/booksatellite/bookorbit_main_menu.lua"))
 local source = file:read("*a")
 file:close()
 local block = assert(source:match("(function MainMenu:chooseDownloadFolder.-)\n%-%- %-%-+ shortcut"))
-local MainMenu = { settings = edge_settings }
+local MainMenu = { settings = satellite_settings }
 local chunk = assert(loadstring(block))
 setfenv(chunk, setmetatable({ MainMenu = MainMenu, UIManager = package.loaded["ui/uimanager"] }, { __index = _G }))
 chunk()
@@ -163,7 +163,7 @@ MainMenu:chooseDownloadFolder(nil, function()
     returned = true
 end)
 chooser.confirm("/path/to/library/downloads")
-assertEqual(persisted_dir, edge_settings.download_dir, "the fallback chooser also persists immediately")
+assertEqual(persisted_dir, satellite_settings.download_dir, "the fallback chooser also persists immediately")
 assertEqual(returned, false, "the fallback waits until the chooser closes before returning")
 next_ticks[#next_ticks]()
 assertEqual(returned, true, "direct Settings receives the saved folder")

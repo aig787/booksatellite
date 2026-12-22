@@ -1,36 +1,36 @@
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 for _, name in ipairs({ "device", "dispatcher", "ui/widget/infomessage", "ui/network/manager",
     "ui/widget/notification", "pluginshare", "ui/trapper", "ui/uimanager", "logger",
-    "libs/libkoreader-lfs", "ffi/sha2", "ffi/util", "bookorbit_edge.bookorbit_annotations",
-    "bookorbit_edge.bookorbit_bookmarks", "bookorbit_edge.bookorbit_api", "bookorbit_edge.bookorbit_book_sync", "bookorbit_edge.bookorbit_catalog",
-    "bookorbit_edge.bookorbit_highlight_summary", "bookorbit_edge.bookorbit_lifecycle_outbox", "bookorbit_edge.bookorbit_open_annotation_scheduler",
-    "bookorbit_edge.bookorbit_state", "bookorbit_edge.bookorbit_state_manager", "bookorbit_edge.bookorbit_stats_reader",
-    "bookorbit_edge.bookorbit_sync_coordinator", "bookorbit_edge.bookorbit_sync_job_runner", "bookorbit_edge.bookorbit_menu_pin", "bookorbit_edge.bookorbit_sweep",
-    "bookorbit_edge.bookorbit_sidecar" }) do
+    "libs/libkoreader-lfs", "ffi/sha2", "ffi/util", "booksatellite.bookorbit_annotations",
+    "booksatellite.bookorbit_bookmarks", "booksatellite.bookorbit_api", "booksatellite.bookorbit_book_sync", "booksatellite.bookorbit_catalog",
+    "booksatellite.bookorbit_highlight_summary", "booksatellite.bookorbit_lifecycle_outbox", "booksatellite.bookorbit_open_annotation_scheduler",
+    "booksatellite.bookorbit_state", "booksatellite.bookorbit_state_manager", "booksatellite.bookorbit_stats_reader",
+    "booksatellite.bookorbit_sync_coordinator", "booksatellite.bookorbit_sync_job_runner", "booksatellite.bookorbit_menu_pin", "booksatellite.bookorbit_sweep",
+    "booksatellite.bookorbit_sidecar" }) do
     package.loaded[name] = {}
 end
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ui/widget/container/widgetcontainer"] = { extend = function(_, value) return value end }
 package.loaded["ui/uimanager"].scheduleIn = function() end
-package.loaded["bookorbit_edge.bookorbit_state_manager"].setAccount = function() end
-package.loaded["bookorbit_edge.bookorbit_board_metrics"] = { setUserScale = function(scale) return scale end }
-package.loaded["bookorbit_edge.bookorbit_menu_pin"].ensure = function() end
-for _, name in ipairs({ "bookorbit_edge.bookorbit_main_menu", "bookorbit_edge.bookorbit_progress_sync", "bookorbit_edge.bookorbit_updater" }) do
+package.loaded["booksatellite.bookorbit_state_manager"].setAccount = function() end
+package.loaded["booksatellite.bookorbit_board_metrics"] = { setUserScale = function(scale) return scale end }
+package.loaded["booksatellite.bookorbit_menu_pin"].ensure = function() end
+for _, name in ipairs({ "booksatellite.bookorbit_main_menu", "booksatellite.bookorbit_progress_sync", "booksatellite.bookorbit_updater" }) do
     package.loaded[name] = { install = function() end }
 end
 local recorded = {}
-package.loaded["bookorbit_edge.bookorbit_activity"] = { recordSuccess = function(_, event) table.insert(recorded, event) end,
+package.loaded["booksatellite.bookorbit_activity"] = { recordSuccess = function(_, event) table.insert(recorded, event) end,
     recordError = function(_, event) table.insert(recorded, event) end,
     detail = function(key, ...) return { key = key, args = { ... } } end,
     detailText = function(value) return type(value) == "table" and value.key or value end,
     errorLabel = function(err) return tostring(err) end }
 local flushes = 0
 G_reader_settings = { flush = function() flushes = flushes + 1 end }
-local Plugin = dofile("koreader-plugin/bookorbit-edge.koplugin/main.lua")
-assert(Plugin.name == "bookorbit-edge", "Edge uses its own KOReader plugin identifier")
+local Plugin = dofile("koreader-plugin/booksatellite.koplugin/main.lua")
+assert(Plugin.name == "booksatellite", "BookSatellite uses its own KOReader plugin identifier")
 local update_plugin = setmetatable({}, { __index = Plugin })
 function update_plugin:isLoggedIn()
-    error("Edge must skip server update checks before accessing account state")
+    error("BookSatellite must skip server update checks before accessing account state")
 end
 update_plugin:requestUpdateCheck(false, "startup")
 update_plugin:requestUpdateCheck(true, "manual")
@@ -49,23 +49,25 @@ do
         registerPostReaderReadyCallback = function(_, callback) ready_callback = callback end,
         getCurrentPage = function() return 1 end,
     }
-    local edge = setmetatable({ ui = reader, applyProvision = function() end }, { __index = Plugin })
+    local satellite = setmetatable({ ui = reader, applyProvision = function() end }, { __index = Plugin })
     local stamped = 0
-    package.loaded["bookorbit_edge.bookorbit_note_stamp"].install = function() stamped = stamped + 1 end
-    edge:init()
-    assert(edge.settings == stored.bookorbit_edge, "Edge persisted separate settings")
-    assert(edge.settings.username == nil and edge.settings.auto_sync == false, "Edge starts signed out")
-    edge.settings.catalog_recent_searches[1] = "edge"
+    package.loaded["booksatellite.bookorbit_note_stamp"].install = function() stamped = stamped + 1 end
+    satellite:init()
+    assert(satellite.settings == stored.booksatellite, "BookSatellite persisted separate settings")
+    assert(satellite.settings.username == nil and satellite.settings.auto_sync == false, "BookSatellite starts signed out")
+    satellite.settings.catalog_recent_searches[1] = "satellite"
     assert(stored.bookorbit == official and official.catalog_recent_searches[1] == "official",
-        "Edge preferences do not mutate existing settings")
-    assert(actions.bookorbit_open_dashboard.event == "BookOrbitOpenDashboard", "Edge preserves the official gesture")
-    local edge_action = assert(actions.bookorbit_edge_open_dashboard)
-    assert(type(edge["on" .. edge_action.event]) == "function", "Edge has its own gesture handler")
-    assert(ready_callback, "Edge schedules a fallback when another plugin consumes ReaderReady")
+        "BookSatellite preferences do not mutate existing settings")
+    assert(actions.bookorbit_open_dashboard.event == "BookOrbitOpenDashboard", "BookSatellite preserves the official gesture")
+    local open_action = assert(actions.booksatellite_open_dashboard)
+    assert(open_action.event == "BookSatelliteOpenDashboard" and type(satellite.onBookSatelliteOpenDashboard) == "function",
+        "BookSatellite has its own gesture handler")
+    assert(ready_callback, "BookSatellite schedules a fallback when another plugin consumes ReaderReady")
     ready_callback()
-    assert(stamped == 1, "the fallback initializes Edge when ReaderReady was consumed")
-    assert(not edge:onReaderReady(), "Edge does not consume ReaderReady")
-    assert(stamped == 1, "Edge initializes the reader once")
+    assert(stamped == 1, "the fallback initializes BookSatellite when ReaderReady was consumed")
+    assert(not satellite:onReaderReady(), "BookSatellite does not consume ReaderReady")
+    assert(stamped == 1, "BookSatellite initializes the reader once")
+
     flushes = 0
 end
 

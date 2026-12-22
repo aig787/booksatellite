@@ -121,10 +121,10 @@ package.loaded["ui/trapper"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;koreader-plugin/spec/helpers/?.lua;" .. package.path
 local runShell = require("run_shell")
 
-local BookOrbitApi = require("bookorbit_edge.bookorbit_api")
+local BookOrbitApi = require("booksatellite.bookorbit_api")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
@@ -278,7 +278,7 @@ os.remove(final_path)
 
 -- A background transfer that publishes progress through a snapshot file keeps
 -- its worker: the snapshot, not an in-process callback, is the channel back.
-local TransferProgress = require("bookorbit_edge.bookorbit_transfer_progress")
+local TransferProgress = require("booksatellite.bookorbit_transfer_progress")
 local progress_path = temp_root .. "/cover.progress"
 forks = 0
 assertEqual(api:download("/thumb", final_path, {

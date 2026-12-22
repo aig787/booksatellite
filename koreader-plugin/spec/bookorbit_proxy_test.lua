@@ -62,8 +62,8 @@ package.loaded["ssl"] = {
     end,
 }
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
-local Proxy = require("bookorbit_edge.bookorbit_proxy")
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
+local Proxy = require("booksatellite.bookorbit_proxy")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then error(label .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual)) end

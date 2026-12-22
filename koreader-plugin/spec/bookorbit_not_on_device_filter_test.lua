@@ -3,23 +3,23 @@
 -- server to leave out, read fresh for every request rather than when the filter
 -- was chosen, and only to a server that advertises the body query.
 
-package.path = "koreader-plugin/bookorbit-edge.koplugin/?.lua;" .. package.path
+package.path = "koreader-plugin/booksatellite.koplugin/?.lua;" .. package.path
 package.loaded["gettext"] = function(text) return text end
 package.loaded["ffi/util"] = { template = function(text, value) return (text:gsub("%%1", value or "")) end }
 package.loaded["document/documentregistry"] = {}
 package.loaded["util"] = {}
 for _, name in ipairs({ "device", "ui/widget/infomessage", "ui/network/manager", "ui/uimanager",
-    "datetime", "logger", "bookorbit_edge.bookorbit_board_data", "bookorbit_edge.bookorbit_board_metrics",
-    "bookorbit_edge.bookorbit_list_cache", "bookorbit_edge.bookorbit_list_data", "bookorbit_edge.bookorbit_list_pages", "bookorbit_edge.bookorbit_list_view" }) do
+    "datetime", "logger", "booksatellite.bookorbit_board_data", "booksatellite.bookorbit_board_metrics",
+    "booksatellite.bookorbit_list_cache", "booksatellite.bookorbit_list_data", "booksatellite.bookorbit_list_pages", "booksatellite.bookorbit_list_view" }) do
     package.loaded[name] = {}
 end
 
 local capabilities = { catalogListsV2 = true, catalogBooksQuery = true }
-package.loaded["bookorbit_edge.bookorbit_capabilities"] = { cached = function() return capabilities end }
+package.loaded["booksatellite.bookorbit_capabilities"] = { cached = function() return capabilities end }
 local toasts = {}
-package.loaded["bookorbit_edge.bookorbit_toast"] = { show = function(text) table.insert(toasts, text) end }
+package.loaded["booksatellite.bookorbit_toast"] = { show = function(text) table.insert(toasts, text) end }
 
-local Lists = require("bookorbit_edge.bookorbit_catalog_lists")
+local Lists = require("booksatellite.bookorbit_catalog_lists")
 
 local function assertEqual(actual, expected, label)
     if actual ~= expected then
