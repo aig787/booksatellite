@@ -50,6 +50,7 @@ local BookOrbitProgressSync = require("booksatellite.bookorbit_progress_sync")
 local BookOrbitSidecar = require("booksatellite.bookorbit_sidecar")
 local BookOrbitSweep = require("booksatellite.bookorbit_sweep")
 local BookOrbitUpdater = require("booksatellite.bookorbit_updater")
+local SharedIcon = require("booksatellite.shared_icon")
 
 local PLUGIN_VERSION = "2.6.1"
 local SETTINGS_KEY = "booksatellite"
@@ -1002,6 +1003,11 @@ function BookOrbit:onStart()
     if PluginShare.booksatellite_auto_open_done then return end
     PluginShare.booksatellite_auto_open_done = true
 
+    if self.path then
+        local ok, err = pcall(SharedIcon.install, self:menuBarIconPath(), self.settings)
+        if not ok then logger.warn("BookSatellite: could not install shared icon", err) end
+    end
+
     local mode = self.settings.catalog_auto_open or "off"
     if mode == "off" then return end
     UIManager:scheduleIn(1.2, function()
@@ -1540,6 +1546,21 @@ function BookOrbit:registerEvents()
         self.onNetworkConnected = nil
         self.onNetworkDisconnecting = nil
     end
+end
+
+-- KOReader stops a loaded plugin both on disable and after deleting its folder.
+function BookOrbit:stopPlugin()
+    if self.path and not lfs.attributes(self.path, "mode") then
+        SharedIcon.remove(self.settings)
+    end
+end
+
+-- Only called when the user also requests settings deletion. ZenPM may
+-- call this on the module without ever creating a plugin instance.
+function BookOrbit:deletePluginSettings()
+    SharedIcon.remove(G_reader_settings:readSetting(SETTINGS_KEY))
+    G_reader_settings:delSetting(SETTINGS_KEY)
+    G_reader_settings:delSetting("booksatellite_pending_import")
 end
 
 function BookOrbit:onCloseWidget()
