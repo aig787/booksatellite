@@ -267,6 +267,33 @@ assertEqual(requested, false, "linked staged files never start a transfer")
 links[part_link] = nil
 os.time = real_time
 
+-- Without a manifest hash, the download itself supplies the comparison.
+local dest = "/downloads/Books/current.epub"
+local original = { size = 10, hash = "first" }
+files[dest] = original
+package.loaded["util"].partialMD5 = function(path) return files[path].hash end
+local function compareTransfer(hash)
+    return Transfer.run{
+        root = "/downloads", destination = dest, generation = 10,
+        compare_existing = true,
+        perform = function(opts)
+            files[opts.temp_path] = { size = 10, hash = hash }
+            return { temp_path = opts.temp_path, bytes = 10, hash = hash }
+        end,
+    }
+end
+local kept, _, result = compareTransfer("first")
+assertEqual(kept and result.unchanged, true, "matching staged bytes are reported unchanged")
+assertEqual(files[result.temp_path], nil, "the identical staged copy is removed")
+assertEqual(files[dest], original, "the original file remains in place")
+local compared, compare_error = compareTransfer(nil)
+assertEqual(compared, nil, "a missing digest cannot confirm a change")
+assertEqual(compare_error, "comparison_failed", "failed comparison is reported")
+assertEqual(#renames, 0, "neither a match nor a failed comparison replaces the original")
+assertEqual(compareTransfer("second"), true, "different staged content publishes")
+assertEqual(files[dest].hash, "second", "a same-size change replaces the old copy")
+assertEqual(#renames, 1, "only the changed file was replaced")
+
 os.rename = real_rename
 
 print("bookorbit_download_transfer_test.lua: ok")

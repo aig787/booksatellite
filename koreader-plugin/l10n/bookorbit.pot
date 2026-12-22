@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: booksatellite.koplugin\n"
 "Report-Msgid-Bugs-To: https://github.com/aig787/booksatellite/issues\n"
-"POT-Creation-Date: 2026-12-22 18:52+0000\n"
+"POT-Creation-Date: 2026-12-22 21:01+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2094,6 +2094,10 @@ msgid "Files already there are replaced"
 msgstr ""
 
 #: booksatellite/bookorbit_bulk_sheet.lua
+msgid "Files that differ from BookOrbit are replaced"
+msgstr ""
+
+#: booksatellite/bookorbit_bulk_sheet.lua
 msgid "Replacing a book can move its place and highlights. Each old file stays until its new copy is complete."
 msgstr ""
 
@@ -2573,6 +2577,18 @@ msgid "Skip existing"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua
+msgid "Keep matching files and replace different ones"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_bulk_download.lua
+msgid "Update if changed"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_bulk_download.lua
+msgid "Can move a book's place and highlights"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_bulk_download.lua
 msgid "Overwrite existing"
 msgstr ""
 
@@ -2644,10 +2660,6 @@ msgid "Which file to take when a book has several"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua
-msgid "Can move a book's place and highlights"
-msgstr ""
-
-#: booksatellite/bookorbit_catalog_bulk_download.lua
 msgid "Download %1 book"
 msgid_plural "Download %1 books"
 msgstr[0] ""
@@ -2702,7 +2714,7 @@ msgid "Could not load book details"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua
-msgid "Already downloaded - skipping"
+msgid "Download failed"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua
@@ -2710,7 +2722,7 @@ msgid "File already exists - skipping"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua
-msgid "Download failed"
+msgid "Already downloaded - skipping"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_bulk_download.lua

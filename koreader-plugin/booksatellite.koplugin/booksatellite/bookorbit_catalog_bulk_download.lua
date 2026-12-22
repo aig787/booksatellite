@@ -101,7 +101,8 @@ local PREFER_PLAIN_EPUB_PRESET = {
 
 local EXISTING_POLICIES = {
     { id = "skip", label = _("Skip existing") },
-    { id = "overwrite", label = _("Overwrite existing") },
+    { id = "update", label = _("Update if changed"), sub = _("Keep matching files and replace different ones") },
+    { id = "overwrite", label = _("Overwrite existing"), sub = _("Can move a book's place and highlights") },
 }
 
 local function presetById(id)
@@ -446,7 +447,7 @@ function CatalogBulkDownload.install(Catalog)
         local current = self:bulkExistingPolicy().id
         local options = {}
         for _i, policy in ipairs(EXISTING_POLICIES) do
-            table.insert(options, { label = policy.label, sub = policy.id == "overwrite" and _("Can move a book's place and highlights") or nil, selected = current == policy.id })
+            table.insert(options, { label = policy.label, sub = policy.sub, selected = current == policy.id })
         end
         DialogUI.choose{
             title = _("Files already there"),
@@ -542,7 +543,10 @@ function CatalogBulkDownload.install(Catalog)
 
     function Catalog:bulkSourceKey(source)
         local prefix = source.account_key and (source.account_key .. "|" .. tostring(source.variant) .. "|") or ""
-        if source.format_preset and source.format_preset.prefer_plain_epubs then
+        if source.existing_policy == "update" then
+            -- A skip run may have passed whole pages without checking their files.
+            prefix = prefix .. "update|" .. source.format_preset.id .. "|"
+        elseif source.format_preset and source.format_preset.prefer_plain_epubs then
             prefix = prefix .. source.format_preset.id .. "|"
         end
         if source.kind == "ids" then
@@ -559,6 +563,7 @@ function CatalogBulkDownload.install(Catalog)
 
         source.account_key = Delivery.key(self.client)
         source.format_preset = self:bulkFormatPreset()
+        source.existing_policy = self:bulkExistingPolicy().id
         local checkpoint = self:bulkOpenCheckpoint():load()
         local pinned_variant
         if checkpoint then
@@ -945,10 +950,13 @@ function CatalogBulkDownload.install(Catalog)
         ctx.enumeration_error = err or true
     end
 
-    function Catalog:bulkResolveDestination(ctx, detail, file, book_id)
-        local filename = safeFilenameBase(detail)
-        local filetype = string.lower(file.format or "bin")
-        local local_path = self:getLocalDownloadPath(filename, filetype, file.devicePath)
+    function Catalog:bulkResolveDestination(ctx, detail, file, book_id, updating)
+        -- Keep custom names and earlier collision resolutions, but never use
+        -- a book-level match (which may be a different format or edition).
+        local local_path = updating and self:onDeviceFilePath(file, true)
+        if not local_path or not Transfer.isInsideRoot(self:getCurrentDownloadDir(), local_path) then
+            local_path = self:getLocalDownloadPath(safeFilenameBase(detail), string.lower(file.format or "bin"), file.devicePath)
+        end
         local original_path = local_path
         local owner = ctx.destination_paths[pathKey(local_path)]
         if owner and owner.book_id ~= book_id then
@@ -974,28 +982,30 @@ function CatalogBulkDownload.install(Catalog)
         return local_path
     end
 
-    -- Restart validation: a destination this run already published is accepted
-    -- only when its size and content hash still match the manifest.
+    -- Prefer the current manifest. For a prepared EPUB without a server
+    -- hash, a recorded fingerprint is valid only for that exact selection.
     function Catalog:bulkValidatePublished(ctx, path, file, book_id, recorded)
         if not path then return false end
         local size = lfs.attributes(path, "size")
         if not size then return false end
         local expected_size, expected_hash = file.sizeBytes, file.fileHash
-        if type(recorded) == "table" then
+        if not expected_hash and type(recorded) == "table" then
             if recorded.selection ~= file.selection or recorded.file_id ~= file.id then return false end
-            expected_size, expected_hash = recorded.size, recorded.hash
+            expected_size, expected_hash = expected_size or recorded.size, recorded.hash
         end
         if expected_size and expected_size > 0 and size ~= expected_size then return false end
         if not expected_hash then return false end
         local hashed, digest = pcall(util.partialMD5, path)
-        if not hashed or digest ~= expected_hash then return false end
+        -- A read failure is not evidence that the destination differs.
+        if not hashed or not digest then return nil end
+        if digest ~= expected_hash then return false end
         self:bulkQueueLink(ctx, {
             digest = digest,
             bookId = book_id,
             bookFileId = file.id,
             file = path,
         })
-        return true
+        return true, digest
     end
 
     function Catalog:bulkProcessBook(ctx, book)
@@ -1003,7 +1013,9 @@ function CatalogBulkDownload.install(Catalog)
 
         local source = ctx.source or {}
         local preset = source.format_preset or self:bulkFormatPreset()
-        local check_book_on_device = not source.variant and not preset.prefer_plain_epubs
+        local policy = source.existing_policy or self:bulkExistingPolicy().id
+        local updating = policy == "update"
+        local check_book_on_device = not updating and not source.variant and not preset.prefer_plain_epubs
         if check_book_on_device and self:isOnDevice(book) then
             ctx.counts.skipped_on_device = ctx.counts.skipped_on_device + 1
             self:bulkShowStatus(ctx, _("Already on device - skipping"), book, ctx.index % 5 == 0)
@@ -1034,7 +1046,7 @@ function CatalogBulkDownload.install(Catalog)
             end
         end
 
-        local file = self:bulkChooseFile(detail, ctx.resumed, preset)
+        local file = self:bulkChooseFile(detail, updating or ctx.resumed, preset)
         if not file and #self:supportedFiles(detail) > 0 then
             ctx.counts.skipped_on_device = ctx.counts.skipped_on_device + 1
             self:bulkShowStatus(ctx, _("Already on device - skipping"), detail, true)
@@ -1046,49 +1058,79 @@ function CatalogBulkDownload.install(Catalog)
             return
         end
 
-        local book_id = detail.id or book.id
-        local local_path = self:bulkResolveDestination(ctx, detail, file, book_id)
+        if not self:bulkProcessFile(ctx, detail, file, detail.id or book.id, policy) then
+            self:bulkRecordFailure(ctx, book)
+            self:bulkShowStatus(ctx, _("Download failed"), detail, true)
+        end
+    end
 
-        if ctx.resumed then
-            local recorded = ctx.resumed_completed and ctx.resumed_completed[tostring(book_id)]
-            local recorded_path = type(recorded) == "table" and recorded.path or recorded
-            for candidate_index, candidate in ipairs({ recorded_path or local_path, local_path }) do
-                if self:bulkValidatePublished(ctx, candidate, file, book_id, candidate == recorded_path and recorded or nil) then
-                    ctx.counts.skipped_present = ctx.counts.skipped_present + 1
-                    ctx.destination_paths[pathKey(candidate)] = { book_id = book_id, file_id = file.id }
-                    ctx.completed[tostring(book_id)] = recorded or candidate
-                    self:bulkShowStatus(ctx, _("Already downloaded - skipping"), detail, true)
-                    return
-                end
+    function Catalog:bulkProcessFile(ctx, detail, file, book_id, policy)
+        local updating = policy == "update"
+        local local_path = self:bulkResolveDestination(ctx, detail, file, book_id, updating)
+        local variants = self.settings.catalog_downloaded_variants or {}
+        local variant_key = file.selection and (Delivery.key(self.client) .. "|" .. tostring(file.id) .. "|" .. file.downloadVariant)
+        local marker = variants[variant_key]
+        local recorded = ctx.resumed_completed and ctx.resumed_completed[tostring(book_id)]
+        local recorded_path = type(recorded) == "table" and recorded.path or recorded
+        local present, digest
+        if recorded_path and recorded_path ~= local_path and not ctx.destination_paths[pathKey(recorded_path)]
+                and Transfer.isInsideRoot(self:getCurrentDownloadDir(), recorded_path) then
+            present, digest = self:bulkValidatePublished(ctx, recorded_path, file, book_id, recorded)
+            if present then local_path = recorded_path end
+        end
+        if not present and (updating or ctx.resumed) then
+            local fingerprint = recorded_path == local_path and recorded or nil
+            if updating and type(marker) == "table" and marker.path == local_path and marker.selection == file.selection and marker.hash then
+                fingerprint = marker
+            end
+            present, digest = self:bulkValidatePublished(ctx, local_path, file, book_id, fingerprint)
+            if updating and present == nil then
+                logger.warn("BookSatellite: cannot compare existing file", book_id, local_path)
+                return false
             end
         end
 
-        if lfs.attributes(local_path) and self:bulkExistingPolicy().id == "skip" then
+        if not present and policy == "skip" and lfs.attributes(local_path) then
             ctx.counts.skipped_existing = ctx.counts.skipped_existing + 1
             table.insert(ctx.existing_files, { book_id = book_id, title = bookTitle(detail), path = local_path })
             logger.warn("BookSatellite: existing destination skipped", book_id, local_path)
             self:bulkShowStatus(ctx, _("File already exists - skipping"), detail, true)
-            return
+            return true
         end
 
-        local ok = self:bulkDownloadFile(ctx, detail, file, local_path, book_id)
-        if not ok then
-            self:bulkRecordFailure(ctx, book)
-            self:bulkShowStatus(ctx, _("Download failed"), detail, true)
-            return
+        if not present then
+            local ok, result = self:bulkDownloadFile(ctx, detail, file, local_path, book_id, updating)
+            if not ok then return false end
+            present = result and result.unchanged
+            digest = result and result.hash
         end
-        ctx.counts.downloaded = ctx.counts.downloaded + 1
         ctx.destination_paths[pathKey(local_path)] = { book_id = book_id, file_id = file.id }
-        if file.selection then
-            local hashed, digest = pcall(util.partialMD5, local_path)
-            ctx.completed[tostring(book_id)] = {
+        local completed = local_path
+        if variant_key then
+            if not digest then
+                local hashed, computed = pcall(util.partialMD5, local_path)
+                digest = hashed and computed or nil
+            end
+            completed = {
                 path = local_path, selection = file.selection, file_id = file.id,
-                size = lfs.attributes(local_path, "size"), hash = hashed and digest or nil,
+                size = lfs.attributes(local_path, "size"), hash = digest,
             }
-        else
-            ctx.completed[tostring(book_id)] = local_path
+            if type(marker) ~= "table" or marker.path ~= local_path or marker.selection ~= file.selection
+                    or marker.hash ~= digest or marker.size ~= completed.size then
+                variants[variant_key] = completed
+                self.settings.catalog_downloaded_variants = variants
+                ctx.delivery_markers_dirty = true
+            end
         end
-        self:bulkShowStatus(ctx, _("Download complete"), detail, true)
+        ctx.completed[tostring(book_id)] = completed
+        if present then
+            ctx.counts.skipped_present = ctx.counts.skipped_present + 1
+            self:bulkShowStatus(ctx, _("Already downloaded - skipping"), detail, ctx.index % 5 == 0)
+        else
+            ctx.counts.downloaded = ctx.counts.downloaded + 1
+            self:bulkShowStatus(ctx, _("Download complete"), detail, true)
+        end
+        return true
     end
 
     function Catalog:bulkChooseFile(detail, validate_present, preset)
@@ -1124,7 +1166,7 @@ function CatalogBulkDownload.install(Catalog)
         return nil
     end
 
-    function Catalog:bulkDownloadFile(ctx, detail, file, local_path, book_id)
+    function Catalog:bulkDownloadFile(ctx, detail, file, local_path, book_id, updating)
         local total = file.sizeBytes
         local last_bucket = -1
         local function onProgress(received)
@@ -1155,6 +1197,7 @@ function CatalogBulkDownload.install(Catalog)
             generation = generation,
             expected_bytes = total,
             expected_hash = file.fileHash,
+            compare_existing = updating and not file.fileHash,
             hash = "partial_md5",
             on_progress = onProgress,
             is_current = function()
@@ -1171,12 +1214,6 @@ function CatalogBulkDownload.install(Catalog)
             return false
         end
 
-        if file.selection then
-            local variants = self.settings.catalog_downloaded_variants or {}
-            variants[Delivery.key(self.client) .. "|" .. tostring(file.id) .. "|" .. file.downloadVariant] = { path = local_path, selection = file.selection }
-            self.settings.catalog_downloaded_variants = variants
-            ctx.delivery_markers_dirty = true
-        end
         local digest = result and result.hash
         if digest and file.fileHash and digest == file.fileHash then
             -- The manifest hash is the digest local match state keys on, so a
@@ -1187,11 +1224,10 @@ function CatalogBulkDownload.install(Catalog)
                 bookFileId = file.id,
                 file = local_path,
             })
-            return true
+        else
+            self:bulkQueueMatch(ctx, { digest = digest, file = local_path, bookFileId = file.id })
         end
-
-        self:bulkQueueMatch(ctx, { digest = digest, file = local_path, bookFileId = file.id })
-        return true
+        return true, result
     end
 
     function Catalog:bulkQueueLink(ctx, entry)

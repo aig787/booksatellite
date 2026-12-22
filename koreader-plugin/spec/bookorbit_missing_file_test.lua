@@ -52,6 +52,9 @@ local file = { id = 10, selection = "current", downloadVariant = "original" }
 assert(catalog:onDeviceFilePath(file) == path)
 file.selection = "expired"
 assert(catalog:onDeviceFilePath(file) == nil)
+assert(catalog:onDeviceFilePath(file, true) == path, "updates find an older selection of the same variant")
+assert(catalog:onDeviceFilePath({ id = 10, selection = "new", downloadVariant = "audioless_epub" }, true) == nil,
+    "updates never reuse a different narrated variant")
 file.selection = "current"
 modes[path] = nil
 assert(catalog:onDeviceFilePath(file) == nil)

@@ -151,6 +151,7 @@ local transfers = {}
 local transfer_result_hash
 package.loaded["booksatellite.bookorbit_download_transfer"] = {
     sweepStale = function() return 0 end,
+    isInsideRoot = function(root, path) return path:sub(1, #root + 1) == root .. "/" end,
     run = function(opts)
         table.insert(transfers, opts.destination)
         files[opts.destination] = { size = opts.expected_bytes or 0 }
@@ -947,3 +948,121 @@ Catalog.onDeviceFilePath = function(_, file)
 end
 assertEqual(Catalog:bulkChooseFile(mixed), nil, "an on-device plain EPUB does not trigger a read-aloud download")
 print("bulk plain EPUB preference: ok")
+
+-- Update compares the preferred file, even when both the book and file are
+-- already matched. A skip checkpoint must not hide earlier pages.
+resetRun()
+Catalog.settings = {}
+Catalog:showBulkExistingPolicyDialog()
+local policies = choices[#choices]
+assertEqual(policies.options[1].selected, true, "skip existing remains the default")
+assertEqual(policies.options[2].label, "Update if changed", "update is offered alongside skip and overwrite")
+policies.on_pick(2)
+assertEqual(persisted.catalog_bulk_existing_policy, "update", "the update choice persists")
+Catalog.isOnDevice = function() return true end
+local unchanged = manifestBook(1, "hash1001")
+unchanged.files[2] = pdf_only.files[1]
+local custom = "/downloads/renamed.epub"
+local outside = "/elsewhere/Book4.epub"
+local function localCopy(path, size, digest)
+    files[path] = { size = size }
+    hashes[path] = digest
+end
+localCopy("/downloads/Books/Book1.epub", 1001, "hash1001")
+localCopy(custom, 1002, "old")
+localCopy("/downloads/Books/Book3.epub", 12, "hash1003")
+localCopy(outside, 1004, "old")
+Catalog.onDeviceFilePath = function(_, file)
+    if file.id == 101 then return "/downloads/Books/Book1.epub" end
+    if file.id == 102 then return custom end
+    if file.id == 104 then return outside end
+end
+checkpoint_store.record = { source_key = account_key .. "|nil|filter|", cursor = "skip-cursor" }
+Catalog.client = makeClient{
+    capabilities = { "catalogBulkManifest" },
+    manifest = function(params)
+        assertEqual(params.cursor, nil, "update starts at the beginning after a skip run")
+        return { items = { unchanged, manifestBook(2, "hash1002"), manifestBook(3, "hash1003"), manifestBook(4, "hash1004") } }
+    end,
+}
+local function startPolicyRun(total)
+    Catalog:startBulkSource{ kind = "filter", label = "Updates", total = total or 1, params = {} }
+    return Catalog.bulk_ctx
+end
+local update_ctx = startPolicyRun(4)
+policies.on_pick(1)
+drain()
+assertEqual(update_ctx.counts.skipped_present, 1, "a matching EPUB skips without falling through to PDF")
+assertEqual(update_ctx.counts.downloaded, 3, "the running policy stays pinned")
+assertEqual(transfers[1], custom, "a same-size change updates its linked path")
+assertEqual(transfers[2], "/downloads/Books/Book3.epub", "size mismatch overrides a matching partial hash")
+assertEqual(transfers[3], "/downloads/Books/Book4.epub", "a missing file downloads inside the selected root")
+assertEqual(hashes[outside], "old", "another download folder stays untouched")
+assertEqual(#link_batches[1], 4, "matching and downloaded copies link together")
+assertEqual(calls.detail + calls.match, 0, "the manifest suffices to check and link the files")
+
+-- Legacy listings still need details for books marked on device.
+resetRun()
+policies.on_pick(2)
+Catalog.onDeviceFilePath = function() return nil end
+localCopy("/downloads/Books/Book1.epub", 1001, "hash1001")
+Catalog.client = makeClient{
+    books = function() return { items = { { id = 1 }, { id = 2 } } } end,
+    detail = function(id) return manifestBook(id, "hash" .. (1000 + id)) end,
+}
+startPolicyRun(2)
+drain()
+assertEqual(calls.detail, 2, "legacy on-device hints do not bypass file inspection")
+assertEqual(#transfers, 1, "a matching destination skips even without a link")
+assertEqual(transfers[1], "/downloads/Books/Book2.epub", "the missing legacy file downloads")
+
+-- A file that cannot be checked stays in place. The other policies retain
+-- their original behavior for an unlinked destination.
+resetRun()
+Catalog.isOnDevice = function() return false end
+localCopy("/downloads/Books/Book1.epub", 1001, nil)
+Catalog.client = makeClient{
+    capabilities = { "catalogBulkManifest" },
+    manifest = function() return { items = { manifestBook(1, "hash1001") } } end,
+}
+local unreadable = startPolicyRun()
+drain()
+assertEqual(unreadable.counts.failed, 1, "a failed local hash is reported for retry")
+assertEqual(#transfers, 0, "a failed comparison cannot overwrite the destination")
+policies.on_pick(1)
+local skipped = startPolicyRun()
+drain()
+assertEqual(skipped.counts.skipped_existing, 1, "skip still protects an unlinked file")
+policies.on_pick(3)
+startPolicyRun()
+drain()
+assertEqual(#transfers, 1, "overwrite still replaces an unlinked file")
+policies.on_pick(2)
+
+-- A prepared variant can have neither size nor hash in the manifest.
+resetRun()
+local prepared = manifestBook(5)
+local variant = prepared.files[1]
+variant.sizeBytes, variant.selection, variant.downloadVariant = nil, "revision-1", "audioless_epub"
+Catalog.client = makeClient{
+    capabilities = { "catalogBulkManifest", "readAloudDeliveryVariants" },
+    manifest = function() return { items = { prepared } } end,
+}
+transfer_result_hash = function(opts)
+    assertEqual(opts.compare_existing, true, "hashless updates compare the staged copy")
+    return variant.selection .. "-digest"
+end
+startPolicyRun()
+drain()
+local same_variant = startPolicyRun()
+drain()
+assertEqual(same_variant.counts.skipped_present, 1, "a matching delivery fingerprint avoids another transfer")
+variant.selection = "revision-2"
+startPolicyRun()
+drain()
+assertEqual(#transfers, 2, "a new server selection invalidates the stored fingerprint")
+hashes[transfers[2]] = "local-edit"
+startPolicyRun()
+drain()
+assertEqual(#transfers, 3, "the same selection cannot hide changed local content")
+print("bulk update if changed: ok")

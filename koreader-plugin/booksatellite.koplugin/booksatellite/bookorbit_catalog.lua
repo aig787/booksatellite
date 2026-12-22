@@ -688,13 +688,15 @@ function BookOrbitCatalog:dashboardResumePath(book)
     return self:onDeviceBookPath(book)
 end
 
-function BookOrbitCatalog:onDeviceFilePath(file)
+-- An update can reuse the path of an older revision of the same variant.
+-- Ordinary on-device checks still require the current selection.
+function BookOrbitCatalog:onDeviceFilePath(file, allow_previous_selection)
     if file and file.selection then
         local Delivery = require("booksatellite.bookorbit_delivery")
         local variants = self.settings.catalog_downloaded_variants or {}
         local marker = variants[Delivery.key(self.client) .. "|" .. tostring(file.id) .. "|" .. file.downloadVariant]
         if type(marker) == "table" then
-            if marker.selection ~= file.selection then return nil end
+            if not allow_previous_selection and marker.selection ~= file.selection then return nil end
             local path = marker.path
             return path and lfs.attributes(path, "mode") == "file" and path or nil
         end

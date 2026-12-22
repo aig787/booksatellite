@@ -188,6 +188,22 @@ function Transfer.run(opts)
         if digest ~= expected_hash then util.removeFile(completed_path); return nil, "hash_mismatch" end
     end
 
+    -- Some delivery variants have no fingerprint until the server prepares
+    -- them. Compare the staged result before replacing a local copy.
+    if opts.compare_existing and lfs.attributes(opts.destination, "mode") == "file"
+            and lfs.attributes(opts.destination, "size") == result.bytes then
+        local hashed, digest = pcall(util.partialMD5, opts.destination)
+        if not hashed or not digest or not result.hash then
+            util.removeFile(completed_path)
+            return nil, "comparison_failed"
+        end
+        if digest == result.hash then
+            util.removeFile(completed_path)
+            result.unchanged = true
+            return true, nil, result
+        end
+    end
+
     local renamed = os.rename(completed_path, opts.destination)
     if not renamed then
         util.removeFile(completed_path)

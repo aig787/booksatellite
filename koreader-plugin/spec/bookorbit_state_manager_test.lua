@@ -302,4 +302,17 @@ local invalid_maps, invalid_maps_err = StateManager.adoptOnDeviceMaps({
 assertEqual(invalid_maps, nil, "malformed transport records are refused")
 assertEqual(invalid_maps_err, "invalid_maps", "malformed maps report their error")
 
+-- Replacing a linked file retires the old path without losing its history.
+flushes = 0
+StateManager.linkFiles({
+    { digest = "replacement", bookFileId = 77, bookId = 6, file = "/books/e.epub" },
+})
+assertEqual(flushes, 1, "an update repairs and links in the same batch")
+assertEqual(disk.books.fff.file, nil, "the old digest releases the replaced file")
+assertEqual(disk.books.fff.bookId, 6, "the old record keeps its own identity")
+assertEqual(disk.files["/books/e.epub"], "replacement", "the new digest owns the path")
+local updated = StateManager.onDeviceMaps()
+assertEqual(updated.byFileId[66], nil, "the old file id no longer resolves to the replacement")
+assertEqual(updated.byFileId[77], "/books/e.epub", "the replacement is available on device")
+
 print("bookorbit_state_manager_test.lua: ok")
