@@ -10,7 +10,7 @@ package.loaded["docsettings"] = {
             readSetting = function(_, key) return sidecar_store[key] end,
             saveSetting = function(_, key, value) sidecar_store[key] = value end,
             makeTrue = function(_, key) sidecar_store[key] = true end,
-            flush = function() end,
+            flush = function() return "/sdr" end,
         }
     end,
 }

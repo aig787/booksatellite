@@ -42,6 +42,14 @@ The plugin extends KOReader's live menu order to keep its Tools entry below Cali
 
 Settings > About & updates shows the installed version. Update BookSatellite from its GitHub repository or the plugin store that installed it. Sync status shows recent sync activity and includes Technical details for bug reports.
 
+## Reading data on download
+
+When you download a new copy, BookSatellite pulls your reading position, status, star rating and review from BookOrbit. It also brings over highlights, notes and bookmarks when **Two-way highlights & bookmarks** is enabled and the server supports them. This works for single and bulk downloads, even with **Auto-sync** off.
+
+Read and skimmed books show as **Finished** in KOReader. On-hold and abandoned books show as **On hold**. Reading and rereading books show as **Reading**. Unread books with no other reading data stay **New**. The first time you open a book, BookSatellite restores your place from the download, even offline. If the exact position is unavailable, it uses the percentage.
+
+Downloading never uploads local reading changes. Replacing a file leaves existing KOReader reading data intact for normal sync to reconcile. If only part of the reading data arrives, the book stays downloaded. Open it and choose **Sync now** to retry.
+
 ## Synced collections
 
 Open **Settings → Sync → Synced collections** and select the BookOrbit collections and SmartScopes you want on this device. Each becomes a native KOReader collection. If the name is already taken, BookSatellite appends ` (BookOrbit)`. Renaming a collection in BookOrbit updates its name in KOReader.
@@ -76,7 +84,7 @@ Reading sessions use the complete device identity, so devices sharing a name pre
 Requires server 0.4+; against an older server the plugin falls back to upload-only automatically. Bookmark sync additionally requires a server that advertises the `bookmarkSync` capability; on an older one the bookmark paths stay dormant and highlights sync exactly as before.
 
 - Device to web: highlight positions (crengine xpointers) convert to reader CFIs, verified against the highlighted text, so they render as native, editable highlights on the web.
-- Web to device: applied on book open (with auto sync on), on manual sync, and during the full sweep for closed books, with positions re-verified/re-anchored against the text.
+- Web to device: applied on download, on book open (with auto sync on), on manual sync, and during the full sweep for closed books, with positions re-verified/re-anchored against the text.
 - Deletions go both ways through a trash/restore flow, so nothing is lost outright.
 - Identity is the highlight's creation datetime plus position, so extending a highlight on the device is recognized as a move, not a delete-and-recreate.
 - Styles map across formats (e.g. squiggly <-> underline, invert, named colors <-> hex).
@@ -89,7 +97,7 @@ For identical local copies with separate sidecars, the sweep selects the most re
 Position-only bookmarks (dogears) sync the same way:
 
 - Device to web: the dogear xpointer converts to a reader CFI and shows up in the web reader's bookmark list. Its title is the note you attached, else the chapter, else the page.
-- Web to device: applied on book open, on manual sync, and during the full sweep for closed books. The position is only placed when it resolves; an entry that does not is retried on the next exchange.
+- Web to device: applied on download, on book open, on manual sync, and during the full sweep for closed books. The position is only placed when it resolves; an entry that does not is retried on the next exchange.
 - Deletions and device-side renames propagate; the web has no rename surface yet, so edits flow device to web only.
 - A dogear has no highlighted text to re-anchor against, so a converted position can sit slightly off where a highlight would have been repaired exactly.
 

@@ -15,7 +15,7 @@ package.loaded["docsettings"] = {
                 if key == "annotations" then sidecar_annotations = value end
             end,
             makeTrue = function() end,
-            flush = function() end,
+            flush = function() return "/sdr" end,
         }
     end,
     hasSidecarFile = function() return false end,

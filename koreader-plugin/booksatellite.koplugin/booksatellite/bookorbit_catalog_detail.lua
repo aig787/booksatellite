@@ -803,7 +803,8 @@ function CatalogDetail:detailShowDownloadProgress(detail, received, total, done)
     end
     -- Without a known size there is no percentage, only what has arrived.
     local pct = (total and total > 0) and math.floor(received * 100 / total) or nil
-    local sub = total and total > 0 and T(_("%1 of %2"), formatBytes(received), formatBytes(total)) or formatBytes(received)
+    local sub = received == nil and _("Syncing reading data…")
+        or total and total > 0 and T(_("%1 of %2"), formatBytes(received), formatBytes(total)) or formatBytes(received)
     local first = context.downloading == nil
     context.downloading = { pct = pct and math.max(0, math.min(99, pct)) or nil, sub = sub }
     local primary = self._detail_regions and self._detail_regions.primary

@@ -400,6 +400,36 @@ local function applySummary(doc_settings, state)
     return touched
 end
 
+-- A fresh download has no local changes. Seed its summary and progress in
+-- one write and remember their origin so the next sweep won't push them back.
+-- Save the position until ReaderReady: setting last_xpointer before crengine
+-- has selected a DOM version would make KOReader request its oldest DOM.
+function BookOrbitSidecar.initializeDownload(file, book, hash, state, progress)
+    local settings = DocSettings:open(file)
+    local touched = applySummary(settings, state)
+    local pct = progress and progress.percentage
+    if type(pct) == "number" and pct > 0 and pct <= 1
+            and (not progress.document or progress.document == hash) then
+        settings:saveSetting("percent_finished", pct)
+        settings:saveSetting("booksatellite_download_progress", {
+            digest = hash, percentage = pct,
+            progress = not book.positionIncompatible and progress.progress or nil,
+        })
+        touched = true
+    else
+        pct = nil
+    end
+    -- A previous copy may still have acknowledgements. If this pull
+    -- failed, its missing rating/review must not become a deletion.
+    book.ratingSyncedKnown, book.ratingSynced = nil, nil
+    book.reviewSyncedKnown, book.reviewSyncedNote = nil, nil
+    book.statePulledAt, book.sidecarMtime = nil, nil
+    if touched and not settings:flush() then return false end
+    BookOrbitSidecar.rememberServerState(book, state)
+    book.progressPushedPct = pct
+    return true
+end
+
 function BookOrbitSidecar.applyServerStateLive(ui, state)
     if not ui or not ui.doc_settings then return false end
     local touched = applySummary(ui.doc_settings, state)
