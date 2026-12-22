@@ -8,7 +8,6 @@ This is a modified version of BookOrbit and is not an official BookOrbit release
 
 - **Reading data on download.** Single and bulk downloads automatically bring over your place, read status, rating, review, highlights and bookmarks. Books marked Read in BookOrbit appear as Finished in KOReader before you open them. [How download sync works](koreader-plugin/README.md#reading-data-on-download)
 - **[Synced collections](koreader-plugin/README.md#synced-collections).** Choose BookOrbit collections and SmartScopes under **Settings → Sync → Synced collections**. BookSatellite keeps matching KOReader collections up to date and downloads missing books. When a book leaves the last synced collection, its file is removed unless another KOReader collection keeps it.
-- **Shared icon.** On first launch, BookSatellite makes its satellite icon available to other KOReader plugins. In ZenOS, add a navbar action for **BookSatellite: open** and choose `booksatellite` in the icon picker. If the icon is missing, restart KOReader. [Shared icon and removal](koreader-plugin/README.md#shared-icon)
 - **Plain EPUBs.** Turn on **Prefer plain EPUBs** to choose a plain edition over a read-aloud edition when both are available.
   This device setting is off by default and is available in **Settings → Downloads**, the single-book download dialog, and under **EPUB first** in the bulk format picker.
   For bulk downloads, **EPUB first** gives EPUBs priority and prefers the plain edition only when the toggle is on.
