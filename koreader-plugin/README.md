@@ -14,13 +14,13 @@ Only books BookOrbit already knows about are synced, matched by the same partial
 
 1. Copy `booksatellite.koplugin/` from this repository into `koreader/plugins/` on your device and restart KOReader.
 2. If you need credentials, create them in the BookOrbit web settings under **KOReader**. Your account needs permission to use KOReader sync.
-3. In KOReader, open **Tools → BookSatellite**. Enter your server address and KOReader credentials if you are signed out.
+3. In KOReader, open **Tools → BookSatellite**. Enter your server address and KOReader credentials or choose **Import from BookOrbit** on the sign-in page.
 
 BookSatellite and the official plugin can both be enabled. Their logins, settings, download folders, caches, and queues are separate. Both still use KOReader's reading position, annotations, and statistics for the same local book. If you use different servers and want to keep their reading data separate, use separate copies of the book or enable auto-sync for only one of them.
 
 ## Import an existing BookOrbit setup
 
-Open **Tools → BookSatellite → Settings → Account → Import from BookOrbit** and choose **Import and restart**. BookSatellite copies the saved BookOrbit preferences, sign-in, and sync state for that account from this reader.
+Choose **Import from BookOrbit** on the sign-in page or under **Settings → Account** in BookSatellite. Confirm with **Import and restart**. BookSatellite copies the saved BookOrbit preferences, sign-in, and sync state for that account from this reader.
 
 The import replaces the corresponding BookSatellite preferences and same-account sync state. If BookOrbit is signed out, BookSatellite imports preferences and keeps its current login. Gestures, KOReader settings, and queued uploads and downloads stay with their original installation.
 
@@ -49,6 +49,21 @@ When you download a new copy, BookSatellite pulls your reading position, status,
 Read and skimmed books show as **Finished** in KOReader. On-hold and abandoned books show as **On hold**. Reading and rereading books show as **Reading**. Unread books with no other reading data stay **New**. The first time you open a book, BookSatellite restores your place from the download, even offline. If the exact position is unavailable, it uses the percentage.
 
 Downloading never uploads local reading changes. Replacing a file leaves existing KOReader reading data intact for normal sync to reconcile. If only part of the reading data arrives, the book stays downloaded. Open it and choose **Sync now** to retry.
+
+## Synced collections
+
+Open **Settings → Sync → Synced collections** and select the BookOrbit collections and SmartScopes you want on this device. Each becomes a native KOReader collection. If the name is already taken, BookSatellite appends ` (BookOrbit)`. Renaming a collection in BookOrbit updates its name in KOReader.
+
+Selecting a collection starts a sync when connected. With **Auto-sync** on, BookSatellite checks again at startup, on Wi-Fi connection, when you open a book or resume reading, and after a closed book's changes upload. Nearby checks are combined. With Auto-sync off, use **Sync now** in the BookSatellite menu. Syncing just the open book leaves collections alone.
+
+The picker shows which collection or book is being checked. **Sync now** also shows collection progress before it reports the final result. Automatic checks run quietly while you read.
+
+Open **Sync status → Collections** to see the selected collections and SmartScopes, including their last sync and how many books are on the device. Use the arrows or swipe to see more. If a sync fails, the last successful counts stay visible. **Recent activity** shows downloads, removals and any removals still waiting. A book shared by two collections counts in both rows and only once in the download summary.
+
+- BookOrbit controls membership. Edits made inside a synced KOReader collection are replaced on the next sync. A book in several selected collections needs only one local copy. Downloads use the existing bulk download preferences.
+- **To keep a book permanently, add it to Favorites or another local KOReader collection.** When it leaves its last synced collection, BookSatellite removes the file if no other collection contains it. This includes books you downloaded manually before syncing. Reading data stays on the device.
+- Turning a selection off lets you keep the collection and books locally or remove the collection and its exclusive books. Neither choice changes BookOrbit.
+- An unavailable collection or incomplete listing postpones removals. If a collection was deleted on the server, turn it off under **Unavailable**. Open books and books with queued reading changes wait for a later sync.
 
 ## How syncing works
 

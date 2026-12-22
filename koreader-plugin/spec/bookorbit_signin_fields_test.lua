@@ -50,8 +50,15 @@ local plugin = {
     completeSignIn = function(_self, server, username, userkey) signed_in = { server = server, username = username, userkey = userkey } end,
 }
 
--- A first sign-in: server, then straight on to the username and password.
+-- Import does not require a server or credentials. Dismissing the prompt
+-- leaves the form available for manual sign-in.
+local prompted
+package.loaded["booksatellite.bookorbit_settings_import"] = { prompt = function() prompted = true end }
 local page = SignIn.open(plugin)
+page.on_action(page, { kind = "import" })
+assert(prompted and not page.closed and not signed_in and #entries == 0)
+
+-- A first sign-in: server, then straight on to the username and password.
 page.on_action(page, { kind = "edit", field = "server" })
 local server = entries[#entries]
 assertEqual(server.value, "https://", "an empty server field starts with the scheme")

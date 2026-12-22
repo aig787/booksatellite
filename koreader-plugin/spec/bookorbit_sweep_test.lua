@@ -498,4 +498,35 @@ for _, case in ipairs({
     end
 end
 
+-- Gesture sync keeps one sheet up through collection transfers, including
+-- the ability to stop before publishing a new collection snapshot.
+for _, stop in ipairs({ false, true }) do
+    local harness = SweepHarness.install{ books = BASE.books, events = BASE.events,
+        library_version = BASE.library_version, state = freshState() }
+    local Sweep = require("booksatellite.bookorbit_sweep")
+    local finished, failure, result
+    assert(Sweep.run{
+        api = {}, interactive = true, annotation_sync = false,
+        plugin = { syncErrorLabel = function(_, err) return err end },
+        sync_collections = function(progress, cancelled)
+            assert(not harness.shown and Sweep.isRunning())
+            progress("2/3 · Downloading", 1, 3)
+            assert(harness.dialog.progress.status == "2/3 · Downloading" and harness.dialog.progress.total == 3)
+            if stop then
+                assert(Sweep.cancel("user") and cancelled())
+                return "cancelled"
+            end
+            return nil, "3 on device"
+        end,
+        on_finish = function(err, summary) finished, failure, result = true, err, summary end,
+    })
+    harness.scheduler:drain()
+    assert(finished and not Sweep.isRunning())
+    if stop then
+        assert(failure == "cancelled" and harness.shown.result.title == "Sync stopped")
+    else
+        assert(not failure and result == "3 on device" and #harness.shown.result.notes > 0)
+    end
+end
+
 print("bookorbit_sweep_test.lua: ok")

@@ -12,6 +12,7 @@ local _ = require("booksatellite.bookorbit_gettext")
 local T = require("ffi/util").template
 
 local Activity = require("booksatellite.bookorbit_activity")
+local Collections = require("booksatellite.bookorbit_collections")
 local BoardMetrics = require("booksatellite.bookorbit_board_metrics")
 local BoardUI = require("booksatellite.bookorbit_board_ui")
 local MenuPage = require("booksatellite.bookorbit_menu_page")
@@ -23,6 +24,44 @@ local text, vstack, hstack, flex, space, icon = BoardUI.text, BoardUI.vstack, Bo
 
 local Status = {}
 
+-- Each publication covers all selected sources. On a failed pass the last
+-- counts still describe the previous snapshot, never the failed listing.
+local function collectionRows(config, progress)
+    local rows = {}
+    if not config then return rows end
+    for key, title in pairs(config.selected) do
+        local status = config.status and config.status[key]
+        local failure = config.sync_error
+        local label
+        if progress then
+            label = _("Syncing…")
+        elseif failure and (not failure.key or failure.key == key) then
+            label = Activity.errorLabel(failure.code, _("Collection sync failed"))
+        elseif failure or not config.last_sync then
+            label = _("Waiting for sync")
+        elseif status and status.on_device < status.total then
+            label = _("Some books unavailable")
+        else
+            label = T(_("Synced %1"), MenuUI.ago(config.last_sync))
+        end
+        if status then
+            local counts = T(_("%1/%2 on device"), status.on_device, status.total)
+            if failure or not config.last_sync or progress then counts = T(_("Last sync · %1"), counts) end
+            label = label .. " · " .. counts
+        end
+        table.insert(rows, { key = key, title = title, sub = label })
+    end
+    for key, action in pairs(config.stop) do
+        table.insert(rows, { key = key, title = (config.stopping or {})[key] or key,
+            sub = action == "keep" and _("Waiting to keep locally") or _("Waiting to remove") })
+    end
+    table.sort(rows, function(a, b)
+        if a.title == b.title then return a.key < b.key end
+        return a.title < b.title
+    end)
+    return rows
+end
+
 function Status.data(plugin)
     local settings = plugin.settings
     local summary = require("booksatellite.bookorbit_sweep").syncStatus() or {}
@@ -30,7 +69,16 @@ function Status.data(plugin)
     local coordinator = plugin.getSyncCoordinatorStatus and plugin:getSyncCoordinatorStatus() or { pending_count = 0 }
     local last_sync = type(settings.last_sync) == "table" and settings.last_sync or {}
     local last_error = type(settings.last_error) == "table" and settings.last_error or nil
+    local config = plugin:isLoggedIn() and Collections.config(plugin)
+    local progress = config and Collections.progress(plugin)
     local d = {
+        collections = collectionRows(config, progress),
+        collection_progress = progress,
+        collection_error = config and config.sync_error,
+        collection_pending = config and config.pending,
+        unavailable = config and config.last_sync and config.unavailable or 0,
+        collection_synced = config and MenuUI.ago(config.last_sync),
+        collection_waiting = config and not config.last_sync and (next(config.selected) or next(config.stop)),
         online = NetworkMgr:isConnected(),
         matched = summary.matched or 0,
         unmatched = summary.unmatched or 0,
@@ -43,7 +91,7 @@ function Status.data(plugin)
     }
     -- A failure newer than the last success is the verdict until it clears.
     if last_error and last_error.event ~= "connection_test"
-        and (tonumber(last_error.at) or 0) > (last_sync.event ~= "connection_test" and tonumber(last_sync.at) or 0) then
+        and (tonumber(last_error.at) or 0) >= (last_sync.event ~= "connection_test" and tonumber(last_sync.at) or 0) then
         d.error = { message = Activity.detailText(last_error.detail) or last_error.message, when = MenuUI.ago(last_error.at) }
     end
     return d
@@ -57,6 +105,12 @@ local function hero(d, w, sync)
         glyph, inverted = "refresh-cw", true
         title = sync.recheck and _("Rechecking books…") or _("Syncing…")
         sub = sync.text
+    elseif d.collection_progress then
+        glyph, inverted = "refresh-cw", true
+        title, sub = _("Syncing collections…"), d.collection_progress
+    elseif sync and sync.err and not sync.recheck then
+        glyph, inverted = "triangle-alert", true
+        title, sub = _("The last sync did not finish"), sync.err
     elseif not d.online then
         glyph, inverted = "wifi-off", true
         title = d.waiting > 0 and T(_.ngettext("Offline: 1 change waiting", "Offline: %1 changes waiting", d.waiting), d.waiting) or _("Offline")
@@ -65,10 +119,26 @@ local function hero(d, w, sync)
         glyph, inverted = "triangle-alert", true
         title = _("The last sync did not finish")
         sub = d.error.when and T(_("%1, %2"), d.error.message or _("unknown error"), d.error.when) or d.error.message
+    elseif d.collection_error then
+        glyph, inverted = "triangle-alert", true
+        title = _("Collection sync failed")
+        sub = Activity.errorLabel(d.collection_error.code, _("Could not sync collections"))
+    elseif d.collection_pending or d.collection_waiting then
+        glyph, inverted = "clock", true
+        title = _("Collections waiting for sync")
+        sub = d.collection_pending and _("Some books could not be removed yet.") or _("Saved for the next sync")
     elseif d.waiting > 0 then
         glyph, inverted = "clock", true
         title = T(_.ngettext("1 change waiting to send", "%1 changes waiting to send", d.waiting), d.waiting)
         sub = _("They go out with the next sync")
+    elseif d.unavailable > 0 then
+        glyph, inverted = "triangle-alert", true
+        title = _("Some books unavailable")
+        sub = T(_("%1 unavailable"), d.unavailable)
+    elseif sync and sync.summary then
+        glyph, title, sub = "check", _("Synced collections"), sync.summary
+    elseif not d.synced and d.collection_synced then
+        glyph, title, sub = "check", _("Synced collections"), T(_("Synced %1"), d.collection_synced)
     elseif not d.synced then
         glyph, inverted = "refresh-cw", true
         title = _("Not synced yet")
@@ -132,13 +202,14 @@ local function activityList(d, w, max_h)
     local tw = px(78)
     local rows = {}
     local used = 0
+    local lines = max_h and max_h < px(100) and 1 or 2
     for _i, a in ipairs(d.activity) do
         local cw = iw - tw - px(10) - (a.warn and px(30) or 0)
         local r = hstack({ w = iw, gap = px(10) }, {
             text(MenuUI.ago(a.at) or "", { s = 13, col = INK.g4, w = tw }),
             vstack({ w = cw, pad = { px(8), 0, px(8), 0 } }, {
-                text(Activity.title(a), { s = 15, w = cw, lines = 2, data = true }),
-                Activity.sub(a) and text(Activity.sub(a), { s = 13, col = INK.g4, w = cw, lines = 2, data = true }) or false,
+                text(Activity.title(a), { s = 15, w = cw, lines = lines, data = true }),
+                Activity.sub(a) and text(Activity.sub(a), { s = 13, col = INK.g4, w = cw, lines = lines, data = true }) or false,
             }),
             a.warn and icon("triangle-alert", px(20), { sw = 2 }) or false,
         })
@@ -155,6 +226,61 @@ local function activityList(d, w, max_h)
         table.insert(rows, empty)
     end
     return MenuUI.group(w, rows, { inset = 0 })
+end
+
+-- Share the activity area so a long list never pushes the controls off
+-- screen. The arrows page through collections without moving the tabs.
+local function history(page, w, room)
+    local d = page.status_data
+    local n = #d.collections
+    if n == 0 then
+        page.collection_pages = 0
+        return MenuUI.section(w, _("Recent activity"), activityList(d, w, room - BoardMetrics.lh1(13) - px(8)))
+    end
+    local height = room - px(44)
+    local per_page = math.max(1, math.floor((height - 2 * MenuUI.line()) / (px(60) + MenuUI.hair())))
+    local pages = math.ceil(n / per_page)
+    page.collection_pages = pages
+    local index = math.min(page.collection_index or 1, pages)
+    page.collection_index = index
+    local arrows = not page.activity and pages > 1
+    local gap = px(6)
+    local tab_w = math.floor((w - gap - (arrows and px(88) or 0)) / 2)
+    local label = arrows and T(_("Collections %1/%2"), index, pages) or T(_("Collections (%1)"), n)
+    local tabs = {
+        MenuUI.pill(label, { w = tab_w, h = 36, s = 13, pad_x = 4,
+            kind = page.activity and "outline" or "dark", action = { kind = "collections" } }),
+        space(gap, 1),
+        MenuUI.pill(_("Recent activity"), { w = tab_w, h = 36, s = 13, pad_x = 4,
+            kind = page.activity and "dark" or "outline", action = { kind = "activity" } }),
+    }
+    if arrows then
+        table.insert(tabs, MenuUI.iconButton("chevron-left", { kind = "page", delta = -1 }))
+        table.insert(tabs, MenuUI.iconButton("chevron-right", { kind = "page", delta = 1 }))
+    end
+    local body
+    if page.activity then
+        body = activityList(d, w, height)
+    else
+        local rows = {}
+        for i = (index - 1) * per_page + 1, math.min(index * per_page, n) do
+            local row = d.collections[i]
+            local scope = row.key:match("^smart%-scopes:")
+            table.insert(rows, MenuUI.row(MenuUI.rowsIn(w), {
+                label = scope and T(_("SmartScope · %1"), row.title) or row.title, data = true,
+                sub = row.sub, sub_data = true, s = 15, h = 60,
+            }))
+        end
+        body = MenuUI.group(w, rows, { inset = 0 })
+    end
+    return vstack({ w = w }, { hstack({ w = w, h = px(44) }, tabs), body })
+end
+
+local function turn(page, delta)
+    if page.activity or (page.collection_pages or 1) <= 1 then return false end
+    page.collection_index = (page.collection_index - 1 + delta) % page.collection_pages + 1
+    page:refresh("partial")
+    return true
 end
 
 -- Side by side, or one above the other in a narrow column. While a sync
@@ -231,9 +357,9 @@ local function build(page, sw, sh)
         end
         choice = choice or { true, false }
         local right_fixes = not choice[2] and fixes(rw, true, page.sync) or nil
-        local list_room = room - BoardMetrics.lh1(13) - px(8) - (right_fixes and (right_fixes:getSize().h + px(10)) or 0)
+        local list_room = room - (right_fixes and (right_fixes:getSize().h + px(10)) or 0)
         local right = vstack({ w = rw }, {
-            MenuUI.label(rw, _("Recent activity")), space(nil, px(8)), activityList(d, rw, list_room),
+            history(page, rw, list_room),
             right_fixes and space(nil, px(10)) or false, right_fixes or false,
         })
         return vstack({ w = sw, h = sh, pad = { top, mx, bottom, mx } }, {
@@ -241,14 +367,15 @@ local function build(page, sw, sh)
             hstack({ w = w, gap = gutter, valign = "top" }, { left(choice[1], choice[2]), right }),
         })
     end
-    local fixed = { header, space(nil, px(8)), hero(d, w, page.sync), space(nil, px(10)), stats(d, w), space(nil, px(16)) }
-    local tail = { space(nil, px(16)), actions(d, w, false, page.sync, page.test), space(nil, px(16)), fixes(w, sh / BoardMetrics.get().dp < 1000, page.sync) }
+    local gap = #d.collections > 0 and sh < px(650) and px(6) or px(16)
+    local fixed = { header, space(nil, px(8)), hero(d, w, page.sync), space(nil, px(10)), stats(d, w), space(nil, gap) }
+    local tail = { space(nil, gap), actions(d, w, false, page.sync, page.test), space(nil, gap), fixes(w, sh / BoardMetrics.get().dp < 1000, page.sync) }
     local used = 0
     for _i, item in ipairs(fixed) do used = used + item:getSize().h end
     for _i, item in ipairs(tail) do used = used + item:getSize().h end
-    local avail = sh - top - bottom - used - BoardMetrics.lh1(13) - px(8)
+    local avail = sh - top - bottom - used
     local items = fixed
-    table.insert(items, MenuUI.section(w, _("Recent activity"), activityList(d, w, avail)))
+    table.insert(items, history(page, w, avail))
     for _i, item in ipairs(tail) do table.insert(items, item) end
     return vstack({ w = sw, h = sh, pad = { top, mx, bottom, mx } }, items)
 end
@@ -261,7 +388,12 @@ local function onAction(page, action)
         if reload then page.status_data = Status.data(plugin) end
         page:refresh()
     end
-    if kind == "sync" or kind == "connect" then
+    if kind == "collections" or kind == "activity" then
+        page.activity = kind == "activity"
+        refresh(true)
+    elseif kind == "page" then
+        turn(page, action.delta)
+    elseif kind == "sync" or kind == "connect" then
         local start = function() plugin:startPageSync(page, refresh) end
         if kind == "connect" then NetworkMgr:runWhenConnected(start) else start() end
     elseif kind == "sync-stop" then
@@ -286,9 +418,27 @@ function Status.open(plugin)
         name = "bookorbit_sync_status",
         build = build,
         on_action = onAction,
+        on_page_key = turn,
+        on_swipe = function(p, ges)
+            if ges.direction == "west" then return turn(p, 1) end
+            if ges.direction == "east" then return turn(p, -1) end
+            return false
+        end,
         plugin = plugin,
         status_data = Status.data(plugin),
     }
+    Collections.observe(page, function(p)
+        local message = Collections.progress(p.plugin)
+        if message and p.status_data.collection_progress then
+            p.status_data.collection_progress = message
+        else
+            p.status_data = Status.data(p.plugin)
+        end
+        if not (p.sync and p.sync.running) then
+            p.sync = nil
+            p:refresh("partial")
+        end
+    end)
     UIManager:show(page, "ui")
     return page
 end
