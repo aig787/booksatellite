@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bookorbit-edge.koplugin\n"
 "Report-Msgid-Bugs-To: https://github.com/bookorbit/bookorbit/issues\n"
-"POT-Creation-Date: 2026-12-22 17:39+0000\n"
+"POT-Creation-Date: 2026-12-22 17:49+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -5195,6 +5195,14 @@ msgid "Signed in as"
 msgstr ""
 
 #: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Copy settings and sync state from this reader"
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Import from BookOrbit"
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
 msgid "Sign out"
 msgstr ""
 
@@ -5247,6 +5255,30 @@ msgstr ""
 
 #: bookorbit_edge/bookorbit_settings_page.lua
 msgid "BookOrbit for KOReader %1"
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "No BookOrbit settings were found on this reader."
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Import from BookOrbit?"
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Copy preferences, any saved sign-in, and sync state for that account into Edge. This replaces the corresponding Edge data."
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Import and restart"
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "Could not start the BookOrbit import"
+msgstr ""
+
+#: bookorbit_edge/bookorbit_settings_page.lua
+msgid "KOReader could not save the import. Try again."
 msgstr ""
 
 #: bookorbit_edge/bookorbit_settings_page.lua
@@ -5762,6 +5794,26 @@ msgstr ""
 
 #: main.lua
 msgid "Login to BookOrbit"
+msgstr ""
+
+#: main.lua
+msgid "Could not save the BookOrbit import. Restart KOReader to retry."
+msgstr ""
+
+#: main.lua
+msgid "BookOrbit settings and sync state imported"
+msgstr ""
+
+#: main.lua
+msgid "BookOrbit settings imported. The sync state could not be read."
+msgstr ""
+
+#: main.lua
+msgid "BookOrbit settings imported. No sync state was found for this account."
+msgstr ""
+
+#: main.lua
+msgid "BookOrbit preferences imported"
 msgstr ""
 
 #: main.lua

@@ -230,10 +230,7 @@ function StateManager.session(opts)
 end
 
 function StateManager.setAccount(api)
-    local identity = "anonymous"
-    if api and api.server_url and api.username and api.userkey then
-        identity = tostring(api.server_url):gsub("/+$", "") .. "|" .. tostring(api.username)
-    end
+    local identity = BookOrbitState.accountIdentity(api)
     if identity == account_identity then return false end
     account_identity = identity
     account_epoch = account_epoch + 1

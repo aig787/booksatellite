@@ -145,6 +145,25 @@ function BookOrbit:init()
         G_reader_settings:flush()
     end
     self.device_id = G_reader_settings:readSetting("device_id")
+    self:applyProvision()
+
+    local imported, import_status = require("bookorbit_edge.bookorbit_settings_import").apply(SETTINGS_KEY, self.settings)
+    if imported then self.settings = imported end
+    if import_status then
+        UIManager:nextTick(function()
+            if import_status == "save_failed" then
+                Toast.error(_("Could not save the BookOrbit import. Restart KOReader to retry."))
+            elseif import_status == "state" then
+                Toast.show(_("BookOrbit settings and sync state imported"))
+            elseif import_status == "unreadable_state" then
+                Toast.show(_("BookOrbit settings imported. The sync state could not be read."))
+            elseif import_status == "no_state" then
+                Toast.show(_("BookOrbit settings imported. No sync state was found for this account."))
+            else
+                Toast.show(_("BookOrbit preferences imported"))
+            end
+        end)
+    end
 
     -- v1 settings cleanup: full sweeps are manual-only since 0.2.0.
     self.settings.sweep_on_close = nil
@@ -174,7 +193,6 @@ function BookOrbit:init()
     end
     self.settings.ui_scale = require("bookorbit_edge.bookorbit_board_metrics").setUserScale(self.settings.ui_scale)
 
-    self:applyProvision()
     BookOrbitStateManager.setAccount(self.settings)
 
     if self.settings.auto_sync and Device:hasSeamlessWifiToggle() and G_reader_settings:readSetting("wifi_enable_action") ~= "turn_on" then

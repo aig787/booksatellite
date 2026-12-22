@@ -12,7 +12,8 @@ local dump = require("dump")
 local ffiutil = require("ffi/util")
 local lfs = require("libs/libkoreader-lfs")
 
-local STATE_FILE = "bookorbit_edge_sync_state.lua"
+local STATE_BASENAME = "bookorbit_edge_sync_state"
+local STATE_FILE = STATE_BASENAME .. ".lua"
 
 local BookOrbitState = {}
 BookOrbitState.__index = BookOrbitState
@@ -21,6 +22,18 @@ BookOrbitState.__index = BookOrbitState
 -- once a day that its server-side file was deleted or re-imported. Tighten or
 -- widen only against measured daily versus multi-day sync intervals.
 BookOrbitState.MATCH_MAX_AGE = 24 * 3600
+BookOrbitState.TABLE_KEYS = { "books", "unmatched", "files", "statsRows", "global" }
+
+function BookOrbitState.accountIdentity(settings)
+    if settings and settings.server_url and settings.username and settings.userkey then
+        return tostring(settings.server_url):gsub("/+$", "") .. "|" .. tostring(settings.username)
+    end
+    return "anonymous"
+end
+
+function BookOrbitState.scopedFilename(basename, account_identity)
+    return basename .. "_" .. require("ffi/sha2").md5(account_identity) .. ".lua"
+end
 
 local function deepCopy(value)
     if type(value) ~= "table" then return value end
@@ -43,7 +56,7 @@ function BookOrbitState.open(account_identity)
             owner = account_identity
         end
         if owner ~= account_identity then
-            self.filename = "bookorbit_edge_sync_state_" .. require("ffi/sha2").md5(account_identity) .. ".lua"
+            self.filename = BookOrbitState.scopedFilename(STATE_BASENAME, account_identity)
         end
     end
     self:reload()
@@ -75,6 +88,15 @@ function BookOrbitState:reload()
     self.statsRows = settings:readSetting("statsRows", {})
     self.global = settings:readSetting("global", {})
     return self
+end
+
+-- Import only while starting up, before the state manager opens this account.
+function BookOrbitState.replaceAccount(account_identity, tables)
+    local state = BookOrbitState.open(account_identity)
+    for _, key in ipairs(BookOrbitState.TABLE_KEYS) do
+        state.settings:saveSetting(key, tables[key] or {})
+    end
+    state:flush()
 end
 
 function BookOrbitState:getBook(md5)

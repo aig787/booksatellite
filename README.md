@@ -13,7 +13,7 @@ This is a modified version of BookOrbit and is not an official BookOrbit release
 
 Copy `koreader-plugin/bookorbit-edge.koplugin/` from this checkout into `koreader/plugins/` on your device and restart KOReader. You can enable both the official plugin and Edge. Open Edge from **Tools → BookOrbit Edge**. Each build keeps its own login, preferences, sync state, and queued work. [Plugin setup and usage](koreader-plugin/README.md#install)
 
-If you used an earlier Edge build that stored its data under `bookorbit`, sign in again and recreate any Edge gestures you want. Edge starts with fresh settings and rebuilds its sync state. The existing shared settings and queue stay with the official plugin.
+To copy an existing BookOrbit setup, including an earlier Edge build that stored its data under `bookorbit`, open **Settings → Account → Import from BookOrbit** in Edge. [Import details](koreader-plugin/README.md#import-an-existing-bookorbit-setup)
 
 Update Edge by reinstalling from this repository or through the plugin store that installed it. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
 

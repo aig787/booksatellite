@@ -18,7 +18,11 @@ Only books BookOrbit already knows about are synced, matched by the same partial
 
 Edge and the official plugin can both be enabled. Their logins, settings, download folders, caches, and queues are separate. Both still use KOReader's reading position, annotations, and statistics for the same local book. If you use different servers and want to keep their reading data separate, use separate copies of the book or enable auto-sync for only one of them.
 
-Earlier Edge builds used the official plugin's settings and sync files. After upgrading, sign in to Edge again and reassign any Edge gestures. Edge builds its own sync state from your device's library and server.
+## Import an existing BookOrbit setup
+
+Open **Tools → BookOrbit Edge → Settings → Account → Import from BookOrbit** and choose **Import and restart**. Edge copies the saved BookOrbit preferences, sign-in, and sync state for that account from this reader. This also works for earlier Edge builds that stored their data under `bookorbit`.
+
+The import replaces the corresponding Edge preferences and same-account sync state. If BookOrbit is signed out, Edge imports preferences and keeps its current login. Gestures, KOReader settings, and queued uploads and downloads stay with their original installation.
 
 ## Setup
 

@@ -49,6 +49,40 @@ assert(saved_preference == true and detail_refreshes == 1, "Downloads settings p
 page.catalog = nil
 action(page, { kind = "flag", key = "catalog_prefer_plain_epubs" })
 assert(saved_preference == false, "Downloads settings can change the preference without an open catalog")
+
+local import_block = assert(source:match("(local function confirm.-)\nlocal function onBack"))
+local confirmation, notice, available, stage_ok, staged, restart_code
+local import_env = setmetatable({
+    _ = function(msg) return msg end,
+    UIManager = { RETURN_CODE_REBOOT = 85, quit = function(_, code) restart_code = code end },
+    require = function(name)
+        if name == "bookorbit_edge.bookorbit_settings_import" then
+            return {
+                hasSource = function() return available end,
+                stage = function() staged = true; return stage_ok end,
+            }
+        end
+        assert(name == "bookorbit_edge.bookorbit_dialog_ui")
+        return {
+            confirm = function(opts) confirmation = opts end,
+            notice = function(opts) notice = opts end,
+        }
+    end,
+}, { __index = _G })
+chunk = assert(loadstring(import_block .. "\nreturn onAction"))
+setfenv(chunk, import_env)
+local import_action = chunk()
+import_action(page, { kind = "import" })
+assert(notice and not confirmation and not staged, "missing BookOrbit settings are explained")
+available, stage_ok = true, true
+import_action(page, { kind = "import" })
+assert(confirmation and not staged, "replacing Edge data waits for confirmation")
+confirmation.on_ok()
+assert(staged and restart_code == 85, "confirming queues the import and restarts")
+stage_ok, restart_code, notice = false, nil, nil
+confirmation.on_ok()
+assert(notice and not restart_code, "a staging failure is shown without restarting")
+
 file = assert(io.open("koreader-plugin/bookorbit-edge.koplugin/main.lua"))
 source = file:read("*a")
 file:close()

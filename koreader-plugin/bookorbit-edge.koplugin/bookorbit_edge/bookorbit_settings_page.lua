@@ -431,6 +431,7 @@ local function accountBody(page, w, embedded)
         }),
         space(nil, px(16)),
         MenuUI.group(w, {
+            MenuUI.row(iw, { icon = "download", label = _("Import from BookOrbit"), sub = _("Copy settings and sync state from this reader"), chevron = true, action = { kind = "import" } }),
             MenuUI.row(iw, { icon = "log-out", label = _("Sign out"), sub = _("This device stops syncing until you sign in again"), action = { kind = "sign-out" } }),
         }),
     }
@@ -812,6 +813,31 @@ local function confirm(title, body, ok_text, ok, ok_icon)
     require("bookorbit_edge.bookorbit_dialog_ui").confirm{ title = title, text = body, ok_label = ok_text, ok_icon = ok_icon, on_ok = ok }
 end
 
+local function importBookOrbit()
+    local Import = require("bookorbit_edge.bookorbit_settings_import")
+    if not Import.hasSource() then
+        require("bookorbit_edge.bookorbit_dialog_ui").notice{
+            title = _("Import from BookOrbit"),
+            text = _("No BookOrbit settings were found on this reader."),
+        }
+        return
+    end
+    confirm(_("Import from BookOrbit?"),
+        _("Copy preferences, any saved sign-in, and sync state for that account into Edge. This replaces the corresponding Edge data."),
+        _("Import and restart"), function()
+            local staged, err = Import.stage()
+            if staged then
+                UIManager:quit(UIManager.RETURN_CODE_REBOOT or 85)
+            else
+                require("bookorbit_edge.bookorbit_dialog_ui").notice{
+                    title = _("Could not start the BookOrbit import"),
+                    text = err == "no_source" and _("No BookOrbit settings were found on this reader.")
+                        or _("KOReader could not save the import. Try again."),
+                }
+            end
+        end, "download")
+end
+
 local function onAction(page, action)
     local plugin, catalog = page.plugin, page.catalog
     local settings = plugin.settings
@@ -895,6 +921,8 @@ local function onAction(page, action)
         plugin:setServerAddress(function() page:refresh() end)
     elseif kind == "test" then
         plugin:startPageTest(page, function() page:refresh() end)
+    elseif kind == "import" then
+        importBookOrbit()
     elseif kind == "sign-out" then
         confirm(_("Sign out of BookOrbit?"), _("This device stops syncing until you sign in again. Books already downloaded stay on it."), _("Sign out"), function()
             page:close()
