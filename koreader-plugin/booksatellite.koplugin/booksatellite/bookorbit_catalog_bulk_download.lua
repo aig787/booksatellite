@@ -955,9 +955,10 @@ function CatalogBulkDownload.install(Catalog)
     end
 
     function Catalog:bulkResolveDestination(ctx, detail, file, book_id, updating)
-        -- Keep custom names and earlier collision resolutions, but never use
-        -- a book-level match (which may be a different format or edition).
-        local local_path = updating and self:onDeviceFilePath(file, true)
+        -- Keep the same file and variant at its existing path, including
+        -- collection overwrites after a series rename. A book-level match
+        -- could point at a different format or edition.
+        local local_path = (updating or ctx.recurring) and self:onDeviceFilePath(file, true)
         if not local_path or not Transfer.isInsideRoot(self:getCurrentDownloadDir(), local_path) then
             local_path = self:getLocalDownloadPath(safeFilenameBase(detail), string.lower(file.format or "bin"), file.devicePath)
         end
@@ -1054,7 +1055,9 @@ function CatalogBulkDownload.install(Catalog)
         -- successive runs. Resolve the preferred file first, including local files.
         local file = self:bulkChooseFile(detail, updating or ctx.resumed or ctx.recurring, preset)
         if ctx.recurring and not updating and file then
-            local present = self:onDeviceFilePath(file)
+            -- A rename can also change the delivery selection. Skip existing
+            -- keeps that earlier revision. Overwrite still checks its bytes.
+            local present = self:onDeviceFilePath(file, policy == "skip")
             if present then
                 ctx.completed[tostring(detail.id)] = present
                 return
