@@ -64,22 +64,6 @@ function lfs.mkdir(path)
     return runShell("mkdir " .. shellQuote(path)) or nil
 end
 
-function lfs.dir(path)
-    if pathMode(path) ~= "directory" then error("cannot open " .. path) end
-    local pipe = assert(io.popen(
-        "find " .. shellQuote(path) .. " -mindepth 1 -maxdepth 1 -print"))
-    local names = { ".", ".." }
-    for full_path in pipe:lines() do
-        names[#names + 1] = full_path:match("([^/]+)$")
-    end
-    pipe:close()
-    local index = 0
-    return function()
-        index = index + 1
-        return names[index]
-    end
-end
-
 local Device = {}
 local Transfer = {}
 
@@ -100,16 +84,69 @@ package.loaded["booksatellite.bookorbit_download_transfer"] = Transfer
 
 local BookOrbitUpdater = require("booksatellite.bookorbit_updater")
 
+local Releases = require("booksatellite.releases")
+local release = { version = "2.6.2", size = 123 }
+local updated_main = 'local PLUGIN_VERSION = "2.6.2"\n'
 do
-    local plugin = {
-        PLUGIN_VERSION = "2.6.1",
-        SERVER_PLUGIN_UPDATES = false,
-        settings = { update_latest_version = "2.6.2" },
-    }
+    local plugin = { PLUGIN_VERSION = "2.6.1", settings = { update_latest_version = "9.9.9" } }
     BookOrbitUpdater.install(plugin)
-    assertEqual(plugin:hasKnownUpdate(), false, "BookSatellite ignores cached upstream updates")
-    plugin:applyUpdate("2.6.2")
-    assertEqual(plugin._updating, nil, "BookSatellite does not start a server update")
+    local prompts, requests, errors = 0, 0, 0
+    package.loaded["booksatellite.bookorbit_toast"] = {
+        loading = function() return { close = function() end } end,
+        error = function() errors = errors + 1 end,
+        show = function() end,
+    }
+    package.loaded["booksatellite.bookorbit_update_sheet"] = { open = function(_, opts)
+        assertEqual(opts.latest, "2.6.2", "the prompt displays the GitHub version")
+        prompts = prompts + 1
+    end }
+    package.loaded["ui/network/manager"].isConnected = function() return true end
+    package.loaded["ui/trapper"].dismissableRunInSubprocess = function(_, fn) return true, fn() end
+    package.loaded["booksatellite.bookorbit_book_sync"].isRunning = function() return false end
+    package.loaded["booksatellite.bookorbit_sweep"].isRunning = function() return false end
+    G_reader_settings = { flush = function() end }
+    local latest = Releases.latest
+    Releases.latest = function() requests = requests + 1 return release end
+    assertEqual(plugin:availableUpdate(), nil, "ignores cached upstream updates")
+    plugin:applyUpdate("9.9.9")
+    assertEqual(errors, 1, "rejects stale update actions")
+    plugin:maybeCheckForUpdate()
+    assertEqual(plugin:availableUpdate(), "2.6.2", "the release is cached")
+    assertEqual(prompts, 1, "automatic check prompts without installing")
+    plugin:maybeCheckForUpdate()
+    assertEqual(requests, 1, "daily throttle")
+    plugin.settings.update_check_last_at = 0
+    plugin:maybeCheckForUpdate()
+    assertEqual(requests, 2, "checks again after the throttle expires")
+    assertEqual(prompts, 1, "does not repeat a dismissed prompt")
+    plugin.settings.auto_update_check = false
+    plugin.settings.update_check_last_at = 0
+    plugin:maybeCheckForUpdate()
+    assertEqual(requests, 2, "opt-out skips automatic checks")
+    plugin:doCheckForUpdate(true)
+    assertEqual(prompts, 2, "manual check ignores opt-out and dismissal")
+    local installed = false
+    local sheet = {
+        downloading = function() end,
+        installed = function() installed = true end,
+        failed = function(_, err) error(err) end,
+    }
+    package.loaded["ui/trapper"].wrap = function(_, fn) fn() end
+    local apply = BookOrbitUpdater.apply
+    BookOrbitUpdater.apply = function(selected, path)
+        assert(selected == release and path == plugin.path)
+        return true
+    end
+    plugin.path = "plugins/booksatellite.koplugin"
+    plugin:applyUpdate("2.6.2", sheet)
+    assert(installed and not plugin._updating, "the approved update completes")
+    assertEqual(plugin:availableUpdate(), nil, "restart later does not offer a duplicate install")
+    BookOrbitUpdater.apply = apply
+    plugin._installed_update = nil
+    Releases.latest = function() return nil, "no_release" end
+    plugin:doCheckForUpdate(true)
+    assertEqual(plugin:availableUpdate(), nil, "a withdrawn release clears the offer")
+    Releases.latest = latest
 end
 
 -- Stands in for KOReader's `ffi/archiver`: walks the declared entries and
@@ -166,13 +203,14 @@ local function fakeArchiver(entries, opts)
 end
 
 local ROOTED_ZIP = {
-    { path = "bookorbit.koplugin/", mode = "directory" },
-    { path = "bookorbit.koplugin/main.lua", mode = "file", content = "-- updated main\n" },
-    { path = "bookorbit.koplugin/_meta.lua", mode = "file", content = "-- updated meta\n" },
+    { path = "booksatellite.koplugin/", mode = "directory" },
+    { path = "booksatellite.koplugin/booksatellite/", mode = "directory" },
+    { path = "booksatellite.koplugin/main.lua", mode = "file", content = updated_main },
+    { path = "booksatellite.koplugin/_meta.lua", mode = "file", content = "-- updated meta\n" },
 }
 
 local FLAT_ZIP = {
-    { path = "main.lua", mode = "file", content = "-- updated main\n" },
+    { path = "main.lua", mode = "file", content = updated_main },
     { path = "_meta.lua", mode = "file", content = "-- updated meta\n" },
 }
 
@@ -184,7 +222,7 @@ local function setup()
     assert(root:match("^/tmp/") or root:match("^/var/folders/"), "unexpected temporary path")
     assert(runShell("mkdir -p " .. shellQuote(root)))
 
-    local plugin_dir = root .. "/bookorbit.koplugin"
+    local plugin_dir = root .. "/booksatellite.koplugin"
     writeFile(plugin_dir .. "/main.lua", "-- installed main\n")
     writeFile(plugin_dir .. "/_meta.lua", "-- installed meta\n")
 
@@ -224,29 +262,40 @@ do -- the Archiver path strips the zip's single root directory
     Device.unpackArchive = nil
     useArchiver(fakeArchiver(ROOTED_ZIP))
 
-    local ok, err = BookOrbitUpdater.apply({}, plugin_dir)
+    local ok, err = BookOrbitUpdater.apply(release, plugin_dir)
 
     assertEqual(ok, true, "the update applies via Archiver")
     assertEqual(err, nil, "a successful update reports no error")
-    assertEqual(readFile(plugin_dir .. "/main.lua"), "-- updated main\n", "the new main.lua is installed")
+    assertEqual(readFile(plugin_dir .. "/main.lua"), updated_main, "the new main.lua is installed")
     assertEqual(readFile(plugin_dir .. "/_meta.lua"), "-- updated meta\n", "the new _meta.lua is installed")
-    assertEqual(pathMode(root .. "/bookorbit.koplugin.unpack"), nil, "the raw extraction dir is removed")
-    assertEqual(pathMode(root .. "/bookorbit.koplugin.update"), nil, "the staging dir is removed")
-    assertEqual(pathMode(root .. "/bookorbit.koplugin.bak"), nil, "the backup is removed")
+    assertEqual(pathMode(root .. "/booksatellite.koplugin.unpack"), nil, "the raw extraction dir is removed")
+    assertEqual(pathMode(root .. "/booksatellite.koplugin.update"), nil, "the staging dir is removed")
+    assertEqual(pathMode(root .. "/booksatellite.koplugin.bak"), nil, "the backup is removed")
     assertEqual(pathMode(root .. "/booksatellite-update.zip"), nil, "the downloaded zip is removed")
     cleanup(root)
 end
 
-do -- a zip without a single root directory installs as-is
+do -- reject foreign and unsafe archives before installing anything
+    for _, entries in ipairs({
+        FLAT_ZIP,
+        { { path = "bookorbit.koplugin/main.lua", mode = "file" } },
+        { { path = "booksatellite.koplugin/../escape", mode = "file" } },
+        { { path = "booksatellite.koplugin/link", mode = "link" } },
+    }) do
+        local root, plugin_dir = setup()
+        useArchiver(fakeArchiver(entries))
+        assertEqual(BookOrbitUpdater.apply(release, plugin_dir), nil, "unexpected archive rejected")
+        assertEqual(readFile(plugin_dir .. "/main.lua"), "-- installed main\n", "live plugin unchanged")
+        cleanup(root)
+    end
+end
+
+do -- wrong version in a correctly named ZIP
     local root, plugin_dir = setup()
-    Device.unpackArchive = nil
-    useArchiver(fakeArchiver(FLAT_ZIP))
-
-    local ok = BookOrbitUpdater.apply({}, plugin_dir)
-
-    assertEqual(ok, true, "a rootless zip still applies")
-    assertEqual(readFile(plugin_dir .. "/main.lua"), "-- updated main\n", "the new main.lua is installed")
-    assertEqual(pathMode(root .. "/bookorbit.koplugin.unpack"), nil, "the raw extraction dir is removed")
+    useArchiver(fakeArchiver(ROOTED_ZIP))
+    local ok = BookOrbitUpdater.apply({ version = "2.6.3", size = 123 }, plugin_dir)
+    assertEqual(ok, nil, "mismatched release rejected")
+    assertEqual(readFile(plugin_dir .. "/main.lua"), "-- installed main\n", "live plugin unchanged")
     cleanup(root)
 end
 
@@ -256,17 +305,19 @@ do -- older readers without ffi/archiver still use Device:unpackArchive
     local seen = {}
     Device.unpackArchive = function(_, archive, extract_to, with_stripped_root)
         seen = { archive = archive, extract_to = extract_to, stripped = with_stripped_root }
-        writeFile(extract_to .. "/main.lua", "-- updated main\n")
+        writeFile(extract_to .. "/main.lua", updated_main)
+        writeFile(extract_to .. "/_meta.lua", "-- updated meta")
+        writeFile(extract_to .. "/booksatellite/releases.lua", "-- updated releases")
         return true
     end
 
-    local ok = BookOrbitUpdater.apply({}, plugin_dir)
+    local ok = BookOrbitUpdater.apply(release, plugin_dir)
 
     assertEqual(ok, true, "the legacy extraction path applies the update")
     assertEqual(seen.archive, root .. "/booksatellite-update.zip", "the downloaded zip is unpacked")
-    assertEqual(seen.extract_to, root .. "/bookorbit.koplugin.update", "extraction targets the staging dir")
+    assertEqual(seen.extract_to, root .. "/booksatellite.koplugin.update", "extraction targets the staging dir")
     assertEqual(seen.stripped, true, "the legacy helper is asked to strip the archive root")
-    assertEqual(readFile(plugin_dir .. "/main.lua"), "-- updated main\n", "the new main.lua is installed")
+    assertEqual(readFile(plugin_dir .. "/main.lua"), updated_main, "the new main.lua is installed")
     cleanup(root)
 end
 
@@ -275,7 +326,7 @@ do -- regression: no extraction support at all must not crash the reader
     withoutArchiver()
     Device.unpackArchive = nil
 
-    local called, ok, err = pcall(BookOrbitUpdater.apply, {}, plugin_dir)
+    local called, ok, err = pcall(BookOrbitUpdater.apply, release, plugin_dir)
 
     assertEqual(called, true, "a reader without archive support does not raise")
     assertEqual(ok, nil, "the update reports failure")
@@ -287,15 +338,15 @@ end
 do -- a failed extraction leaves the installed plugin untouched
     local root, plugin_dir = setup()
     Device.unpackArchive = nil
-    useArchiver(fakeArchiver(ROOTED_ZIP, { fail_on = "bookorbit.koplugin/_meta.lua" }))
+    useArchiver(fakeArchiver(ROOTED_ZIP, { fail_on = "booksatellite.koplugin/_meta.lua" }))
 
-    local ok, err = BookOrbitUpdater.apply({}, plugin_dir)
+    local ok, err = BookOrbitUpdater.apply(release, plugin_dir)
 
     assertEqual(ok, nil, "a broken archive reports failure")
     assertTruthy(err, "a broken archive reports an error message")
     assertEqual(readFile(plugin_dir .. "/main.lua"), "-- installed main\n", "the live plugin is left intact")
-    assertEqual(pathMode(root .. "/bookorbit.koplugin.unpack"), nil, "the raw extraction dir is cleaned up")
-    assertEqual(pathMode(root .. "/bookorbit.koplugin.update"), nil, "the staging dir is cleaned up")
+    assertEqual(pathMode(root .. "/booksatellite.koplugin.unpack"), nil, "the raw extraction dir is cleaned up")
+    assertEqual(pathMode(root .. "/booksatellite.koplugin.update"), nil, "the staging dir is cleaned up")
     cleanup(root)
 end
 
@@ -303,11 +354,11 @@ do -- a zip missing main.lua is rejected before the swap
     local root, plugin_dir = setup()
     Device.unpackArchive = nil
     useArchiver(fakeArchiver({
-        { path = "bookorbit.koplugin/", mode = "directory" },
-        { path = "bookorbit.koplugin/_meta.lua", mode = "file", content = "-- only meta\n" },
+        { path = "booksatellite.koplugin/", mode = "directory" },
+        { path = "booksatellite.koplugin/_meta.lua", mode = "file", content = "-- only meta\n" },
     }))
 
-    local ok, err = BookOrbitUpdater.apply({}, plugin_dir)
+    local ok, err = BookOrbitUpdater.apply(release, plugin_dir)
 
     assertEqual(ok, nil, "an incomplete zip reports failure")
     assertTruthy(err and err:find("expected plugin files", 1, true), "the error explains the rejection")

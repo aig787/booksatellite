@@ -28,12 +28,25 @@ local flushes = 0
 G_reader_settings = { flush = function() flushes = flushes + 1 end }
 local Plugin = dofile("koreader-plugin/booksatellite.koplugin/main.lua")
 assert(Plugin.name == "booksatellite", "BookSatellite uses its own KOReader plugin identifier")
-local update_plugin = setmetatable({}, { __index = Plugin })
-function update_plugin:isLoggedIn()
-    error("BookSatellite must skip server update checks before accessing account state")
+do
+    local plugin = setmetatable({ settings = { auto_update_check = false } }, { __index = Plugin })
+    function plugin:isLoggedIn() error("GitHub updates must not access BookOrbit account state") end
+    local manual, automatic = 0, 0
+    function plugin:runInSyncCoroutine(fn) fn() end
+    function plugin:doCheckForUpdate(interactive) assert(interactive) manual = manual + 1 end
+    function plugin:maybeCheckForUpdate() automatic = automatic + 1 end
+    function plugin:getSyncCoordinator() return { isBusy = function() return false end } end
+    local network = package.loaded["ui/network/manager"]
+    network.runWhenConnected = function(_, fn) fn() end
+    network.isConnected = function() return true end
+    package.loaded["ui/uimanager"].nextTick = function(_, fn) fn() end
+    plugin:requestUpdateCheck(false, "startup")
+    plugin:requestUpdateCheck(true, "manual")
+    assert(manual == 1 and automatic == 0, "manual checks work with automatic updates off")
+    plugin.settings.auto_update_check = nil
+    plugin:requestUpdateCheck(false, "startup")
+    assert(automatic == 1, "automatic checks default to on for existing installations")
 end
-update_plugin:requestUpdateCheck(false, "startup")
-update_plugin:requestUpdateCheck(true, "manual")
 
 do
     local official = { username = "upstream-reader", auto_sync = true, catalog_recent_searches = { "official" } }

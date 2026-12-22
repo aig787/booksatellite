@@ -708,7 +708,7 @@ function BookOrbitAnnotations.applySidecar(file, to_apply)
     if touched > 0 then
         doc_settings:saveSetting("annotations", annotations)
         doc_settings:makeTrue("annotations_externally_modified")
-        doc_settings:flush()
+        if not doc_settings:flush() then return nil, "sidecar_write_failed" end
     end
     return applied, deleted, touched, deleted_touched, stamps
 end
@@ -852,6 +852,21 @@ function BookOrbitAnnotations.exchangeBook(opts)
         return result
     end
 
+    local _, pull_complete = BookOrbitAnnotations.applyPending(opts, response, result)
+    if pull_complete then rememberComplete() end
+    -- Notes the server just applied are the device's notes now; without this
+    -- the next exchange would read them as local edits and send them back.
+    if not upload_failed and result.applied > 0 and opts.apply_mode == "live" and opts.ui and opts.ui.annotation then
+        BookOrbitAnnotations.rememberNotes(book, (BookOrbitSidecar.normalizeAnnotations(opts.ui.annotation.annotations)), os.date("%Y-%m-%d %H:%M:%S"))
+    end
+    return result
+end
+
+-- Downloads fetch the first page for a batch of books. Use the same apply,
+-- acknowledgement and pagination rules as a regular exchange.
+function BookOrbitAnnotations.applyPending(opts, response, result)
+    result = result or { uploaded = 0, applied = 0, deleted = 0, failed = 0, unverified = 0, had_errors = false }
+    local book = opts.state:getBook(opts.digest)
     local rounds = 0
     local pull_complete = true
     while response and hasPending(response.toApply) do
@@ -870,6 +885,11 @@ function BookOrbitAnnotations.exchangeBook(opts)
             break
         end
 
+        if not applied then
+            -- A failed sidecar write must not acknowledge delivery.
+            result.had_errors = true
+            return result, false
+        end
         deleted_touched = deleted_touched or 0
         result.applied = result.applied + math.max(0, touched - deleted_touched)
         result.deleted = result.deleted + deleted_touched
@@ -900,13 +920,7 @@ function BookOrbitAnnotations.exchangeBook(opts)
         response = body.results and body.results[1] or nil
     end
 
-    if pull_complete then rememberComplete() end
-    -- Notes the server just applied are the device's notes now; without this
-    -- the next exchange would read them as local edits and send them back.
-    if not upload_failed and result.applied > 0 and opts.apply_mode == "live" and opts.ui and opts.ui.annotation then
-        BookOrbitAnnotations.rememberNotes(book, (BookOrbitSidecar.normalizeAnnotations(opts.ui.annotation.annotations)), os.date("%Y-%m-%d %H:%M:%S"))
-    end
-    return result
+    return result, pull_complete
 end
 
 -- Convenience wrapper for the open book: collects live annotations, exchanges

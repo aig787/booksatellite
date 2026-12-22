@@ -504,6 +504,7 @@ stepAnnotations = function(ctx)
             applied, deleted = BookOrbitAnnotations.applyLive(ctx.plugin.ui, pending.to_apply or {})
         else
             applied, deleted = BookOrbitAnnotations.applySidecar(ctx.snap.file, pending.to_apply or {})
+            if not applied then return finish(ctx, "sidecar_write_failed") end
         end
         local ack_body, ack_err = ctx.client:exchangeAck({
             { hash = ctx.snap.digest, applied = applied, deleted = deleted },
@@ -670,6 +671,7 @@ stepBookmarks = function(ctx)
             applied, deleted = BookOrbitBookmarks.applyLive(ctx.plugin.ui, pending.to_apply or {})
         else
             applied, deleted = BookOrbitBookmarks.applySidecar(ctx.snap.file, pending.to_apply or {})
+            if not applied then return finish(ctx, "sidecar_write_failed") end
         end
         local ack_body, ack_err = ctx.client:exchangeBookmarksAck({
             { hash = ctx.snap.digest, applied = applied, deleted = deleted },

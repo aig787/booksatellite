@@ -13,7 +13,7 @@ package.loaded["docsettings"] = {
             end,
             saveSetting = function() end,
             makeTrue = function() end,
-            flush = function() end,
+            flush = function() return "/sdr" end,
         }
     end,
     hasSidecarFile = function() return false end,

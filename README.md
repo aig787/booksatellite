@@ -6,6 +6,8 @@ This is a modified version of BookOrbit and is not an official BookOrbit release
 
 ## Changes from the official plugin
 
+- **Reading data on download.** Single and bulk downloads automatically bring over your place, read status, rating, review, highlights and bookmarks. Books marked Read in BookOrbit appear as Finished in KOReader before you open them. [How download sync works](koreader-plugin/README.md#reading-data-on-download)
+- **[Synced collections](koreader-plugin/README.md#synced-collections).** Choose BookOrbit collections and SmartScopes under **Settings → Sync → Synced collections**. BookSatellite keeps matching KOReader collections up to date and downloads missing books. When a book leaves the last synced collection, its file is removed unless another KOReader collection keeps it.
 - **Plain EPUBs.** Turn on **Prefer plain EPUBs** to choose a plain edition over a read-aloud edition when both are available.
   This device setting is off by default and is available in **Settings → Downloads**, the single-book download dialog, and under **EPUB first** in the bulk format picker.
   For bulk downloads, **EPUB first** gives EPUBs priority and prefers the plain edition only when the toggle is on.
@@ -41,11 +43,15 @@ Once the source is deployed, open **ZenPM → Sources → Add Source** and enter
 
 ### Set up and update
 
-Open **Tools → BookSatellite** and enter your BookOrbit server address and KOReader credentials. To copy an existing official plugin setup, open **Settings → Account → Import from BookOrbit**. [Plugin setup and usage](koreader-plugin/README.md#install) · [Import details](koreader-plugin/README.md#import-an-existing-bookorbit-setup)
+Open **Tools → BookSatellite**. On the sign-in page, choose **Import from BookOrbit** to copy an existing official plugin setup, or enter your BookOrbit server address and KOReader credentials. [Plugin setup and usage](koreader-plugin/README.md#install) · [Import details](koreader-plugin/README.md#import-an-existing-bookorbit-setup)
 
 You can enable BookSatellite and the official plugin together. Each keeps its own login, preferences, sync state, and queued work.
 
-Update BookSatellite through the store that installed it or replace its plugin folder with a newer release. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
+BookSatellite checks [GitHub Releases](https://github.com/aig787/booksatellite/releases) once a day when connected. It asks before downloading and installing an update. Restart KOReader to use the new version.
+
+Open **Settings → About & updates** to check manually or turn off **Check for updates automatically** if you prefer to update through a plugin store. Update checks work without a BookOrbit login and send no BookOrbit credentials or device ID to GitHub.
+
+You can also replace the plugin folder with a newer release. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
 
 ## Development
 
