@@ -37,7 +37,7 @@ Once the source is deployed, open **ZenPM → Sources → Add Source** and enter
 
 ### Set up and update
 
-Open **Tools → BookSatellite** and enter your BookOrbit server address and KOReader credentials. To copy an existing official plugin setup, open **Settings → Account → Import from BookOrbit**. [Plugin setup and usage](koreader-plugin/README.md#install) · [Import details](koreader-plugin/README.md#import-an-existing-bookorbit-setup)
+Open **Tools → BookSatellite**. On the sign-in page, choose **Import from BookOrbit** to copy an existing official plugin setup, or enter your BookOrbit server address and KOReader credentials. [Plugin setup and usage](koreader-plugin/README.md#install) · [Import details](koreader-plugin/README.md#import-an-existing-bookorbit-setup)
 
 You can enable BookSatellite and the official plugin together. Each keeps its own login, preferences, sync state, and queued work.
 
