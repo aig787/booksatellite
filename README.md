@@ -28,7 +28,15 @@ git log --oneline HEAD..upstream-plugin
 git subtree merge --prefix=koreader-plugin upstream-plugin
 ```
 
-If the merge has conflicts, resolve them under `koreader-plugin/`, stage the resolutions, and run `git merge --continue`. Check for updates to the upstream license and attribution files when syncing.
+If the merge has conflicts, resolve the source files first. If the generated translation template also conflicts, start with the incoming copy before regenerating it from the merged Lua files.
+
+```sh
+git checkout --theirs -- koreader-plugin/l10n/bookorbit.pot
+bash koreader-plugin/l10n/extract.sh
+git add koreader-plugin/l10n/bookorbit.pot
+```
+
+Stage any remaining resolutions and run `git merge --continue`. Check for updates to the upstream license and attribution files when syncing.
 
 Use `git log --first-parent --oneline main` to see fork commits and upstream imports. To see the fork’s plugin changes since the last merged upstream snapshot, run `git diff "$(git merge-base main upstream-plugin)" main:koreader-plugin`.
 
