@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: booksatellite.koplugin\n"
 "Report-Msgid-Bugs-To: https://github.com/aig787/booksatellite/issues\n"
-"POT-Creation-Date: 2026-12-22 22:30+0000\n"
+"POT-Creation-Date: 2026-12-28 03:20+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -149,6 +149,22 @@ msgstr ""
 
 #: booksatellite/bookorbit_activity.lua
 msgid "lifecycle sync could not be saved"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "the connection timed out"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "the connection closed unexpectedly"
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "Could not verify the server certificate. Check the server address, certificate and device clock."
+msgstr ""
+
+#: booksatellite/bookorbit_activity.lua
+msgid "the server redirected to an unsafe address"
 msgstr ""
 
 #: booksatellite/bookorbit_activity.lua
@@ -1348,6 +1364,13 @@ msgstr ""
 msgid "Insights"
 msgstr ""
 
+#: booksatellite/bookorbit_board_ui.lua
+#: booksatellite/bookorbit_board_widgets.lua
+#: booksatellite/bookorbit_menu_sheet.lua
+#: booksatellite/bookorbit_status_page.lua
+msgid "Offline"
+msgstr ""
+
 #: booksatellite/bookorbit_board_widgets.lua
 msgid "Pick a book to start"
 msgstr ""
@@ -1674,15 +1697,6 @@ msgid "not yet"
 msgstr ""
 
 #: booksatellite/bookorbit_board_widgets.lua
-#: booksatellite/bookorbit_catalog_board.lua
-#: booksatellite/bookorbit_detail_data.lua
-#: booksatellite/bookorbit_detail_view.lua
-#: booksatellite/bookorbit_list_view.lua booksatellite/bookorbit_menu_sheet.lua
-#: booksatellite/bookorbit_status_page.lua
-msgid "Offline"
-msgstr ""
-
-#: booksatellite/bookorbit_board_widgets.lua
 #: booksatellite/bookorbit_main_menu.lua
 #: booksatellite/bookorbit_settings_page.lua
 msgid "Sync"
@@ -1700,6 +1714,7 @@ msgid "saved %1"
 msgstr ""
 
 #: booksatellite/bookorbit_board_widgets.lua
+#: booksatellite/bookorbit_catalog_lists.lua
 #: booksatellite/bookorbit_menu_sheet.lua
 msgid "Connect"
 msgstr ""
@@ -1847,6 +1862,7 @@ msgstr ""
 #: booksatellite/bookorbit_catalog_util.lua
 #: booksatellite/bookorbit_catalog_widgets.lua
 #: booksatellite/bookorbit_detail_data.lua
+#: booksatellite/bookorbit_waiting_sheet.lua
 msgid "Untitled"
 msgstr ""
 
@@ -1861,11 +1877,6 @@ msgstr ""
 
 #: booksatellite/bookorbit_book_peek.lua
 #: booksatellite/bookorbit_catalog_lists.lua
-msgid "Not on this device"
-msgstr ""
-
-#: booksatellite/bookorbit_book_peek.lua
-#: booksatellite/bookorbit_catalog_lists.lua
 #: booksatellite/bookorbit_detail_data.lua
 #: booksatellite/bookorbit_update_sheet.lua
 msgid "On this device"
@@ -1873,8 +1884,27 @@ msgstr ""
 
 #: booksatellite/bookorbit_book_peek.lua
 #: booksatellite/bookorbit_detail_data.lua
+msgid "Waiting for Wi-Fi"
+msgstr ""
+
+#: booksatellite/bookorbit_book_peek.lua
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "Not on this device"
+msgstr ""
+
+#: booksatellite/bookorbit_book_peek.lua
+#: booksatellite/bookorbit_detail_data.lua
 msgctxt "Action"
 msgid "Read"
+msgstr ""
+
+#: booksatellite/bookorbit_book_peek.lua
+msgid "Cancel download"
+msgstr ""
+
+#: booksatellite/bookorbit_book_peek.lua
+#: booksatellite/bookorbit_detail_data.lua
+msgid "Download later"
 msgstr ""
 
 #: booksatellite/bookorbit_book_peek.lua
@@ -1923,13 +1953,15 @@ msgid "Unselect"
 msgstr ""
 
 #: booksatellite/bookorbit_book_peek.lua
+#: booksatellite/bookorbit_catalog_detail.lua
+#: booksatellite/bookorbit_download_sheet.lua
+msgid "Download cancelled"
+msgstr ""
+
+#: booksatellite/bookorbit_book_peek.lua
 #: booksatellite/bookorbit_catalog_board.lua
 #: booksatellite/bookorbit_catalog_detail.lua
 msgid "Open the file browser to remove this book."
-msgstr ""
-
-#: booksatellite/bookorbit_book_sheet.lua
-msgid "%1, page %2 of %3"
 msgstr ""
 
 #: booksatellite/bookorbit_book_sheet.lua
@@ -1940,8 +1972,22 @@ msgstr ""
 msgid "No position yet"
 msgstr ""
 
+#. TRANSLATORS: Shown beside "BookOrbit" when the server could not be asked for the reading position.
+#: booksatellite/bookorbit_book_sheet.lua
+msgid "Could not check"
+msgstr ""
+
+#: booksatellite/bookorbit_book_sheet.lua
+msgid "%1, page %2 of %3"
+msgstr ""
+
 #: booksatellite/bookorbit_book_sheet.lua
 msgid "Not checked yet"
+msgstr ""
+
+#. TRANSLATORS: Button beside "Not checked yet": asks BookOrbit for the reading position, turning on Wi-Fi if needed.
+#: booksatellite/bookorbit_book_sheet.lua
+msgid "Check now"
 msgstr ""
 
 #: booksatellite/bookorbit_book_sheet.lua booksatellite/bookorbit_main_menu.lua
@@ -2248,11 +2294,6 @@ msgid "Refreshing..."
 msgstr ""
 
 #: booksatellite/bookorbit_catalog.lua
-#: booksatellite/bookorbit_catalog_detail.lua
-msgid "Offline cache"
-msgstr ""
-
-#: booksatellite/bookorbit_catalog.lua
 msgid "Filter: %1"
 msgstr ""
 
@@ -2511,6 +2552,10 @@ msgid "This BookOrbit server does not support catalog edits."
 msgstr ""
 
 #: booksatellite/bookorbit_catalog.lua
+msgid "Connect to see the rest of this list"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog.lua
 msgid "Loading the next page…"
 msgstr ""
 
@@ -2559,6 +2604,7 @@ msgid "Page"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_board.lua
+#: booksatellite/bookorbit_settings_page.lua
 msgid "Remove"
 msgstr ""
 
@@ -2912,7 +2958,19 @@ msgid "Added"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_detail.lua
+msgid "Connect to open this book"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_detail.lua
 msgid "Opening the book…"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_detail.lua
+msgid "Saved. It syncs when you're online"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_detail.lua
+msgid "Connect to change this book"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_detail.lua
@@ -2992,11 +3050,6 @@ msgid "Remove from device"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_detail.lua
-#: booksatellite/bookorbit_download_sheet.lua
-msgid "Download cancelled"
-msgstr ""
-
-#: booksatellite/bookorbit_catalog_detail.lua
 msgid "No highlights in this book yet"
 msgstr ""
 
@@ -3031,7 +3084,6 @@ msgid "Downloaded, but some reading data could not sync."
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_download.lua
-#: booksatellite/bookorbit_catalog_lists.lua
 msgid "This book is not on this device. Connect to BookOrbit to download it."
 msgstr ""
 
@@ -3191,10 +3243,6 @@ msgid "Loading libraries…"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_lists.lua
-msgid "Marking %1 of %2 read…"
-msgstr ""
-
-#: booksatellite/bookorbit_catalog_lists.lua
 msgid "Marked %1 read. %2 could not be updated."
 msgstr ""
 
@@ -3203,8 +3251,56 @@ msgid "Marked %1 read"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_lists.lua
+msgid "Marking %1 of %2 read…"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "No books on this device yet"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "Connect to see your whole library. Books you download open here without Wi-Fi."
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
 #: booksatellite/bookorbit_list_pages.lua
 msgid "Nothing matches “%1”"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "Only the books on this device are searched while you are offline."
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "Connect to see every author in your library."
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "No authors on this device"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "Connect to see every series in your library."
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "No series on this device"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "Connect to see your libraries, collections and scopes."
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "No shelves on this device"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "Connect to see the whole list."
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "None of these books are on this device"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_lists.lua
@@ -3305,6 +3401,48 @@ msgid "Name Z–A"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_lists.lua
+msgid "Books on this device"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "%1 author on this device"
+msgid_plural "%1 authors on this device"
+msgstr[0] ""
+msgstr[1] ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "%1 series on this device"
+msgid_plural "%1 series on this device"
+msgstr[0] ""
+msgstr[1] ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "%1 result for “%2” on this device"
+msgid_plural "%1 results for “%2” on this device"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: the same line where a small screen has no room for the searched words, which are shown below it.
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "%1 result on this device"
+msgid_plural "%1 results on this device"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: a series with some of its books downloaded; %1 is how many are here, %2 how many it has.
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "%1 of %2 book on this device"
+msgid_plural "%1 of %2 books on this device"
+msgstr[0] ""
+msgstr[1] ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
+msgid "%1 book on this device"
+msgid_plural "%1 books on this device"
+msgstr[0] ""
+msgstr[1] ""
+
+#: booksatellite/bookorbit_catalog_lists.lua
 msgid "Tap books to add or remove"
 msgstr ""
 
@@ -3391,16 +3529,11 @@ msgid "Books %1 – %2"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_lists.lua
-msgid "saved list from %1. Books on this device open."
-msgstr ""
-
-#: booksatellite/bookorbit_catalog_lists.lua
-#: booksatellite/bookorbit_list_view.lua
-msgid "saved list. Books on this device open."
-msgstr ""
-
-#: booksatellite/bookorbit_catalog_lists.lua
 msgid "Mark read"
+msgstr ""
+
+#: booksatellite/bookorbit_catalog_offline.lua
+msgid "Waiting books"
 msgstr ""
 
 #: booksatellite/bookorbit_catalog_util.lua
@@ -3795,6 +3928,7 @@ msgid "Not downloaded"
 msgstr ""
 
 #: booksatellite/bookorbit_detail_data.lua
+#: booksatellite/bookorbit_settings_page.lua
 msgid "None"
 msgstr ""
 
@@ -3826,6 +3960,11 @@ msgstr ""
 #: booksatellite/bookorbit_detail_data.lua
 #: booksatellite/bookorbit_settings_page.lua
 msgid "Unavailable"
+msgstr ""
+
+#: booksatellite/bookorbit_detail_data.lua
+msgctxt "Download"
+msgid "Waiting"
 msgstr ""
 
 #: booksatellite/bookorbit_detail_data.lua
@@ -3884,10 +4023,6 @@ msgstr ""
 #: booksatellite/bookorbit_list_pages.lua
 #: booksatellite/bookorbit_text_pages.lua
 msgid "Back"
-msgstr ""
-
-#: booksatellite/bookorbit_detail_view.lua
-msgid "Changes sync when you're back."
 msgstr ""
 
 #: booksatellite/bookorbit_detail_view.lua
@@ -3959,6 +4094,10 @@ msgstr ""
 
 #: booksatellite/bookorbit_detail_view.lua
 msgid "Next: Book %1"
+msgstr ""
+
+#: booksatellite/bookorbit_detail_view.lua
+msgid "Connect to see the description."
 msgstr ""
 
 #: booksatellite/bookorbit_detail_view.lua
@@ -4061,6 +4200,10 @@ msgstr ""
 
 #: booksatellite/bookorbit_detail_view.lua
 msgid "Status"
+msgstr ""
+
+#: booksatellite/bookorbit_detail_view.lua
+msgid "Status · gray ones need Wi-Fi"
 msgstr ""
 
 #: booksatellite/bookorbit_detail_view.lua
@@ -4248,6 +4391,7 @@ msgstr ""
 
 #: booksatellite/bookorbit_download_sheet.lua
 #: booksatellite/bookorbit_main_menu.lua
+#: booksatellite/bookorbit_settings_page.lua
 msgid "Save"
 msgstr ""
 
@@ -4381,6 +4525,12 @@ msgstr ""
 #: booksatellite/bookorbit_list_data.lua booksatellite/bookorbit_list_pages.lua
 msgid "%1 read"
 msgstr ""
+
+#: booksatellite/bookorbit_list_pages.lua
+msgid "1 more shelf has no books on this device"
+msgid_plural "%1 more shelves have no books on this device"
+msgstr[0] ""
+msgstr[1] ""
 
 #: booksatellite/bookorbit_list_pages.lua
 msgid "%1 in progress"
@@ -4774,17 +4924,25 @@ msgstr ""
 
 #: booksatellite/bookorbit_main_menu.lua
 #: booksatellite/bookorbit_signin_page.lua
+msgid "The address you open BookOrbit at in a browser."
+msgstr ""
+
+#: booksatellite/bookorbit_main_menu.lua
+msgid "Switching servers signs you out and removes any saved custom headers."
+msgstr ""
+
+#: booksatellite/bookorbit_main_menu.lua
+msgid "Changing the server address removes saved custom headers."
+msgstr ""
+
+#: booksatellite/bookorbit_main_menu.lua
+#: booksatellite/bookorbit_signin_page.lua
 msgid "Server address"
 msgstr ""
 
 #: booksatellite/bookorbit_main_menu.lua
 #: booksatellite/bookorbit_signin_page.lua
 msgid "Enter a valid http:// or https:// server address."
-msgstr ""
-
-#: booksatellite/bookorbit_main_menu.lua
-#: booksatellite/bookorbit_signin_page.lua
-msgid "The address you open BookOrbit at in a browser."
 msgstr ""
 
 #: booksatellite/bookorbit_main_menu.lua
@@ -5057,6 +5215,10 @@ msgid "Downloads"
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
+msgid "Custom headers"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
 msgid "About & updates"
 msgstr ""
 
@@ -5123,7 +5285,7 @@ msgid "No shortcut"
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
-msgid "BookSatellite in the menu bar"
+msgid "Applies after restarting KOReader"
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
@@ -5132,6 +5294,10 @@ msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
 msgid "Only under Tools in KOReader's menu"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "BookSatellite in the menu bar"
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
@@ -5311,6 +5477,52 @@ msgid "Books you download through BookSatellite are saved here."
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
+msgid "Send no extra headers"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Cloudflare Access"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Service token Client ID and secret"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Client ID"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Client secret"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Access token ID and token"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Pangolin"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Token ID"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Token"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Your own header names and values"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "%1 header"
+msgid_plural "%1 headers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: booksatellite/bookorbit_settings_page.lua
 msgid "Not set"
 msgstr ""
 
@@ -5332,6 +5544,31 @@ msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
 msgid "This device stops syncing until you sign in again"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Custom headers are only sent to an HTTPS server. Change the server address to start with https:// to add them."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Add header"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "e.g. CF-Access-Client-Id: your-token"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "%1 is set without %2. Sent as custom headers; check they are correct."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Sent only to the configured server over HTTPS."
+msgstr ""
+
+#. TRANSLATORS: %1 is the file path and %2 is the required server directive.
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Or copy headers to %1. Start with %2 using the final HTTPS address, then one Name: Value per line. The file is deleted after import."
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
@@ -5473,6 +5710,58 @@ msgid "Your pages and tile style go back to how they started."
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
+msgid "Saved headers are removed from this device."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Turn off the access gate?"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Saved headers are replaced by this gate's fields."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Use %1?"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Add custom header"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Header name and value"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "That header is managed by BookOrbit."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Enter a non-empty header value."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Enter as Name: Value (for example CF-Access-Client-Id: token)."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Format: Header-Name: value"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Saved %1"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Header value"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Removed %1"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
 msgid "Sign out of BookOrbit?"
 msgstr ""
 
@@ -5569,6 +5858,7 @@ msgid "Sign in"
 msgstr ""
 
 #: booksatellite/bookorbit_signin_page.lua
+#: booksatellite/bookorbit_waiting_sheet.lua
 msgid "Not now"
 msgstr ""
 
@@ -5593,6 +5883,10 @@ msgid "Next"
 msgstr ""
 
 #: booksatellite/bookorbit_signin_page.lua
+msgid "Something in front of BookOrbit refused the request, such as Cloudflare Access. Check your custom headers."
+msgstr ""
+
+#: booksatellite/bookorbit_signin_page.lua
 msgid "Type the server's address first"
 msgstr ""
 
@@ -5601,11 +5895,11 @@ msgid "Looking for BookOrbit…"
 msgstr ""
 
 #: booksatellite/bookorbit_signin_page.lua
-msgid "Could not reach it: %1"
+msgid "That address is not a BookOrbit server"
 msgstr ""
 
 #: booksatellite/bookorbit_signin_page.lua
-msgid "That address is not a BookOrbit server"
+msgid "Could not reach it: %1"
 msgstr ""
 
 #: booksatellite/bookorbit_signin_page.lua
@@ -6007,6 +6301,35 @@ msgstr ""
 msgid "The download did not match the GitHub release."
 msgstr ""
 
+#: booksatellite/bookorbit_waiting_sheet.lua
+msgid "You asked for this while offline"
+msgid_plural "You asked for these while offline"
+msgstr[0] ""
+msgstr[1] ""
+
+#: booksatellite/bookorbit_waiting_sheet.lua
+msgid "Download the %1 waiting book?"
+msgid_plural "Download the %1 waiting books?"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: Books asked for while the device was offline. %1 is how many.
+#: booksatellite/bookorbit_waiting_sheet.lua
+msgid "Download the waiting book?"
+msgstr ""
+
+#: booksatellite/bookorbit_waiting_sheet.lua
+msgid "and %1 more"
+msgid_plural "and %1 more"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: A button. %1 is how many books it downloads.
+#: booksatellite/bookorbit_waiting_sheet.lua
+msgctxt "Number of books"
+msgid "Download %1"
+msgstr ""
+
 #: main.lua
 msgid "Login to BookOrbit"
 msgstr ""
@@ -6032,7 +6355,15 @@ msgid "BookOrbit preferences imported"
 msgstr ""
 
 #: main.lua
+msgid "Check the HTTPS address and headers in booksatellite_provision.lua. Settings were unchanged."
+msgstr ""
+
+#: main.lua
 msgid "BookSatellite is set up as %1"
+msgstr ""
+
+#: main.lua
+msgid "Check booksatellite_headers.txt. No headers were imported."
 msgstr ""
 
 #: main.lua

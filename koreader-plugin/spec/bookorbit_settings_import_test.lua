@@ -28,6 +28,7 @@ package.loaded["dump"] = {}
 package.loaded["ffi/sha2"] = { md5 = function(value) return value:gsub("[^%w]", "_") end }
 package.loaded["booksatellite.bookorbit_api"] = {
     normalizeServerUrl = function(url) return type(url) == "string" and url:gsub("/+$", "") or nil end,
+    sameServer = function(a, b) return a == b end,
 }
 package.loaded["luasettings"] = {
     open = function(_, path)
@@ -56,6 +57,8 @@ local official = {
     server_url = "https://books.example/api/v1",
     username = "reader",
     userkey = "saved-login",
+    custom_headers = { ["X-Gateway"] = "official" },
+    custom_headers_server_url = "https://books.example/api/v1",
     auto_sync = true,
     catalog_prefer_plain_epubs = false,
     catalog_board = { preset = "library" },
@@ -67,6 +70,8 @@ local official = {
     gestures = { hold = "official" },
 }
 local satellite = { username = "previous", download_dir = "/satellite", catalog_detail_cache = { stale = true } }
+satellite.custom_headers = { ["X-Gateway"] = "previous" }
+satellite.custom_headers_server_url = "https://other.example/api/v1"
 local gestures = { hold = "existing" }
 local stored = { bookorbit = official, [satellite_key] = satellite, gestures = gestures, download_dir = "/global" }
 G_reader_settings = {
@@ -86,6 +91,7 @@ assert(fs:write(fs:serialize(primary), official_primary))
 local imported, status = restart().apply(satellite_key, satellite)
 assert(status == "state" and stored[pending_key] == nil)
 assert(imported.username == "reader" and imported.userkey == "saved-login", "saved sign-in is copied")
+assert(not imported.custom_headers and not imported.custom_headers_server_url, "gateway credentials stay with the original installation and server")
 assert(imported.catalog_board.preset == "library" and imported.catalog_prefer_plain_epubs == false)
 assert(imported.auto_sync and imported.download_dir == "/satellite")
 assert(imported.catalog_downloaded_variants[account .. "|20|original"].path == "/books/read.epub")
@@ -97,6 +103,8 @@ assert(dofile(official_primary).books.read.statsWatermark == 75)
 assert(dofile(satellite_primary).books.read.statsWatermark == 75)
 
 official.username = "other"
+imported.custom_headers = { ["X-Gateway"] = "satellite" }
+imported.custom_headers_server_url = imported.server_url
 local scoped = fs.path .. "/" .. State.scopedFilename("bookorbit_sync_state", other_account)
 assert(fs:write("return false\n", scoped))
 assert(fs:write(fs:serialize({ books = { separate = { bookId = 42 } }, unmatched = { unknown = 12 } }), scoped .. ".old"))
@@ -109,6 +117,7 @@ write_failed = false
 local second
 second, status = restart().apply(satellite_key, imported)
 assert(status == "state" and second.username == "other")
+assert(second.custom_headers["X-Gateway"] == "satellite", "same-server imports keep BookSatellite's gateway settings")
 local satellite_other_state = dofile(fs.path .. "/" .. State.scopedFilename("booksatellite_sync_state", other_account))
 assert(satellite_other_state.books.separate.bookId == 42 and satellite_other_state.unmatched.unknown == 12)
 assert(satellite_other_state.books.read == nil and dofile(satellite_primary).books.read.bookId == 20)

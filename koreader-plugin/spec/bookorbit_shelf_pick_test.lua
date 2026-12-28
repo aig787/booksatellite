@@ -8,7 +8,7 @@ package.loaded["ffi/util"] = { template = function(text) return text end }
 package.loaded["document/documentregistry"] = {}
 package.loaded["util"] = { trim = function(text) return text end }
 for _, name in ipairs({ "device", "ui/network/manager", "ui/uimanager", "datetime", "logger",
-    "booksatellite.bookorbit_board_data", "booksatellite.bookorbit_board_metrics", "booksatellite.bookorbit_capabilities", "booksatellite.bookorbit_list_cache",
+    "booksatellite.bookorbit_board_data", "booksatellite.bookorbit_board_metrics", "booksatellite.bookorbit_capabilities",
     "booksatellite.bookorbit_list_data", "booksatellite.bookorbit_list_pages", "booksatellite.bookorbit_list_view" }) do package.loaded[name] = {} end
 
 local Lists = require("booksatellite.bookorbit_catalog_lists")

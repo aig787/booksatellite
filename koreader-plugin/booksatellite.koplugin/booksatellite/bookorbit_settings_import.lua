@@ -179,6 +179,12 @@ function Import.apply(settings_key, current)
     local status = "preferences"
     if record.login then
         local account = State.accountIdentity(record.login)
+        -- Gateway credentials stay with the BookSatellite server they belong to.
+        if settings.custom_headers and not BookOrbitApi.sameServer(settings.custom_headers_server_url, record.login.server_url) then
+            settings.custom_headers = nil
+            settings.custom_headers_server_url = nil
+            settings.headers_file_fingerprint = nil
+        end
         if State.accountIdentity(current) ~= account then
             settings.catalog_account_identity = nil
             settings.catalog_dashboard_cache = nil

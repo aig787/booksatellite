@@ -15,6 +15,7 @@ local BoardMetrics = require("booksatellite.bookorbit_board_metrics")
 local BoardUI = require("booksatellite.bookorbit_board_ui")
 local DialogUI = require("booksatellite.bookorbit_dialog_ui")
 local MenuUI = require("booksatellite.bookorbit_menu_ui")
+local WifiSession = require("booksatellite.bookorbit_wifi_session")
 
 local INK = BoardMetrics.INK
 local px = BoardMetrics.px
@@ -131,6 +132,7 @@ function UpdateSheet.open(plugin, o)
         state = o.state or "available",
         dismiss_outside = (o.state or "available") ~= "downloading",
     }
+    WifiSession.holdForAnswer(page)
     function page:downloading() setState(self, "downloading", { progress = nil }) end
     function page:progressed(received, total) setState(self, "downloading", { progress = { received = received, total = total } }) end
     function page:installed() setState(self, "installed") end

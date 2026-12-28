@@ -19,6 +19,7 @@ local BookOrbitBookSync = require("booksatellite.bookorbit_book_sync")
 local Releases = require("booksatellite.releases")
 local BookOrbitSweep = require("booksatellite.bookorbit_sweep")
 local Transfer = require("booksatellite.bookorbit_download_transfer")
+local WifiSession = require("booksatellite.bookorbit_wifi_session")
 -- Loaded on first use: specs load this module without KOReader's widgets.
 local Toast = setmetatable({}, { __index = function(_t, key) return require("booksatellite.bookorbit_toast")[key] end })
 
@@ -229,10 +230,12 @@ function UpdateCheck:doCheckForUpdate(interactive)
     self._checking_update = true
     local checking = interactive and Toast.loading(_("Checking for an update…"))
     -- An unmounted widget keeps automatic checks from trapping reader input.
+    local release_wifi = WifiSession.hold()
     local completed, result = Trapper:dismissableRunInSubprocess(function()
         local release, err = Releases.latest()
         return { release = release, err = err }
     end, checking or {})
+    release_wifi()
     if checking then checking:close() end
     self._checking_update = false
     if not completed then return end

@@ -198,4 +198,26 @@ function client:exchangeAck() acks = acks + 1 end
 function client:exchangeBookmarksAck() acks = acks + 1 end
 linked, complete = Catalog:linkDownloads({ { file = "full", digest = "full", bookId = 4, bookFileId = 5 } })
 assert(linked and not complete and write_attempts == 2 and acks == 2 and not files.full)
+
+-- BookOrbit can defer position conversion and return an empty first page.
+-- The download must follow "more" before claiming all marks are on disk.
+local pages, received = 0, 0
+function client:uploadBookStates() return { results = { { hash = "deferred", statusSet = false } } } end
+function client:exchangeAnnotations(books)
+    pages = pages + 1
+    assert(books[1].hash == "deferred" and not books[1].keysComplete and #books[1].changes == 0)
+    if pages == 1 then return { results = { { hash = "deferred", toApply = {}, more = true } } } end
+    return { results = { { hash = "deferred", toApply = { add = {
+        { serverId = 8, version = 1, posFormat = "xpointer", pos0 = "/body/p", pos1 = "/body/q",
+          text = "Second page", drawer = "lighten", datetime = "2026-10-02 01:00:00" },
+    } } } } }
+end
+function client:exchangeAck()
+    assert(files.deferred.annotations[1].text == "Second page")
+    received = received + 1
+    return {}
+end
+function client:exchangeBookmarks() return { results = { { hash = "deferred", toApply = {} } } } end
+linked, complete = Catalog:linkDownloads({ { file = "deferred", digest = "deferred", bookId = 5, bookFileId = 6 } })
+assert(linked and complete and pages == 2 and received == 1 and files.deferred[Sidecar.EXCHANGE_MARKER])
 print("bookorbit_download_sync_test.lua: ok")

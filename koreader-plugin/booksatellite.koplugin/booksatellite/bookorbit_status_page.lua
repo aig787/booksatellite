@@ -17,6 +17,7 @@ local BoardMetrics = require("booksatellite.bookorbit_board_metrics")
 local BoardUI = require("booksatellite.bookorbit_board_ui")
 local MenuPage = require("booksatellite.bookorbit_menu_page")
 local MenuUI = require("booksatellite.bookorbit_menu_ui")
+local WifiSession = require("booksatellite.bookorbit_wifi_session")
 
 local INK = BoardMetrics.INK
 local px = BoardMetrics.px
@@ -395,7 +396,7 @@ local function onAction(page, action)
         turn(page, action.delta)
     elseif kind == "sync" or kind == "connect" then
         local start = function() plugin:startPageSync(page, refresh) end
-        if kind == "connect" then NetworkMgr:runWhenConnected(start) else start() end
+        if kind == "connect" then WifiSession.runWhenConnected(start, { manual = true }) else start() end
     elseif kind == "sync-stop" then
         plugin:confirmStopSync()
     elseif kind == "test" then
