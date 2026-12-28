@@ -156,6 +156,48 @@ do
     Releases.latest = latest
 end
 
+do -- The installed version never controls the reader's channel.
+    local settings = { auto_update_check = false, github_release = { version = "1.1.0-rc.2", size = 123 } }
+    local plugin = { PLUGIN_VERSION = "1.1.0-rc.1", settings = settings }
+    BookOrbitUpdater.install(plugin)
+    assertEqual(plugin:releaseChannel(), "stable", "manual RC installation defaults to Stable")
+    assertEqual(plugin:availableUpdate(), nil, "Stable ignores cached RCs")
+    settings.github_release = { version = "1.0.0", size = 123 }
+    assertEqual(plugin:availableUpdate(), nil, "Stable never downgrades a candidate")
+    settings.github_release.version = "1.1.0"
+    assertEqual(plugin:availableUpdate(), "1.1.0", "Stable offers the final to RC users")
+    settings.update_check_last_at, settings.update_dismissed_version = os.time(), "1.1.0"
+    local saved
+    G_reader_settings.flush = function() saved = settings.release_channel end
+    plugin:setReleaseChannel("beta")
+    assert(saved == "beta" and not settings.github_release and not settings.update_dismissed_version)
+    assert(settings.update_check_last_at == 0 and settings.auto_update_check == false)
+    local latest = Releases.latest
+    local prompts = 0
+    package.loaded["booksatellite.bookorbit_update_sheet"].open = function(_, opts)
+        prompts = prompts + 1
+        assertEqual(opts.latest, "1.1.0-rc.2", "Beta offers newer candidates")
+    end
+    Releases.latest = function(channel)
+        assertEqual(channel, "beta", "manual checks use the chosen channel")
+        return { version = "1.1.0-rc.2", size = 123 }
+    end
+    plugin:doCheckForUpdate(true)
+    assertEqual(prompts, 1, "the Beta offer is shown")
+    plugin.PLUGIN_VERSION = "1.1.0"
+    assertEqual(plugin:releaseChannel(), "beta", "installing a final preserves Beta")
+    assertEqual(plugin:availableUpdate(), nil, "a final outranks an RC")
+    plugin.PLUGIN_VERSION = "1.1.0-rc.1"
+    Releases.latest = function()
+        plugin:setReleaseChannel("stable")
+        return { version = "1.1.0-rc.3", size = 123 }
+    end
+    plugin:doCheckForUpdate(true)
+    assert(saved == "stable" and not settings.github_release and settings.update_check_last_at == 0 and prompts == 1,
+        "switching back to Stable discards an outstanding Beta response")
+    Releases.latest = latest
+end
+
 -- Stands in for KOReader's `ffi/archiver`: walks the declared entries and
 -- materializes them at the destination paths the updater asks for.
 local function fakeArchiver(entries, opts)
@@ -262,6 +304,21 @@ do -- semver comparison
     assertEqual(BookOrbitUpdater.isNewer("1.3.1", "1.4.0"), false, "an older version is not newer")
     assertEqual(BookOrbitUpdater.isNewer("1.10.0", "1.9.0"), true, "minor versions compare numerically")
     assertEqual(BookOrbitUpdater.isNewer(nil, "1.4.0"), false, "a missing candidate is not newer")
+    assert(BookOrbitUpdater.isNewer("1.1.0-rc.10", "1.1.0-rc.2"))
+    assert(BookOrbitUpdater.isNewer("v1.1.0-rc.1", "1.0.9"))
+    assert(not BookOrbitUpdater.isNewer("1.1.0-rc.01", "1.0.9"))
+end
+
+do -- The selected RC must match the entire version inside the ZIP.
+    local root, plugin_dir = setup()
+    local rc = { version = "2.6.2-rc.1", size = 123 }
+    local entries = { unpack(ROOTED_ZIP) }
+    entries[3] = { path = ROOTED_ZIP[3].path, mode = "file", content = 'local PLUGIN_VERSION = "2.6.2-rc.1"\n' }
+    useArchiver(fakeArchiver(entries))
+    assert(not BookOrbitUpdater.apply(release, plugin_dir))
+    assert(BookOrbitUpdater.apply(rc, plugin_dir))
+    assertEqual(readFile(plugin_dir .. "/main.lua"), entries[3].content, "the selected RC is installed")
+    cleanup(root)
 end
 
 do -- the Archiver path strips the zip's single root directory

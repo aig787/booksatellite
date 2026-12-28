@@ -57,7 +57,14 @@ You can enable BookSatellite and the official plugin together. Each keeps its ow
 
 BookSatellite checks [GitHub Releases](https://github.com/aig787/booksatellite/releases) once a day when connected. It asks before downloading and installing an update. Restart KOReader to use the new version.
 
-Open **Settings → About & updates** to check manually or turn off **Check for updates automatically** if you prefer to update through a plugin store. Update checks work without a BookOrbit login and send no BookOrbit credentials or device ID to GitHub.
+Open **Settings → About & updates → Release channel** to choose which updates you receive.
+
+- **Stable** (default) offers final releases only. If you manually install a release candidate, Stable skips subsequent candidates and offers the final release when it arrives.
+- **Beta** offers both release candidates and final releases. Choose it to follow testing builds.
+
+Installing a build leaves your channel unchanged. Switching channels never downgrades the installed plugin. Choose **Check for update** to check your new channel immediately. To try the first candidate from v1.0.0, install its ZIP manually from [GitHub Releases](https://github.com/aig787/booksatellite/releases).
+
+Turn off **Check for updates automatically** if you prefer to update through a plugin store. Manual checks still use the selected channel. Update checks work without a BookOrbit login and send no BookOrbit credentials or device ID to GitHub.
 
 You can also replace the plugin folder with a newer release. The BookOrbit server’s preconfigured download installs the official plugin under `bookorbit.koplugin`.
 
@@ -96,9 +103,9 @@ BookSatellite uses its own semantic version starting at 1.0.0. Bump the patch fo
 
 ### Publish a release
 
-1. Set the release version in `main.lua` and `_meta.lua`, then push a matching `vX.Y.Z` tag. **KOReader CI** runs the checks and verifies that plugin changes since the previous stable tag have a higher version.
+1. Set the same version in `main.lua` and `_meta.lua`. For a candidate, use `X.Y.Z-rc.N` starting at `rc.1` and increment the number for each new build. For the final release, use `X.Y.Z`. Push the matching tag with a `v` prefix. **KOReader CI** checks the version and packages the plugin.
 2. Download the CI run’s `koreader-plugin` artifact and attach the `booksatellite.koplugin.zip` inside it to the GitHub release. To build the same ZIP locally, pass the tag to `package_plugin.py` in place of `HEAD`.
-3. Title the release `BookSatellite vX.Y.Z`. Start the body with the BookOrbit plugin version and a link to its full upstream commit, then describe the user-facing changes. Publish with the ZIP attached so the ZenPM workflow includes the release.
+3. Title the release with its full tag, such as `BookSatellite v1.1.0-rc.1`. Start the body with the BookOrbit plugin version and a link to its full upstream commit, then describe the user-facing changes. Mark each RC as a **pre-release** on GitHub and attach the ZIP before publishing. ZenPM lists only final releases.
 
 The upstream terms cover the public name, branding, and attribution. [Additional terms](ADDITIONAL_TERMS.md)
 

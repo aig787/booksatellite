@@ -25,21 +25,7 @@ local Toast = setmetatable({}, { __index = function(_t, key) return require("boo
 
 local BookOrbitUpdater = {}
 
--- Returns true if `candidate` is strictly newer than `current` (semver, optional "v" prefix).
-function BookOrbitUpdater.isNewer(candidate, current)
-    local function parse(v)
-        if type(v) ~= "string" then return nil end
-        local a, b, c = v:match("^v?(%d+)%.(%d+)%.(%d+)$")
-        if not a then return nil end
-        return { tonumber(a), tonumber(b), tonumber(c) }
-    end
-    local c = parse(candidate)
-    local cur = parse(current)
-    if not c or not cur then return false end
-    if c[1] ~= cur[1] then return c[1] > cur[1] end
-    if c[2] ~= cur[2] then return c[2] > cur[2] end
-    return c[3] > cur[3]
-end
+BookOrbitUpdater.isNewer = Releases.isNewer
 
 -- Wraps a path in POSIX single quotes, escaping any embedded single quotes.
 local function sq(path)
@@ -177,7 +163,7 @@ function BookOrbitUpdater.apply(release, plugin_dir, opts)
     local main = io.open(staging .. "/main.lua", "rb")
     local source = main and main:read("*a")
     if main then main:close() end
-    if not source or source:match('local PLUGIN_VERSION = "(%d+%.%d+%.%d+)"') ~= release.version
+    if not source or source:match('local PLUGIN_VERSION = "([^"]+)"') ~= release.version
             or lfs.attributes(staging .. "/booksatellite", "mode") ~= "directory"
             or lfs.attributes(staging .. "/_meta.lua", "mode") ~= "file" then
         os.execute("rm -rf " .. sq(staging))
@@ -207,9 +193,25 @@ end
 local UPDATE_CHECK_INTERVAL = 24 * 60 * 60
 local UpdateCheck = {}
 
+-- Older installs have no saved channel. Installing a ZIP never opts them in.
+function UpdateCheck:releaseChannel()
+    return self.settings.release_channel == "beta" and "beta" or "stable"
+end
+
+function UpdateCheck:setReleaseChannel(channel)
+    if channel ~= "stable" and channel ~= "beta" then return end
+    if self:releaseChannel() == channel then return end
+    self.settings.release_channel = channel
+    self.settings.github_release = nil
+    self.settings.update_check_last_at = 0
+    self.settings.update_dismissed_version = nil
+    G_reader_settings:flush()
+end
+
 function UpdateCheck:availableUpdate()
     local release = self.settings.github_release
-    if Releases.valid(release) and BookOrbitUpdater.isNewer(release.version, self._installed_update or self.PLUGIN_VERSION) then
+    if Releases.valid(release) and Releases.allowed(release.version, self:releaseChannel())
+            and BookOrbitUpdater.isNewer(release.version, self._installed_update or self.PLUGIN_VERSION) then
         return release.version
     end
 end
@@ -227,18 +229,19 @@ end
 
 function UpdateCheck:doCheckForUpdate(interactive)
     if self._checking_update or self._updating then return end
+    local channel = self:releaseChannel()
     self._checking_update = true
     local checking = interactive and Toast.loading(_("Checking for an update…"))
     -- An unmounted widget keeps automatic checks from trapping reader input.
     local release_wifi = WifiSession.hold()
     local completed, result = Trapper:dismissableRunInSubprocess(function()
-        local release, err = Releases.latest()
+        local release, err = Releases.latest(channel)
         return { release = release, err = err }
     end, checking or {})
     release_wifi()
     if checking then checking:close() end
     self._checking_update = false
-    if not completed then return end
+    if not completed or channel ~= self:releaseChannel() then return end
 
     -- Throttle failed checks too. A busy reader can trigger many sync events
     -- while GitHub is unavailable or while the first release is pending.
@@ -252,7 +255,7 @@ function UpdateCheck:doCheckForUpdate(interactive)
         if not interactive then
             logger.dbg("BookSatellite: GitHub update check:", err)
         elseif err == "no_release" then
-            Toast.show(_("No stable BookSatellite release is available on GitHub yet."))
+            Toast.show(_("No BookSatellite release is available on this channel yet."))
         elseif err == "no_package" then
             Toast.error(_("The latest GitHub release has no BookSatellite ZIP."))
         else

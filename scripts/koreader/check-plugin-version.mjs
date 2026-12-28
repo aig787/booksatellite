@@ -11,23 +11,24 @@ import { fileURLToPath } from "node:url";
 
 const PLUGIN_DIR = "koreader-plugin/booksatellite.koplugin";
 const MAIN_LUA = `${PLUGIN_DIR}/main.lua`;
-const STABLE_TAG = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
+const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.([1-9]\d*))?$/;
 
 const git = (args, cwd) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
 export const readVersion = (source) => source.match(/^local PLUGIN_VERSION = "([^"]+)"/m)?.[1] ?? null;
 
-const parts = (version) => version.split(/[.-]/).map((part) => (/^\d+$/.test(part) ? Number(part) : part));
+const parts = (version) => {
+  const match = VERSION.exec(version);
+  if (!match) return null;
+  return [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4] ?? Infinity)];
+};
 
 export const isNewer = (next, previous) => {
   const a = parts(next);
   const b = parts(previous);
-  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
-    const x = a[i] ?? 0;
-    const y = b[i] ?? 0;
-    if (x === y) continue;
-    if (typeof x === "number" && typeof y === "number") return x > y;
-    return String(x) > String(y);
+  if (!a || !b) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return a[i] > b[i];
   }
   return false;
 };
@@ -37,17 +38,29 @@ export const checkPluginVersion = ({ cwd = process.cwd(), previousTag, releaseTa
   if (!current) {
     return { ok: false, message: `${MAIN_LUA} has no PLUGIN_VERSION.` };
   }
-  if (releaseTag && (!STABLE_TAG.test(releaseTag) || releaseTag !== `v${current}`)) {
-    return { ok: false, message: `Release tag ${releaseTag} must match PLUGIN_VERSION as vX.Y.Z (expected v${current}).` };
+  if (!VERSION.test(current)) {
+    return { ok: false, message: `Invalid PLUGIN_VERSION ${current}. Use X.Y.Z or X.Y.Z-rc.N.` };
+  }
+  if (releaseTag && releaseTag !== `v${current}`) {
+    return { ok: false, message: `Release tag ${releaseTag} must match PLUGIN_VERSION (expected v${current}).` };
   }
 
-  // A tag build is already at the new tag. Comparing that tag to HEAD would
-  // report no changes and let a reused version pass the release check.
-  const tag = previousTag ?? git(["tag", "--merged", "HEAD", "--list", "v*", "--sort=-version:refname"], cwd)
-    .split("\n")
-    .find((candidate) => candidate !== releaseTag && STABLE_TAG.test(candidate));
+  // Compare stable releases against stable tags. An RC must also advance
+  // past the earlier candidates for its target, including double-digit RCs.
+  const priorTag = () => {
+    let best;
+    const tags = git(["tag", "--merged", "HEAD", "--list", "v*"], cwd).split("\n");
+    for (const tag of tags) {
+      const version = tag.slice(1);
+      if (tag === releaseTag || !VERSION.test(version)) continue;
+      if (version.includes("-rc.") && (!current.includes("-rc.") || version.split("-")[0] !== current.split("-")[0])) continue;
+      if (!best || isNewer(version, best.slice(1))) best = tag;
+    }
+    return best;
+  };
+  const tag = previousTag ?? priorTag();
   if (!tag) {
-    return { ok: true, message: "No previous stable release tag to compare." };
+    return { ok: true, message: "No previous release tag to compare." };
   }
 
   const changed = git(["diff", "--name-only", tag, "HEAD", "--", PLUGIN_DIR], cwd);

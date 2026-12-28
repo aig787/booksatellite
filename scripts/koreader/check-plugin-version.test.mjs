@@ -126,3 +126,38 @@ test("rejects a tagged version that is lower than the previous stable release", 
   repo.git("tag", "v1.0.1");
   assert.equal(checkPluginVersion({ cwd: repo.dir, releaseTag: "v1.0.1" }).ok, false);
 });
+
+test("release candidates sort numerically before the final version", () => {
+  assert.equal(isNewer("1.1.0-rc.1", "1.0.9"), true);
+  assert.equal(isNewer("1.1.0-rc.10", "1.1.0-rc.2"), true);
+  assert.equal(isNewer("1.1.0", "1.1.0-rc.10"), true);
+  assert.equal(isNewer("1.1.0-rc.1", "1.1.0"), false);
+});
+
+test("RC tags advance past earlier candidates and cannot follow their final", (t) => {
+  const repo = makeRepo(t);
+  const check = (version) => {
+    repo.version(version);
+    repo.commit(version);
+    repo.git("tag", "v" + version);
+    return checkPluginVersion({ cwd: repo.dir, releaseTag: "v" + version });
+  };
+  assert.equal(check("1.0.0").ok, true);
+  assert.equal(check("1.1.0-rc.1").ok, true);
+  assert.equal(check("1.1.0-rc.10").ok, true);
+  assert.equal(check("1.1.0-rc.2").ok, false);
+  assert.equal(check("1.1.0").ok, true);
+  assert.equal(check("1.1.0-rc.11").ok, false);
+});
+
+test("rejects malformed versions and mismatched release tags", (t) => {
+  const repo = makeRepo(t);
+  for (const version of ["1.1.0-rc.0", "1.1.0-rc.01", "1.1.0-rc1", "1.1.0-beta.1", "01.1.0"]) {
+    repo.version(version);
+    repo.commit(version);
+    assert.equal(checkPluginVersion({ cwd: repo.dir, releaseTag: "v" + version }).ok, false);
+  }
+  repo.version("1.1.0-rc.1");
+  repo.commit("first candidate");
+  assert.equal(checkPluginVersion({ cwd: repo.dir, releaseTag: "v1.1.0" }).ok, false);
+});

@@ -50,6 +50,8 @@ The plugin extends KOReader's live menu order to keep its Tools entry below Cali
 
 Settings > About & updates shows the installed BookSatellite version, the upstream BookOrbit plugin version and its commit. You can check for a new release without signing in. By default, BookSatellite checks GitHub once a day when connected. Choose Update now to install the offered version, then restart KOReader. Turn off Check for updates automatically if you prefer to manage updates through a plugin store.
 
+Under **Release channel**, **Stable** offers final releases only. **Beta** also offers release candidates. Both manual and automatic checks use this setting. Stable is the default, even when you install an RC manually. Installing an update preserves your channel, and switching to Stable never rolls back an installed RC. When its final release is available, both channels offer it as an upgrade.
+
 Sync status shows recent sync activity and includes Technical details for bug reports.
 
 ### Behind an access gateway

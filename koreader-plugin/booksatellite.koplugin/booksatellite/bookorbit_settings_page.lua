@@ -649,6 +649,11 @@ local function aboutBody(page, w, embedded)
     local pill = update and MenuUI.pill(T(_("Update to %1"), update), { h = 36, s = 14, pad_x = 14, action = { kind = "update", version = update } })
         or MenuUI.pill(_("Check for update"), { kind = "outline", h = 36, s = 14, pad_x = 14, action = { kind = "check-update" } })
     local mid_w = iw - pill:getSize().w - px(12)
+    local channel = segRow(iw, _("Release channel"), _("Beta includes release candidates."), { _("Stable"), _("Beta") },
+        plugin:releaseChannel() == "beta" and 2 or 1, function(index)
+            return { kind = "release-channel", value = index == 2 and "beta" or "stable" }
+        end)
+    channel._no_icon = true
     return {
         embedded and text(_("About & updates"), { s = 18, b = true, w = w }) or false,
         embedded and space(nil, px(12)) or false,
@@ -663,6 +668,7 @@ local function aboutBody(page, w, embedded)
         }),
         space(nil, px(16)),
         MenuUI.group(w, {
+            channel,
             MenuUI.row(iw, { label = _("Check for updates automatically"), sub = _("Check GitHub daily when connected. You choose when to install."), sublines = 2,
                 toggle = plugin.settings.auto_update_check ~= false, action = { kind = "flag", key = "auto_update_check", default_on = true } }),
             MenuUI.row(iw, { icon = "globe", label = attribution,
@@ -1339,6 +1345,9 @@ local function onAction(page, action)
             page:close()
             plugin:signOut(catalog)
         end, "log-out")
+    elseif kind == "release-channel" then
+        plugin:setReleaseChannel(action.value)
+        page:refresh()
     elseif kind == "check-update" then
         plugin:checkForUpdate()
     elseif kind == "update" then

@@ -2,7 +2,7 @@
 -- or a URL from saved settings to fetch executable code.
 local Releases = {}
 local REPO = "aig787/booksatellite"
-local LATEST = "https://api.github.com/repos/" .. REPO .. "/releases/latest"
+local API = "https://api.github.com/repos/" .. REPO .. "/releases"
 local ASSET = "booksatellite.koplugin.zip"
 local MAX_ZIP_BYTES = 16 * 1024 * 1024
 
@@ -28,19 +28,45 @@ local function get(url, accept, sink, opts)
     return code, headers
 end
 
+-- Only published X.Y.Z and X.Y.Z-rc.N builds are installable. A final
+-- release sorts after every candidate with the same three version numbers.
+local function parse(version)
+    if type(version) ~= "string" then return end
+    local major, minor, patch, suffix = version:match("^(%d+)%.(%d+)%.(%d+)(.*)$")
+    if not major or major:match("^0%d") or minor:match("^0%d") or patch:match("^0%d") then return end
+    local rc = suffix:match("^%-rc%.([1-9]%d*)$")
+    if suffix ~= "" and not rc then return end
+    return { tonumber(major), tonumber(minor), tonumber(patch), tonumber(rc) }
+end
+
+function Releases.isNewer(candidate, current)
+    local a = type(candidate) == "string" and parse(candidate:gsub("^v", ""))
+    local b = type(current) == "string" and parse(current:gsub("^v", ""))
+    if not a or not b then return false end
+    for i = 1, 3 do
+        if a[i] ~= b[i] then return a[i] > b[i] end
+    end
+    return b[4] ~= nil and (a[4] == nil or a[4] > b[4])
+end
+
+function Releases.allowed(version, channel)
+    local parts = parse(version)
+    return parts ~= nil and (channel == "beta" or parts[4] == nil)
+end
+
 -- Validate both the API response and the small record cached across restarts.
 function Releases.valid(release)
     return type(release) == "table"
-        and type(release.version) == "string" and release.version:match("^%d+%.%d+%.%d+$") ~= nil
+        and parse(release.version) ~= nil
         and type(release.size) == "number" and release.size > 0
         and release.size <= MAX_ZIP_BYTES and release.size == math.floor(release.size)
         and (release.digest == nil or (type(release.digest) == "string"
             and #release.digest == 71 and release.digest:match("^sha256:%x+$") ~= nil))
 end
 
-function Releases.latest()
+local function fetch(url)
     local parts, bytes = {}, 0
-    local code, err = get(LATEST, "application/vnd.github+json", function(chunk)
+    local code, headers = get(url, "application/vnd.github+json", function(chunk)
         if chunk then
             bytes = bytes + #chunk
             if bytes > 1024 * 1024 then return nil, "response_too_large" end
@@ -49,22 +75,59 @@ function Releases.latest()
         return 1
     end)
     if code == 404 then return nil, "no_release" end
-    if code ~= 200 then return nil, code or err end
+    if code ~= 200 then return nil, code or headers end
     local json = require("rapidjson")
     local ok, body = pcall(json.decode, table.concat(parts))
-    if not ok or type(body) ~= "table" or type(body.assets) ~= "table"
+    if not ok or type(body) ~= "table" then return nil, "invalid_release" end
+    return body, nil, headers and headers.link
+end
+
+local function fromRelease(body, channel)
+    if type(body) ~= "table" or type(body.assets) ~= "table"
             or type(body.tag_name) ~= "string" then return nil, "invalid_release" end
-    local version = body.tag_name:match("^v(%d+%.%d+%.%d+)$")
-    if not version or body.draft ~= false or body.prerelease ~= false then return nil, "no_release" end
+    local version = body.tag_name:match("^v(.+)$")
+    local parts = parse(version)
+    if body.draft ~= false or not parts then return nil, "no_release" end
+    local candidate = parts[4] ~= nil
+    if body.prerelease ~= candidate or (candidate and channel ~= "beta") then return nil, "no_release" end
     for _, asset in ipairs(body.assets) do
         if type(asset) == "table" and asset.name == ASSET and asset.state == "uploaded" then
             local release = { version = version, size = asset.size, digest = asset.digest }
-            if release.digest == json.null then release.digest = nil end
+            if release.digest == require("rapidjson").null then release.digest = nil end
             if not Releases.valid(release) then return nil, "invalid_asset" end
             return release
         end
     end
     return nil, "no_package"
+end
+
+function Releases.latest(channel)
+    if channel ~= "beta" then
+        local body, err = fetch(API .. "/latest")
+        if not body then return nil, err end
+        return fromRelease(body, "stable")
+    end
+
+    -- The releases list includes finals and RCs in publication order. Compare
+    -- versions across pages and never follow a URL supplied by a response.
+    local best, reason, page = nil, "no_release", 1
+    while true do
+        local list, err, link = fetch(API .. "?per_page=30&page=" .. page)
+        if not list then return nil, err end
+        if next(list) and not list[1] then return nil, "invalid_release" end
+        for _, item in ipairs(list) do
+            local release, failure = fromRelease(item, channel)
+            if release then
+                if not best or Releases.isNewer(release.version, best.version) then best = release end
+            elseif failure ~= "no_release" then
+                reason = failure
+            end
+        end
+        if not link or not link:find('rel="next"', 1, true) then break end
+        page = page + 1
+    end
+    if best then return best end
+    return nil, reason
 end
 
 -- Runs in the transfer worker. Only the parent can publish the verified file.

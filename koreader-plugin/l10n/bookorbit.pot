@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: booksatellite.koplugin\n"
 "Report-Msgid-Bugs-To: https://github.com/aig787/booksatellite/issues\n"
-"POT-Creation-Date: 2026-12-28 03:20+0000\n"
+"POT-Creation-Date: 2026-12-28 03:30+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -5594,6 +5594,22 @@ msgid "Update to %1"
 msgstr ""
 
 #: booksatellite/bookorbit_settings_page.lua
+msgid "Beta"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Beta includes release candidates."
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Release channel"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
+msgid "Stable"
+msgstr ""
+
+#: booksatellite/bookorbit_settings_page.lua
 msgid "BookSatellite for KOReader"
 msgstr ""
 
@@ -6262,7 +6278,7 @@ msgid "Checking for an update…"
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua
-msgid "No stable BookSatellite release is available on GitHub yet."
+msgid "No BookSatellite release is available on this channel yet."
 msgstr ""
 
 #: booksatellite/bookorbit_updater.lua

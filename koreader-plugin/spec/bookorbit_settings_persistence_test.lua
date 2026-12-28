@@ -50,6 +50,14 @@ page.catalog = nil
 action(page, { kind = "flag", key = "catalog_prefer_plain_epubs" })
 assert(saved_preference == false, "Downloads settings can change the preference without an open catalog")
 
+local channel
+function page.plugin:setReleaseChannel(value) channel = value end
+local before = redraws
+action(page, { kind = "release-channel", value = "beta" })
+assert(channel == "beta" and redraws == before + 1, "the channel selector applies Beta and refreshes the offer")
+action(page, { kind = "release-channel", value = "stable" })
+assert(channel == "stable" and redraws == before + 2, "the selector can return to Stable")
+
 local prompted
 env.require = function(name)
     assert(name == "booksatellite.bookorbit_settings_import")

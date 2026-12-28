@@ -54,7 +54,7 @@ local BookOrbitUpdater = require("booksatellite.bookorbit_updater")
 local SharedIcon = require("booksatellite.shared_icon")
 local BookOrbitWifiSession = require("booksatellite.bookorbit_wifi_session")
 
-local PLUGIN_VERSION = "1.1.0"
+local PLUGIN_VERSION = "1.1.0-rc.1"
 -- Record the BookOrbit plugin and full repository revision at each subtree import.
 local UPSTREAM_VERSION = "2.7.0"
 local UPSTREAM_COMMIT = "ccc47765b8e5651f3d5dd6e461e2b8a1e0bd39d8"
@@ -119,6 +119,7 @@ BookOrbit.default_settings = {
     ui_scale = 1.05,
     catalog_dashboard_cache = nil,
     auto_update_check = true,
+    release_channel = "stable",
     update_check_last_at = 0,
     custom_headers = {},
 }

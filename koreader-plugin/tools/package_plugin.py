@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = "booksatellite.koplugin"
 PLUGIN_PATH = f"koreader-plugin/{PLUGIN}"
 NOTICES = ("LICENSE", "ADDITIONAL_TERMS.md", "NOTICE", "README.md")
-VERSION = r"([0-9]+\.[0-9]+\.[0-9]+)"
+NUMBER = r"(?:0|[1-9][0-9]*)"
+VERSION = rf"({NUMBER}\.{NUMBER}\.{NUMBER}(?:-rc\.[1-9][0-9]*)?)"
 BUILD_INFO = f"{PLUGIN}/booksatellite/build_info.lua"
 
 
@@ -38,8 +39,10 @@ def build(ref, output_dir):
         version = re.search(r'^local PLUGIN_VERSION = "' + VERSION + r'"$', main, re.MULTILINE)
         meta_version = re.search(r'^ +version = "' + VERSION + r'",$', meta, re.MULTILINE)
         if not version or not meta_version or version[1] != meta_version[1]:
-            raise ValueError("main.lua and _meta.lua must declare the same X.Y.Z version")
+            raise ValueError("main.lua and _meta.lua must declare the same X.Y.Z or X.Y.Z-rc.N version")
         tag = re.fullmatch(r"(?:refs/tags/)?v" + VERSION, ref)
+        if not tag and (ref.startswith("refs/tags/") or re.match(r"v[0-9]", ref)):
+            raise ValueError(f"Invalid release tag: {ref}")
         if tag and tag[1] != version[1]:
             raise ValueError(f"Release tag {ref} does not match plugin version {version[1]}")
 
